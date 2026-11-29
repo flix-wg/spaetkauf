@@ -38,20 +38,22 @@
   function unique(a) { return [...new Set(a)]; }
   function duration(text) {
     let m=text.match(/\b(\d{1,2}):(\d{2})\s*h\b/i); if(m) return +m[1]*60 + +m[2];
-    m=text.match(/\b(\d+)\s*(?:Stunden?|hours?|h)(?=\b|\d)\s*(?:(\d+)\s*(?:Minuten?|minutes?|min|m)(?=\b|\d))?/i);
+    m=text.match(/\b(\d+)\s*(?:Stunden?|Std|hours?|h)(?=\b|\d)\.?\s*(?:(\d+)\s*(?:Minuten?|minutes?|min|m)(?=\b|\d))?/i);
     if(m) return +m[1]*60 + +(m[2]||0);
     m=text.match(/\b(\d+)\s*(?:Minuten?|minutes?|min)\b/i); return m ? +m[1] : null;
   }
   // A delay or cancellation bahn.de already shows on the card. Seat and occupancy notices don't match.
   const POSTED = /verspät|fällt aus|zugausfall|teilausfall|\bausfall|halt entfällt|\bdelay|\bcancel/i;
   function posted(text) { return POSTED.test(text); }
+  // Null when the card doesn't give a number. "Direkt" doesn't count: page filters and buttons use it too.
+  function changes(text) { const m=text.match(/(?<!\d)(\d{1,2})\s*(?:Umst(?:ieg|g?\.)|changes?\b|transfers?\b)/i); return m ? +m[1] : null; }
   function minutes(t) { const [h,m]=t.split(':').map(Number); return h*60+m; }
   function common(nodes, limit) { let n=nodes[0]||limit; while(n && !nodes.every(x=>contains(n,x))) n=parent(n); return n && n.nodeType===1 ? n : limit; }
   function card(el, core) {
     const s=scan(core), times=s.times.map(x=>x.value).filter((x,i,a)=>!i||x!==a[i-1]);
     const dep=times[0], d=duration(s.text), target=d===null?null:(minutes(dep||'00:00')+d)%1440;
     const arr=times.find((t,i)=>i>0 && minutes(t)===target) || (times.length===4?times[2]:times[times.length-1]);
-    const trains=unique(s.trains.map(x=>x.value)), {text}=scan(el); return {el,core,dep,arr,trains,ldTrains:trains.filter(isLongDistance),date:null,posted:posted(text),excluded:excludedTrains(text).length>0};
+    const trains=unique(s.trains.map(x=>x.value)), {text}=scan(el); return {el,core,dep,arr,trains,ldTrains:trains.filter(isLongDistance),date:null,posted:posted(text),changes:changes(text),duration:d??duration(text),excluded:excludedTrains(text).length>0};
   }
   function isLongDistance(t) { const n=normTrain(t); return !!n && LD_TYPES.includes(n.split(' ')[0]); }
   function parseCards(rootNode) {

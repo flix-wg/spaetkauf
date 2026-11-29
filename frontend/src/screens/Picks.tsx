@@ -11,6 +11,7 @@ import { Kurt } from '../components/Kurt'
 import { CompactPick, KurtsPick, StrikeCall } from '../components/PickCard'
 import { ScreenHeader } from '../components/Shell'
 import { disruptions, SignalsArea, StrikeLine } from '../components/Signals'
+import { mixedOdds, newTimetable } from '../core/similar'
 import { onPick } from '../onroute'
 import { Empty, ErrorState, Loading } from '../components/States'
 import { dayLabel, hhmm, shortStation } from '../format'
@@ -81,6 +82,9 @@ export function Picks() {
   const hasKurts = !!res && res.picks.some((p) => p.is_kurts_pick)
   // Depart mode also needs a train to switch to; 0.3 is KURT_MIN_P20 in backend/app/picks.py.
   const lateNoSwitch = !!res && res.picks.some((p) => !p.already_posted && !p.ride_instead && (p.odds?.p20 ?? 0) >= 0.3)
+  const mixed = !!res && mixedOdds(res.picks.map((p) => p.odds))
+  const similar = !!res && res.picks.some((p) => p.odds?.basis === 'similar')
+  const allNew = !!res && res.picks.every((p) => newTimetable(p.arr))
   const tryQ = new URLSearchParams(sp)
   tryQ.delete('sheet')
   if (strike?.try_date) tryQ.set('date', strike.try_date)
@@ -126,7 +130,15 @@ export function Picks() {
                   <span className="flex flex-col gap-1">
                     <span className="font-display text-[18px] font-bold leading-tight lg:text-[24px]">{tr('noPickHere')}</span>
                     <span className="text-[13px] leading-snug text-muted lg:text-[16px]">
-                      {arrive
+                      {mixed
+                        ? tr('noPickMixed')
+                        : allNew && arrive
+                        ? tr('noPickArriveNew')
+                        : allNew && !similar
+                        ? tr('noPickNoOdds')
+                        : similar
+                        ? tr('noPickSimilar')
+                        : arrive
                         ? tx('noArrivalPick', by)
                         : lateNoSwitch
                           ? tr('theLikelyLateOnesHaveNoQuicker')
@@ -134,6 +146,9 @@ export function Picks() {
                     </span>
                   </span>
                 </section>
+              )}
+              {picks.data.picks.some((p) => p.odds?.no_odds) && (
+                <p className="px-1 text-[13px] leading-snug lg:text-[15px]">{tr('noOddsChanges')}</p>
               )}
               <p className="px-1 text-[12px] leading-snug text-muted lg:text-[14px]">{tr('aDelayAlreadyPostedWhenYouBuy')}{' '}
                 <button type="button" onClick={() => open('backtest')} className="-my-3 inline-flex min-h-[44px] items-center font-semibold text-accent-text underline">{tr('howGoodIsKurt')} </button>
@@ -199,7 +214,7 @@ export function Picks() {
                 </h2>
               )}
               {picks.data.picks.some((p) => !p.is_kurts_pick) && (
-                <p className="-mt-2 text-[13px] text-muted lg:text-[15px]">{tr('moreSnailsMoreOften20MinLate')}</p>
+                <p className="-mt-2 text-[13px] text-muted lg:text-[15px]">{tr(mixed ? 'sortedByDeparture' : similar ? 'moreSnailsSimilar' : 'moreSnailsMoreOften20MinLate')}</p>
               )}
               {picks.data.picks
                 .filter((p) => !p.is_kurts_pick)

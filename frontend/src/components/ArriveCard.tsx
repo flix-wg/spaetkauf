@@ -97,6 +97,7 @@ export function ArrivePick({ pick, tz, by, onBook, onHistory }: CardProps) {
         </span>
         <span className="text-[12px] leading-snug text-muted lg:text-[15px]">
           {dead ? tr('alreadyPostedDoesNotCount') : `${spareLine(pick, by, true)} · ${missLine(pick, by)}`}
+          {!open && !dead && o?.basis === 'similar' && ` · ${tr('similarLabel')}`}
           {!open && partners(pick.legs).length > 0 && ` · ${tr('ticketValidityNotChecked')}`}
         </span>
       </button>

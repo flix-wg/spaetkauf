@@ -8,7 +8,7 @@ import { httpOddsSource } from '../../src/core/oddsSource.ts'
 
 const data = new URL('../../public/data/odds/', import.meta.url)
 const fileSource = {
-  async index() { return JSON.parse(await readFile(new URL('index.json', data), 'utf8')) },
+  async index() { return JSON.parse(await readFile(new URL('index-v2.json', data), 'utf8')) },
   async train(type: string, number: string) {
     try { return JSON.parse(await readFile(new URL(`trains/${type}-${number}.json`, data), 'utf8')) }
     catch (error) { if (error.code === 'ENOENT') return null; throw error }
@@ -42,7 +42,7 @@ test('HTTP source memoizes successes and missing shards; failed loads can retry'
     assert.strictEqual(a, b)
     assert.equal(await src.train('ICE', '99999'), null)
     assert.equal(await src.train('ICE', '99999'), null)
-    assert.deepStrictEqual(urls, ['/data/odds/index.json', '/data/odds/index.json', '/data/odds/trains/ICE-99999.json'])
+    assert.deepStrictEqual(urls, ['/data/odds/index-v2.json', '/data/odds/index-v2.json', '/data/odds/trains/ICE-99999.json'])
   } finally { globalThis.fetch = original }
 })
 
@@ -72,7 +72,7 @@ test('HTTP matching skips unindexed shards, including family fallbacks', async (
   globalThis.fetch = async (url) => {
     const path = String(url)
     urls.push(path)
-    if (path.endsWith('index.json')) return Response.json(await fileSource.index())
+    if (path.endsWith('index-v2.json')) return Response.json(await fileSource.index())
     if (path.endsWith('ICE-785.json')) return Response.json(await fileSource.train('ICE', '785'))
     return new Response('<!doctype html><html>App</html>', { headers: { 'Content-Type': 'text/html' } })
   }
@@ -82,7 +82,7 @@ test('HTTP matching skips unindexed shards, including family fallbacks', async (
       const c = cases.find(c => c.fn === 'findStats' && c.label === label)
       assert.deepStrictEqual(await matching.findStats(src, ...c.args), c.expected)
     }
-    assert.deepStrictEqual(urls, ['/data/odds/index.json', '/data/odds/trains/ICE-785.json'])
+    assert.deepStrictEqual(urls, ['/data/odds/index-v2.json', '/data/odds/trains/ICE-785.json'])
   } finally { globalThis.fetch = original }
 })
 

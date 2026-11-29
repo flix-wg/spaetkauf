@@ -5,6 +5,10 @@ export interface TrainShard { type: string; number: string; rows: TrainRow[] }
 // [weekday, n, n_cancel, ge5 … ge120] of the runs that stopped at the boarding station, counted at the later stop
 export type RouteRow = [number, number, number, number, number, number, number, number, number, number, number, number]
 export type RouteShard = Record<string, { trains: number; rows: RouteRow[] }>
+// [planned departure minute, runs Monday to Sunday, 20+ min late runs Monday to Sunday], by stop key and type family
+export type SimilarRow = number[]
+export type SimilarShard = Record<string, Record<string, SimilarRow[]>>
+export interface SimilarMeta { date_from: string; date_to: string; rate: number; type_rates: Record<string, number> }
 export interface OddsIndex {
   meta: Record<string, string>
   numbers: Record<string, string[]>
@@ -17,6 +21,8 @@ export interface OddsSource {
   train(type: string, number: string): Promise<TrainShard | null>
   // Every later stop reached from one boarding station; null when the station has no file.
   route?(stationKey: string): Promise<RouteShard | null>
+  similar?(stationKey: string): Promise<SimilarShard | null>
+  similarMeta?(): Promise<SimilarMeta | null>
 }
 
 // Only answers that will not change (404, or the Pages HTML fallback) stay memoized as missing;
@@ -38,9 +44,13 @@ export function httpOddsSource(base: string, init: RequestInit = {}, timeoutMs =
     memo.set(path, request)
     return request
   }
+  const stationFile = (key: string) => `${encodeURIComponent(key.replace(/ /g, '_'))}.json`
   return {
-    index: () => read<OddsIndex>('index.json'),
+    // index.json is only for old installed extensions and lists no trains after the timetable change.
+    index: () => read<OddsIndex>('index-v2.json'),
     train: (type, number) => read<TrainShard | null>(`trains/${encodeURIComponent(type)}-${encodeURIComponent(number)}.json`, true),
-    route: key => read<RouteShard | null>(`routes/${encodeURIComponent(key.replace(/ /g, '_'))}.json`, true),
+    route: key => read<RouteShard | null>(`routes/${stationFile(key)}`, true),
+    similar: key => read<SimilarShard | null>(`similar-v1/from/${stationFile(key)}`, true),
+    similarMeta: () => read<SimilarMeta | null>('similar-v1/meta.json', true),
   }
 }

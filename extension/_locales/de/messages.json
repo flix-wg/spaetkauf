@@ -3,7 +3,7 @@
     "message": "Kurt: Verspätungschancen"
   },
   "description": {
-    "message": "Zeigt, wie oft jeder Zug in deinen bahn.de-Ergebnissen 20+ Minuten zu spät war, und welcher deine Zugbindung lösen könnte."
+    "message": "Zeigt auf bahn.de, wie wahrscheinlich Züge 20+ Minuten zu spät ankommen, und welcher deine Zugbindung lösen könnte."
   },
   "showOdds": {
     "message": "Chancen auf bahn.de anzeigen"
@@ -30,7 +30,7 @@
     "message": "Auf Standard zurücksetzen"
   },
   "privacy": {
-    "message": "Lädt Zugdateien von der Kurt-Seite (oder deinem eigenen Server); diese sieht deine IP-Adresse und welche Züge du ansiehst. Transitous erhält Start, Ziel, Datum, Uhrzeit, deine IP-Adresse und eine Kennung der Erweiterung, die für alle gleich ist. Chrome speichert Einstellungen; Google gleicht sie bei aktiver Synchronisierung ab."
+    "message": "Kurt (oder dein eigener Server) sieht deine IP-Adresse und welche Dateien du lädst. Transitous erhält deine IP-Adresse, deine Suche und eine für alle gleiche Kennung der Erweiterung. Google gleicht Einstellungen ab, wenn Sync aktiv ist."
   },
   "unreachable": {
     "message": "Nicht erreichbar: keine Chancen, bis der Server wieder da ist"
@@ -244,7 +244,7 @@
     "message": "Pünktlichkeit anzeigen"
   },
   "onTimeSettingHint": {
-    "message": "Zeigt zusätzlich, wie oft jeder Zug weniger als 5 Min. verspätet an deinem Halt ankommt."
+    "message": "Zeigt zusätzlich, wie oft jeder Zug weniger als 5 Min. verspätet an deinem Halt ankommt. Für Ankünfte ab 13. Dezember 2026 nicht verfügbar."
   },
   "onTime": {
     "message": "$ARG1$ % pünktlich",
@@ -461,5 +461,56 @@
   },
   "onTimeThisTrainMarker": {
     "message": "(dieser Zug)"
+  },
+  "noOddsChanges": {
+    "message": "Für Reisen mit Umstieg gibt es ab 13. Dezember vorerst keine Chancen"
+  },
+  "noOddsStation": {
+    "message": "Keine Chancen: Der genaue Bahnhof ist unklar"
+  },
+  "similarLabel": {
+    "message": "Ähnliche Züge · ungenauer"
+  },
+  "similarPick": {
+    "message": "Kurts Tipp beruht auf ähnlichen Zügen. Der Vorsprung kann klein sein."
+  },
+  "similarTie": {
+    "message": "Es ist knapp: Ein anderer Zug hat dieselbe Chance."
+  },
+  "similarSince": {
+    "message": "Neuer Fahrplan seit 13. Dezember:"
+  },
+  "similarFrom": {
+    "message": "Neuer Fahrplan ab 13. Dezember:"
+  },
+  "similarDetail": {
+    "message": "Diese Chance kann deutlich danebenliegen. Sie beruht auf $ARG1$ ähnlichen Fahrten auf dieser Strecke, mit Zügen, die bis zu 2 Stunden früher oder später abfuhren. Der Wochentag fließt mit ein, gezählt werden aber alle Wochentage. Es sind nicht unbedingt Fahrten genau dieses Zuges.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "similarMixed": {
+    "message": "Daten vom $ARG1$ bis $ARG2$, mit Fahrten aus dem alten und dem neuen Fahrplan.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "similarData": {
+    "message": "Datenstand: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "fineSimilar": {
+    "message": "Kurts Tipp braucht eine Chance ab 30 % und einen anderen Zug auf dieser Seite, auf den du wechseln kannst. Chancen aus altem und neuem Fahrplan lassen sich nicht vergleichen. Stehen beide auf einer Seite, gibt es keinen Tipp. Eine beim Kauf schon angezeigte Verspätung zählt nicht."
   }
 }

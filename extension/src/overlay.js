@@ -6,6 +6,7 @@
   const note = {
     lead: msg("lead", "The % is the chance you reach your stop 20+ min late, based on past runs."),
     rules: [msg("rule20", "20+ min late: your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."), msg("rule60", "60+ min late: 25 % of the fare back. 120+ min: 50 %.")],
+    fineSimilar: msg("fineSimilar", "Kurt’s pick needs a chance of 30 % or more and another train on this page to switch to. Old and new timetable odds can’t be compared, so a page with both gets no pick. A delay already posted when you buy does not count."),
     fine: msg("fine", "The count is the raw runs on that weekday. With few runs, Kurt pulls the % toward this train’s other days, so the two can differ. Kurt’s pick is the likeliest late train (30 % or more) with another train on this page to switch to. A delay already posted when you buy does not count."),
   };
   const snail = '<svg width="24" height="18" viewBox="0 0 80 60" aria-hidden="true"><rect x="4" y="44" width="68" height="10" rx="5" fill="white"/><path d="M11 46 C9 37 11 29 17 25" stroke="white" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M16 25 L10 11 M19 25 L23 10" stroke="white" stroke-width="2.5"/><circle cx="10" cy="10" r="3.2" fill="white"/><circle cx="23" cy="9" r="3.2" fill="white"/><circle cx="47" cy="27" r="19" fill="#FD4F00" stroke="white" stroke-width="2.5"/><path d="M44 27 a3 3 0 1 1 6 0 a6 6 0 1 1 -12 0 a9 9 0 1 1 18 0 a12 12 0 1 1 -24 0" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
@@ -17,10 +18,22 @@
     let detail = null;
     let onTime = null;
     let onTimeDetail = null;
+    let warning = null;
+    const similar = result.basis === 'similar' ? result.similar : null;
     if (card?.excluded) line = msg("excluded", "Includes an excluded operator. Kurt doesn’t apply the 20-min rule here.");
     else if (card?.posted) line = msg("posted", "Already posted: does not count");
     else if (result.basis === 'none' || !Number.isFinite(result.p20)) {
-      line = card?.trains?.length && root.SpkParse && !root.SpkParse.isLongDistance(card.trains.at(-1)) ? msg("regional", "No odds: ends on a regional train") : msg("noHistory", "Not enough history for odds");
+      line = result.no_odds === 'changes' ? msg("noOddsChanges", "No odds for trips with changes from 13 December for now") : result.no_odds === 'station' ? msg("noOddsStation", "No odds: the exact station isn’t clear") : card?.trains?.length && root.SpkParse && !root.SpkParse.isLongDistance(card.trains.at(-1)) ? msg("regional", "No odds: ends on a regional train") : msg("noHistory", "Not enough history for odds");
+    } else if (similar) {
+      line = msg("chanceLate", "$1 of 20+ min late", msg("chance", "$1 % chance", Math.round(result.p20 * 100)));
+      warning = msg("similarLabel", "Similar trains · less accurate");
+      if (kurt) warning += '. ' + msg("similarPick", "Kurt’s pick is based on similar trains. The lead may be small.");
+      if (kurt && result.kurt_tie) warning += ' ' + msg("similarTie", "It’s close: another train has the same chance.");
+      detail = [
+        similar.started ? msg("similarSince", "New timetable since 13 December:") : msg("similarFrom", "New timetable from 13 December:"),
+        msg("similarDetail", "these odds may be well off. They use $1 similar runs on this route, by trains leaving up to 2 hours earlier or later. The weekday is taken into account, but all weekdays are counted. These aren’t necessarily runs of this exact train.", result.n),
+        similar.mixed ? msg("similarMixed", "Data from $1 to $2, with runs from the old and new timetables.", similar.from, similar.to) : msg("similarData", "Data up to $1.", similar.to),
+      ].join(' ');
     } else {
       const chance = msg("chance", "$1 % chance", Math.round(result.p20 * 100));
       const counts = msg("counts", "late $1 of $2 $3", result.late, result.n, msg('day' + result.weekday, result.weekday + 's'));
@@ -65,7 +78,7 @@
       }
     }
     if (kurt) line = msg("pickPrefix", "Kurt’s pick: ") + line;
-    return { line, kurt, detail, onTime, onTimeDetail };
+    return { line, kurt, detail, onTime, onTimeDetail, ...(warning ? { warning } : {}), ...(similar || result.no_odds ? { fine: note.fineSimilar } : {}) };
   }
   function render(card, result, { link, server }) {
     const description = text(result, card);
@@ -78,11 +91,11 @@
     previous?.host.remove();
     const doc = card.el.ownerDocument;
     const host = doc.createElement('spk-badge');
-    host.setAttribute('aria-label', [description.line, description.onTime, description.detail, description.onTimeDetail].filter(Boolean).map(part => part.replace(/\.$/, '')).join('. '));
+    host.setAttribute('aria-label', [description.line, description.warning, description.onTime, description.detail, description.onTimeDetail].filter(Boolean).map(part => part.replace(/\.$/, '')).join('. '));
     host.dataset.kurt = String(description.kurt);
     const shadow = host.attachShadow({ mode: 'closed' });
     const style = doc.createElement('style');
-    style.textContent = ':host{display:block;margin:6px 0;max-width:100%;font:12px/1.45 system-ui,sans-serif;color:#C93D00}*{box-sizing:border-box}.pill{display:inline-flex;vertical-align:middle;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;padding:4px 8px;border:1px solid #FD4F00;border-radius:14px;background:white}.kurt{background:#FD4F00;color:#14161A}button,a{font:inherit;color:inherit}button{border:1px solid currentColor;border-radius:50%;background:transparent;cursor:pointer;min-width:22px;min-height:22px;padding:0 5px}a{white-space:nowrap}.note{max-width:380px;background:white;color:#14161A;border:1px solid #FD4F00;border-radius:8px;padding:8px;margin-top:4px}.note p,.note ul{margin:0}.note ul{padding-left:16px;margin:4px 0}.lead{font-weight:600}.detail{margin-top:4px}.fine{color:#5B616B;font-size:11px}svg{flex-shrink:0}.on{margin-left:6px;border-color:#B8BCC3;color:#3A3F47}';
+    style.textContent = ':host{display:block;margin:6px 0;max-width:100%;font:12px/1.45 system-ui,sans-serif;color:#C93D00}*{box-sizing:border-box}.pill{display:inline-flex;vertical-align:middle;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;padding:4px 8px;border:1px solid #FD4F00;border-radius:14px;background:white}.kurt{background:#FD4F00;color:#14161A}button,a{font:inherit;color:inherit}button{border:1px solid currentColor;border-radius:50%;background:transparent;cursor:pointer;min-width:22px;min-height:22px;padding:0 5px}a{white-space:nowrap}.note{max-width:380px;background:white;color:#14161A;border:1px solid #FD4F00;border-radius:8px;padding:8px;margin-top:4px}.note p,.note ul{margin:0}.note ul{padding-left:16px;margin:4px 0}.lead{font-weight:600}.detail{margin-top:4px}.fine{color:#5B616B;font-size:11px}svg{flex-shrink:0}.warning{width:fit-content;max-width:100%;margin-top:4px;padding:3px 8px;border-radius:8px;background:white;color:#3A3F47}.on{margin-left:6px;border-color:#B8BCC3;color:#3A3F47}';
     shadow.append(style);
     const pill = doc.createElement('span');
     pill.className = 'pill' + (description.kurt ? ' kurt' : '');
@@ -121,7 +134,7 @@
     }
     const fine = doc.createElement('p');
     fine.className = 'fine';
-    fine.textContent = note.fine;
+    fine.textContent = description.fine || note.fine;
     help.append(rules, fine);
     toggle.addEventListener('click', () => {
       help.hidden = !help.hidden;
@@ -137,6 +150,12 @@
       pill.append(anchor);
     }
     shadow.append(pill);
+    if (description.warning) {
+      const warning = doc.createElement('div');
+      warning.className = 'warning';
+      warning.textContent = description.warning;
+      shadow.append(warning);
+    }
     if (description.onTime) {
       const onTime = doc.createElement('span');
       onTime.className = 'pill on';

@@ -8,7 +8,7 @@ import { BudgetSpent, createTransitous, OutsideTimetable, SourceUnavailable, sta
 import { deleteTrip, getTrip, saveTrip, StorageUnavailable, tripClaim, tripView, updateTrip, subscribeTrips, watchTrips } from './core/trips.ts'
 // The static build computes the screen contracts in src/core.
 
-export type Basis = 'history' | 'estimate' | 'none'
+export type Basis = 'history' | 'estimate' | 'similar' | 'none'
 export type TripState = 'on_time' | 'unlocked' | 'cash25' | 'cash50' | 'cancelled'
 
 export interface Station {
@@ -38,6 +38,8 @@ export interface Odds {
   n: number | null
   weekday: string
   basis: Basis
+  similar?: { from: string; to: string; started: boolean; mixed: boolean } // see core/odds.ts
+  no_odds?: 'changes'
 }
 export interface RideInstead {
   dep: string
@@ -57,6 +59,7 @@ export interface Pick {
   odds: Odds | null
   already_posted: boolean
   is_kurts_pick: boolean
+  odds_tie?: boolean // another train has the same similar-train odds as this pick
   ride_instead: RideInstead | null
   bahn_url: string
   // mode=arrive only: minutes before the arrive-by time, an upper bound on missing it, and which delays still make it.

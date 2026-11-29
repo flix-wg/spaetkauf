@@ -1,8 +1,8 @@
 import type { Leg, Partner, Pick, PicksResponse, RideInstead } from '../api'
 import { berlinDate, berlinLocal, zonedToUtc } from './berlin.ts'
 import { excludedOperator, parseTrain, stationKey, stationTokens } from './matching.ts'
-import { connectionOdds, missOdds } from './odds.ts'
 import type { OddsSource } from './oddsSource'
+import { mixedOdds, tiedOdds, tripMissOdds, tripOdds } from './similar.ts'
 import { stationsSearch } from './transitous.ts'
 import type { Transitous } from './transitous'
 
@@ -100,11 +100,15 @@ export async function bahnUrl(from: string, to: string, dep: string, src?: OddsS
 
 function mark(picks: Pick[], eligible: (p: Pick) => boolean): Pick[] {
   const best = picks.filter(eligible).reduce<Pick | null>((best, p) => !best || (p.odds?.p20 ?? 0) > (best.odds?.p20 ?? 0) ? p : best, null)
-  if (best) best.is_kurts_pick = true
+  if (best) {
+    best.is_kurts_pick = true
+    if (tiedOdds(best.odds, picks.filter(p => !p.already_posted).map(p => p.odds))) best.odds_tie = true
+  }
   return picks
 }
 const probabilityOrder = (a: Pick, b: Pick) => Number(a.odds?.p20 == null) - Number(b.odds?.p20 == null) || (b.odds?.p20 ?? 0) - (a.odds?.p20 ?? 0) || cmp(a.dep, b.dep)
 export function rank(picks: Pick[]): Pick[] {
+  if (mixedOdds(picks.map(p => p.odds))) return picks.sort((a, b) => cmp(a.dep, b.dep))
   picks.sort(probabilityOrder)
   return mark(picks, p => !!p.ride_instead && !p.already_posted && (p.odds?.p20 ?? 0) >= 0.30)
 }
@@ -166,17 +170,17 @@ export async function getPicks(deps: { tr: Transitous; odds: OddsSource; now?: D
   const catchable = candidates.filter(p => Date.parse(p.dep) >= +now)
   for (const p of candidates) {
     fillNames(p.legs, from, to)
-    p.odds = await connectionOdds(odds, p.legs)
+    p.odds = await tripOdds(odds, p.legs, now)
     p.ride_instead = rideInstead(p, catchable, before)
     p.bahn_url = await bahnUrl(from, to, p.dep, odds)
     if (arrive) {
       const spare = minutes(p.arr, iso(start))
-      Object.assign(p, { spare_min: spare, p_miss: await missOdds(odds, p.legs, spare),
+      Object.assign(p, { spare_min: spare, p_miss: await tripMissOdds(odds, p.legs, spare),
         late_ok: { unlock: spare >= 20, refund25: spare >= 60, refund50: spare >= 120 }, group: spare >= 20 ? 'late_ok' : 'on_time' })
     }
   }
   const picks = arrive ? rankArrive(candidates) : rank(candidates.filter(p => Date.parse(p.dep) >= +start))
-  const without = picks.filter(p => p.odds?.basis === 'none')
+  const without = picks.filter(p => p.odds?.basis === 'none' && !p.odds.no_odds)
   const note = !picks.length ? 'No long-distance connections found; try another date or station.' : without.length ?
     `${without.length} of ${picks.length} connections have too little history for odds.` : ''
   return { from, to, date: q.date, tz: 'Europe/Berlin', picks, note,

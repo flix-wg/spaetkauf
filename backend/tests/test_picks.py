@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import httpx
 import pytest
@@ -15,6 +15,11 @@ from app.transitous import Transitous
 
 DAY = (datetime.now(BERLIN) + timedelta(days=7)).date()
 MUC = "de-DELFI_de:09162:100"
+
+
+@pytest.fixture(autouse=True)
+def old_timetable(monkeypatch):
+    monkeypatch.setattr(odds, "CUTOFF", date.max)  # DAY is relative to today
 
 
 def at(hhmm: str) -> str:

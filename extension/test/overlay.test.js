@@ -145,3 +145,14 @@ test('route on-time counts the stop pair and marks a fallback to this train', ()
   assert.equal(missing.onTime, '66 % on time (this train)');
   assert.match(missing.onTimeDetail, /ICE 599: on time 812 of 1240 runs on all days\. No route data for this stop pair, so this counts ICE 599 on all days\.$/);
 });
+
+test('similar-train odds show the warning without opening anything and never as this train’s history',()=>{
+  const similar={from:'2025-11-01',to:'2026-10-31',started:false,mixed:false};
+  const result={i:0,p20:0.42,p60:null,n:140,late:null,weekday:'Monday',basis:'similar',train:'ICE 1',kurt:true,kurt_tie:true,similar};
+  const t=text(result,{trains:['ICE 1']});
+  assert.match(t.warning,/^Similar trains · less accurate\. .*lead may be small.*close/);
+  assert.match(t.detail,/^New timetable from 13 December:.*well off.*140 similar runs.*all weekdays.*Data up to 2026-10-31\.$/);
+  assert.doesNotMatch([t.line,t.detail,t.fine].join(' '),/late \d+ of|this train’s other days|likeliest/);
+  assert.match(text({...result,similar:{...similar,started:true,mixed:true,to:'2026-12-31'}},{}).detail,/^New timetable since.*2025-11-01 to 2026-12-31, with runs from the old and new timetables/);
+  assert.match(text({basis:'none',p20:null,no_odds:'changes'},{trains:['ICE 1','ICE 2']}).line,/trips with changes from 13 December/);
+});

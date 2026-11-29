@@ -10,7 +10,7 @@ const SHOWN = 150
 // The runs behind a pick's odds: its last train at the destination, on the same weekday.
 export function historyOf(p: Pick): HistoryQuery | null {
   const last = p.legs[p.legs.length - 1]
-  if (!last || !p.odds || p.odds.basis === 'none') return null
+  if (!last || !p.odds || p.odds.basis === 'none' || p.odds.basis === 'similar') return null
   return { train: last.train, stop: last.to, weekday: weekdayIndex(p.odds.weekday) }
 }
 

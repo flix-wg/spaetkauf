@@ -202,16 +202,19 @@ jobs:
           DEPLOY_URL: ${{ steps.deploy.outputs.url }}
         run: |
           origin="$DEPLOY_URL"
-          for attempt in {1..6}; do
-            if curl --silent --show-error --location --connect-timeout 10 --max-time 30 \
+          published() {
+            curl --silent --show-error --location --connect-timeout 10 --max-time 30 \
               --output /tmp/kurt-odds.json --write-out '%{http_code} %{content_type}' \
-              "$origin/data/odds/index.json" | grep -Eq '^200 application/json([; ]|$)'; then
-              if python3 -m json.tool /tmp/kurt-odds.json > /dev/null && \
-                cmp --silent frontend/public/data/odds/index.json /tmp/kurt-odds.json; then exit 0; fi
-            fi
+              "$origin/data/odds/$1" | grep -Eq '^200 application/json([; ]|$)' &&
+              python3 -m json.tool /tmp/kurt-odds.json > /dev/null &&
+              cmp --silent "frontend/public/data/odds/$1" /tmp/kurt-odds.json
+          }
+          for attempt in {1..6}; do
+            if published index.json && published index-v2.json && published similar-v1/meta.json &&
+              published similar-v1/from/berlin.json; then exit 0; fi
             sleep 10
           done
-          echo 'Published odds did not return 200 JSON matching the local index' >&2
+          echo 'Published odds did not return 200 JSON matching the local files' >&2
           exit 1
       - name: Check published pages
         if: steps.deploy.outputs.url != ''

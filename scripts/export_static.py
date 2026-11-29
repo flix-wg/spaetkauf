@@ -3,19 +3,29 @@
 uv run --project backend python scripts/export_static.py --odds data/odds.sqlite \
     --history data/history.duckdb --out /tmp/kurt-static
 Copy /tmp/kurt-static/history/ to data/static/history/ for the committed history.
-Either input may be omitted; --history also writes the per-route counts to odds/routes/. Backtest and replay JSON are copied from data/.
+Either input may be omitted; --history also writes the per-route counts to odds/routes/ and the similar-train
+counts to odds/similar-v1/. Backtest and replay JSON are copied from data/.
+From the timetable change on (build date in Berlin, or --build-date), odds/index.json lists no train numbers, so old
+installed extensions stop showing number odds. Current clients read the full odds/index-v2.json.
 """
 
 import argparse
 import json
 import shutil
 import sqlite3
+import sys
+from datetime import date, datetime
 from itertools import groupby
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 GE = ("ge5", "ge10", "ge15", "ge20", "ge30", "ge45", "ge60", "ge90", "ge120")
 LIMIT = 20 * 1024 * 1024
+CUTOFF = date.fromisoformat(json.loads((ROOT / "frontend/src/core/timetable.json").read_text())["cutoff"])
+# excludedOperator() in frontend/src/core/matching.ts
+EXCLUDED_TYPES = ("FLX", "WB", "ES", "EST", "EUR")
+MIN_RUNS = 10
 
 
 def write_json(path, value):
@@ -23,7 +33,7 @@ def write_json(path, value):
     path.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
 
-def export_odds(source, out):
+def export_odds(source, out, build_date):
     out.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(out / "trains", ignore_errors=True)
     with sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True) as db:
@@ -56,18 +66,17 @@ def export_odds(source, out):
             "GROUP BY station_key, eva ORDER BY station_key, SUM(n) DESC, eva"
         ):
             stations.setdefault(key, {"eva": eva.lstrip("0"), "name": names[key]})
-        write_json(
-            out / "index.json",
-            {
-                "meta": dict(db.execute("SELECT key, value FROM meta")),
-                "numbers": numbers,
-                "type_rates": type_rates,
-                "stations": stations,
-                "eva_names": dict(
-                    db.execute("SELECT eva, MIN(station_name) FROM train_stop_stats GROUP BY eva")
-                ),
-            },
-        )
+        index = {
+            "meta": dict(db.execute("SELECT key, value FROM meta")),
+            "numbers": numbers,
+            "type_rates": type_rates,
+            "stations": stations,
+            "eva_names": dict(
+                db.execute("SELECT eva, MIN(station_name) FROM train_stop_stats GROUP BY eva")
+            ),
+        }
+        write_json(out / "index-v2.json", index)
+        write_json(out / "index.json", {**index, "numbers": {}} if build_date >= CUTOFF else index)
 
 
 def export_part(db, query, path, count):
@@ -157,19 +166,77 @@ def export_routes(source, out):
         write_json(out / route_file(origin), routes)
 
 
+def export_similar(source, out):
+    """from/<boarding station>.json: {stop: {type family: [[planned departure minute, 7x runs, 7x 20+ min late]]}},
+    both Monday to Sunday of the planned arrival. meta.json: 20+ min late rates and the dates covered."""
+    import duckdb
+
+    sys.path.insert(0, str(ROOT / "backend"))
+    from app.matching import type_family
+
+    shutil.rmtree(out, ignore_errors=True)
+    counts = ", ".join(
+        f"count(*) FILTER (wd = {w}{late})" for late in ("", " AND late") for w in range(7)
+    )
+    with duckdb.connect(str(source), read_only=True) as db:
+        meta = dict(db.execute("SELECT key, value FROM meta").fetchall())
+        types = [t for t, in db.execute("SELECT DISTINCT train_type::VARCHAR FROM trains").fetchall() if t not in EXCLUDED_TYPES]
+        db.execute("CREATE TEMP TABLE families (type VARCHAR, fam VARCHAR)")
+        db.executemany("INSERT INTO families VALUES (?, ?)", [(t, min(type_family(t))) for t in types])
+        db.execute("""
+            CREATE TEMP TABLE e AS
+            SELECT f.type, f.fam, s.station_key AS k, e.run_id, e.seq, e.dep_planned, e.arr_planned,
+                   coalesce(e.arr_cancelled OR e.arr_delay >= 20, false) AS late
+            FROM events e JOIN stops s ON s.id = e.stop_id JOIN trains t ON t.id = e.train_id
+            JOIN families f ON f.type = t.train_type::VARCHAR
+            WHERE e.run_id IS NOT NULL AND s.station_key <> ''
+        """)
+        rates = db.execute(
+            "SELECT type, count(*) FILTER (late), count(*) FROM e WHERE arr_planned IS NOT NULL GROUP BY 1 ORDER BY 1"
+        ).fetchall()
+        # A repeated stop uses its closest pair. Coupled trains (same family, pair and times) count once.
+        rows = db.execute(f"""
+            WITH pairs AS (
+                SELECT d.fam, o.k AS ok, d.k AS dk, d.run_id, o.dep_planned AS dep, d.arr_planned AS arr, d.late
+                FROM e o JOIN e d ON o.run_id = d.run_id AND o.seq < d.seq AND o.k <> d.k
+                WHERE o.dep_planned IS NOT NULL AND d.arr_planned >= o.dep_planned
+                QUALIFY row_number() OVER (PARTITION BY d.run_id, ok, dk ORDER BY d.seq - o.seq, o.seq) = 1),
+            runs AS (
+                SELECT ok, dk, fam, hour(dep) * 60 + minute(dep) AS dep_min, isodow(arr) - 1 AS wd,
+                       arg_min(late, run_id) AS late
+                FROM pairs GROUP BY ok, dk, fam, dep, arr),
+            cells AS (SELECT ok, dk, fam, dep_min, {counts}, count(*) AS n FROM runs GROUP BY ok, dk, fam, dep_min)
+            SELECT * EXCLUDE (n) FROM cells
+            QUALIFY sum(n) OVER (PARTITION BY ok, dk, fam) >= {MIN_RUNS}
+            ORDER BY ok, dk, fam, dep_min
+        """).fetchall()
+    write_json(out / "meta.json", {
+        **{k: meta[k] for k in ("date_from", "date_to")},
+        "rate": sum(k for _, k, _ in rates) / sum(n for _, _, n in rates),
+        "type_rates": {kind: k / n for kind, k, n in rates},
+    })
+    for origin, group in groupby(rows, key=lambda r: r[0]):
+        stops = {}
+        for row in group:
+            stops.setdefault(row[1], {}).setdefault(row[2], []).append(row[3:])
+        write_json(out / "from" / route_file(origin), stops)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--odds", type=Path)
     parser.add_argument("--history", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--build-date", type=date.fromisoformat, default=datetime.now(ZoneInfo("Europe/Berlin")).date())
     args = parser.parse_args()
     if not args.odds and not args.history:
         parser.error("provide --odds and/or --history")
     if args.odds:
-        export_odds(args.odds, args.out / "odds")
+        export_odds(args.odds, args.out / "odds", args.build_date)
     if args.history:
         export_history(args.history, args.out / "history")
         export_routes(args.history, args.out / "odds" / "routes")
+        export_similar(args.history, args.out / "odds" / "similar-v1")
     args.out.mkdir(parents=True, exist_ok=True)
     for name in ("backtest.json", "replays.json"):
         shutil.copyfile(ROOT / "data" / name, args.out / name)

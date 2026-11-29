@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import type { HistoryQuery, Odds, Partner, Pick, SignalItem, Strike } from '../api'
 import { partners } from '../core/picks'
 import { historyOf } from './HistorySheet'
-import { changesLabel, dayLabel, duration, hhmm, pct, pctNum, weekdayPlural } from '../format'
+import { changesLabel, dateOnly, dayLabel, duration, hhmm, pct, pctNum, weekdayPlural } from '../format'
 import { Kurt, Snails } from './Kurt'
 import { IconChevron, IconExternal } from './Icons'
 import { NewsLine, StrikeLine, StrikeSource, TestTag } from './Signals'
@@ -14,7 +14,7 @@ export const hasOdds = (o: Odds | null): o is Odds & { p20: number } => !!o && o
 // With a change, p20 is for the whole connection (a missed change counts) while late/n are the last train's own runs.
 export function oddsLine(p: Pick) {
   const o = p.odds
-  if (!hasOdds(o)) return tr('notEnoughHistoryForOdds')
+  if (!hasOdds(o)) return tr(o?.no_odds ? 'noOddsWithChanges' : 'notEnoughHistoryForOdds')
   const days = weekdayPlural(o.weekday)
   const counts = o.late !== null && o.n !== null ? tx('pastRunCount', o.late, o.n, days) : null
   if (o.basis === 'estimate') {
@@ -24,9 +24,32 @@ export function oddsLine(p: Pick) {
   return tx('lateCounts', counts ?? days)
 }
 
+// Odds from similar trains: the warning always shows, the details open.
+function SimilarOdds({ odds: o, className }: { odds: Odds; className: string }) {
+  const s = o.similar
+  return (
+    <details className={`group ${className}`}>
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+        <span className="flex flex-col">
+          <span>{tr('similarLabel')}</span>
+          <span className="font-normal">{tx('similarRuns', o.n)}</span>
+        </span>
+        <IconChevron size={16} className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+      </summary>
+      {s && (
+        <p className="pb-1 pt-1.5 font-normal">
+          {tr(s.started ? 'similarSince' : 'similarFrom')} {tx('similarDetail', o.n)}{' '}
+          {s.mixed ? tx('similarMixed', dateOnly(s.from), dateOnly(s.to)) : tx('similarData', dateOnly(s.to))}
+        </p>
+      )}
+    </details>
+  )
+}
+
 // The odds line opens the runs behind it when the screen can show the history sheet.
 export function OddsLine({ pick, onHistory, className = '' }: { pick: Pick; onHistory?: (q: HistoryQuery) => void; className?: string }) {
   useT()
+  if (pick.odds?.basis === 'similar') return <SimilarOdds odds={pick.odds} className={className} />
   const q = onHistory && historyOf(pick)
   if (!q) return <p className={className}>{oddsLine(pick)}</p>
   return (
@@ -129,6 +152,11 @@ export function KurtsPick({
         </div>
       </div>
       <OddsLine pick={pick} onHistory={onHistory} className="-mt-1 text-[13px] font-semibold lg:text-[16px] lg:leading-snug" />
+      {o?.basis === 'similar' && (
+        <p className="-mt-1 text-[13px] leading-snug lg:text-[16px]">
+          {tr('similarPick')}{pick.odds_tie && ` ${tr('similarTie')}`}
+        </p>
+      )}
       {strike && <StrikeLine s={strike} tone="card" />}
       {!strike && news.length > 0 && <NewsLine items={news} />}
       {ride ? (
@@ -192,11 +220,12 @@ export function CompactPick({
             {dead
               ? tr('alreadyPostedDoesNotCount')
               : !hasOdds(o)
-                ? tx('thinHistoryDuration', changesLabel(pick.changes))
+                ? tx(o?.no_odds ? 'noOddsDuration' : 'thinHistoryDuration', changesLabel(pick.changes))
                 : ride
                   ? tx('rideInstead', ride.times)
                   : tx('noBackup', meta(pick))}
           </span>
+          {!open && !dead && o?.basis === 'similar' && <span>{tr('similarLabel')}</span>}
           {!open && (partners(pick.legs).length > 0 || !!ride?.partners.length) && <span>{tr('ticketValidityNotChecked')}</span>}
         </span>
       </button>

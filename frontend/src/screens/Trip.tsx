@@ -14,6 +14,7 @@ import { InlinePrice } from '../components/PriceForm'
 import { ScreenHeader } from '../components/Shell'
 import { Banners } from '../components/Signals'
 import { Empty, ErrorState, Loading } from '../components/States'
+import { newTimetable } from '../core/similar'
 import { changesLabel, dayLabel, eur, hhmm, longDate, minLabel, pctNum, signedMin, stopName, timeAgo } from '../format'
 import { useAsync } from '../hooks'
 import { enableAlerts, pushSupported } from '../push'
@@ -521,7 +522,8 @@ function OnTime({ t }: { t: Trip }) {
   const wasUnlocked = t.peak_delay_min !== null && t.peak_delay_min >= 20
   const kurts = t.is_replay || t.booked.is_kurts_pick
   const o = t.booked.odds ?? null
-  const p = hasOdds(o) ? pctNum(o.p20) : null
+  // Odds saved for a trip in the new timetable may still come from its old train number.
+  const p = hasOdds(o) && !newTimetable(t.booked.arr) ? pctNum(o.p20) : null
   const onTime = p === null ? 0 : Math.round((100 - p) / 10)
   return (
     <div className="flex items-start gap-2.5 lg:gap-3.5">
