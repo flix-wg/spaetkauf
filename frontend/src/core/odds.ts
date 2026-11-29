@@ -11,7 +11,11 @@ export const CHANGE_MARGIN_MIN = 2
 export interface Leg { train: string; to: string; dep: string; arr: string; from?: string; trip_id?: string }
 export interface Odds {
   p20: number | null; p60: number | null; late: number | null; n: number | null;
-  weekday: typeof WEEKDAYS[number]; basis: 'none' | 'history' | 'estimate';
+  weekday: typeof WEEKDAYS[number]; basis: 'none' | 'history' | 'estimate' | 'similar';
+  // basis "similar" (core/similar.ts): n counts similar trains' runs. The data's dates, whether the new timetable
+  // has started, and whether the data mixes it with the old one.
+  similar?: { from: string; to: string; started: boolean; mixed: boolean };
+  no_odds?: 'changes';
 }
 type HistoryStats = MatchedStats & { parent: Rates & { n: number }; type_rates: Rates }
 

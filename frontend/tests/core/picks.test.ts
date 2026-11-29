@@ -19,7 +19,7 @@ function memoryStorage() {
 
 const root = new URL('../../public/data/odds/', import.meta.url)
 const odds = {
-  async index() { return JSON.parse(await readFile(new URL('index.json', root), 'utf8')) },
+  async index() { return JSON.parse(await readFile(new URL('index-v2.json', root), 'utf8')) },
   async train(type: string, number: string) {
     try { return JSON.parse(await readFile(new URL(`trains/${type}-${number}.json`, root), 'utf8')) }
     catch (e) { if (e.code === 'ENOENT') return null; throw e }
