@@ -9,7 +9,7 @@ const golden=require('./golden.json');
 const data=path.join(__dirname,'../../frontend/public/data/odds');
 const read=file=>JSON.parse(fs.readFileSync(path.join(data,file),'utf8'));
 const odds={
-  index:async()=>read('index.json'),
+  index:async()=>read('index-v2.json'),
   train:async(type,number)=>fs.existsSync(path.join(data,`trains/${type}-${number}.json`))?read(`trains/${type}-${number}.json`):null,
 };
 const transitous={
@@ -43,7 +43,7 @@ test('on-time chance comes only on request and never beats the late odds',async(
   // Rows: [station, eva, name, weekday, n, cancelled, ge5 … ge120, first, last]; a cancelled run counts as late,
   // the late band is the bucket of the median late run without cancellations and needs 10 late runs.
   const rows=read('trains/ICE-785.json').rows.filter(r=>r[0]==='muenchen');
-  const typeRate=read('index.json').type_rates.ICE.ge5;
+  const typeRate=read('index-v2.json').type_rates.ICE.ge5;
   const sum=rs=>rs.reduce((t,r)=>t.map((v,i)=>v+r[i+4]),Array(11).fill(0)); // [n, cancelled, ge5 … ge120]
   const shrink=(k,n,p)=>(k+50*p)/(n+50);
   const band=([,cancelled,...ge])=>{
@@ -154,7 +154,7 @@ test('train files load concurrently',{timeout:2000},async()=>{
   const started=new Set();
   let release;
   const barrier=new Promise(resolve=>{release=resolve;});
-  const trains=new Set(body.connections.map(c=>c.trains.at(-1).replace(/(?<=[A-Za-z])(?=\d)/g,' ')).filter(t=>/^ICE /.test(t) && read('index.json').numbers[t.split(' ')[1]]?.includes('ICE')));
+  const trains=new Set(body.connections.map(c=>c.trains.at(-1).replace(/(?<=[A-Za-z])(?=\d)/g,' ')).filter(t=>/^ICE /.test(t) && read('index-v2.json').numbers[t.split(' ')[1]]?.includes('ICE')));
   assert.ok(trains.size>1);
   const work=extensionOdds({...body,from:null},{tr:{},odds:{...odds,train:async(type,number)=>{
     started.add(type+' '+number);
@@ -201,4 +201,64 @@ test('an excluded card gets no odds and is never the pick or a backup',async()=>
   const {kurt,results:[flagged]}=await run({...booked,excluded:true},backup);
   assert.deepEqual([kurt,flagged.i,flagged.p20,flagged.basis],[null,0,null,'none']);
   await assert.rejects(run({...booked,excluded:'yes'}),/Invalid odds request/);
+});
+
+// Real index, made-up similar-train files: only Hamburg Hbf → München Hbf (12:00) has enough runs.
+const similar=(extra={})=>({...odds,
+  train:async()=>assert.fail('number odds must not load in the new timetable'),
+  similarMeta:async()=>({date_from:'2025-11-01',date_to:'2026-10-31',rate:0.3,type_rates:{ICE:0.3}}),
+  similar:async key=>key==='hamburg'?{muenchen:{IC:[[360,...Array(7).fill(20),...Array(7).fill(12)]]}}:null,...extra});
+const offline=()=>createTransitous({fetch:transitous.down,storage:null,cacheStorage:null});
+const direct={dep:'06:00',arr:'12:00',trains:['ICE 1'],changes:0}, later={...direct,dep:'06:30',trains:['ICE 2']};
+const trip=(extra,connections=[direct,later])=>({from:'Hamburg Hbf',to:'München Hbf',date:'2026-12-14',connections,...extra});
+
+test('new-timetable badges use similar trains for direct trips only, and need one clear station',async()=>{
+  const run=(...a)=>extensionOdds(trip(...a),{odds:similar(),tr:offline()});
+  const {kurt,results:[first]}=await run({on_time:true,on_time_scope:'route'});
+  assert.deepEqual([kurt,first.kurt_tie,first.basis,first.n,first.late,first.p60,first.on_time],[0,true,'similar',140,null,null,undefined]);
+  const [other]=(await run({},[{...direct,trains:['ICE 9999']}])).results;
+  assert.deepEqual([other.p20,other.n],[first.p20,first.n]);
+  for(const connection of [{...direct,trains:['ICE 1','ICE 2']},{...direct,trains:['RE 1','ICE 2']},{...direct,changes:1}]) {
+    const [r]=(await run({on_time:true},[connection])).results;
+    assert.deepEqual([r.p20,r.basis,r.no_odds,r.on_time],[null,'none','changes',undefined]);
+  }
+  for(const names of [{from:'Hamburg'},{from:null},{to:'München'}]) {
+    const response=await run(names);
+    assert.deepEqual([response.kurt,response.results[0].p20,response.results[0].no_odds],[null,null,'station'],JSON.stringify(names));
+  }
+  assert.equal((await run({to:'München',to_eva:'8000261'})).results[0].basis,'similar');
+  // A card that doesn't say it's direct may hide a change; a 26-hour trip on 12 December arrives in the new timetable.
+  assert.equal((await run({},[{...direct,changes:null}])).results[0].p20,null);
+  const long=(await run({date:'2026-12-12'},[{dep:'08:00',arr:'10:00',duration:1560,changes:1,trains:['ICE 1','ICE 2']}])).results[0];
+  assert.deepEqual([long.weekday,long.p20,long.no_odds],['Sunday',null,'changes']);
+  // 23 h 30 min over the spring clock change: 08:00 to 08:30 the next day.
+  assert.equal((await run({date:'2027-03-27'},[{...direct,dep:'08:00',arr:'08:30',duration:1410}])).results[0].weekday,'Sunday');
+  const [missing]=(await extensionOdds(trip({}),{odds:similar({similar:async()=>null}),tr:offline()})).results;
+  assert.deepEqual([missing.p20,missing.basis],[null,'none']);
+});
+
+test('the boarding station comes from the same trip on Transitous, never from another day',async()=>{
+  const plan=day=>({itineraries:[{startTime:`${day}T05:00:00Z`,legs:[{tripId:'a',routeShortName:'ICE 1',from:{name:'Hamburg Hbf'},to:{name:'München Hbf'},
+    scheduledStartTime:`${day}T05:00:00Z`,scheduledEndTime:`${day}T11:00:00Z`}]}]});
+  const run=async(day,connections)=>{
+    const tr=createTransitous({storage:null,cacheStorage:null,fetch:async url=>Response.json(new URL(url).pathname==='/api/v1/geocode'?golden.geocode['Hamburg Hbf']:plan(day))});
+    return (await extensionOdds(trip({from:'Hamburg',to:'München',date:day},connections),{odds:similar(),tr})).results.at(-1);
+  };
+  assert.equal((await run('2026-12-14',[direct])).basis,'similar');
+  assert.equal((await run('2026-12-14',[{...direct,changes:null}])).basis,'similar');
+  assert.equal((await run('2026-12-14',[direct,{...direct,date:'2026-12-15'}])).no_odds,'station');
+});
+
+test('a page with trips on both sides of the timetable change gets no pick',async()=>{
+  const late={...similar(),train:async(...a)=>{
+    const file=await odds.train(...a);
+    return file && {...file,rows:file.rows.map(r=>r.map((v,i)=>i>=6&&i<=14?r[4]:v))};
+  }};
+  const old={dep:'08:00',arr:'12:00',trains:['ICE 785'],date:'2026-12-11'};
+  const run=connections=>extensionOdds(trip({date:'2026-12-11'},connections),{odds:late,tr:offline()});
+  const next=[{...direct,date:'2026-12-14'},{...later,date:'2026-12-14'}];
+  const mixed=await run([old,{...old,dep:'08:30',trains:['ICE 99999']},...next]);
+  assert.deepEqual(mixed.results.map(r=>r.basis),['history','none','similar','similar']);
+  assert.equal(mixed.kurt,null);
+  assert.equal((await run(next)).kurt,0);
 });
