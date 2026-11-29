@@ -85,7 +85,7 @@ test('a list with both kinds of odds is ordered by departure without a pick; exa
 
 test('only names that mean one station count', async () => {
   const keys = Object.keys(JSON.parse(await readFile(new URL('../../public/data/odds/index-v2.json', import.meta.url), 'utf8')).stations)
-  for (const name of ['Berlin Hbf', 'Berlin Südkreuz', 'Frankfurt(Main)Hbf', 'Göttingen', 'Hamburg-Altona']) assert.ok(namesOneStation(name, keys), name)
+  for (const name of ['Berlin Hbf', 'Berlin Südkreuz', 'Frankfurt(Main)Hbf', 'Frankfurt Hbf', 'Göttingen', 'Hamburg-Altona']) assert.ok(namesOneStation(name, keys), name)
   for (const name of ['Berlin', 'Hamburg', 'Frankfurt', 'Frankfurt(Main)', 'Köln', 'Atlantis', '']) assert.ok(!namesOneStation(name, keys), name)
 })
 

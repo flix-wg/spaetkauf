@@ -75,7 +75,7 @@ export const tiedOdds = (best: Rated, others: Rated[]) =>
 // Whether a name typed into a search means exactly one station: "Berlin Hbf" does, "Berlin" doesn't.
 export function namesOneStation(name: string, stationKeys: string[]): boolean {
   const key = stationKey(name), tokens = stationTokens(name)
-  if (!stationKeys.includes(key)) return false
+  if (!keysOf(name).some(k => stationKeys.includes(k))) return false
   return HBF.test(name) ||
     !stationKeys.some(other => other !== key && tokens.every(token => other.split(' ').includes(token)))
 }
