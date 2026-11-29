@@ -44,7 +44,8 @@ async function connection(it: NonNullable<Page['itineraries']>[number]): Promise
   const raw = (it.legs ?? []).filter(leg => leg.tripId)
   if (!raw.length) return null
   const legs: Leg[] = raw.map(leg => ({
-    train: leg.routeShortName || leg.displayName || '', from: leg.from.name, to: leg.to.name,
+    train: [leg.routeShortName, leg.displayName].find(name => excludedOperator(name ?? null)) || leg.routeShortName || leg.displayName || '',
+    from: leg.from.name, to: leg.to.name,
     dep: iso(leg.scheduledStartTime), arr: iso(leg.scheduledEndTime), trip_id: leg.tripId!,
     ...(leg.agencyName && !DB_AGENCY.test(leg.agencyName) ? { operator: leg.agencyName } : {}),
     ...(Array.isArray(leg.intermediateStops) ? { via: leg.intermediateStops.map(stop => stop.name) } : {}),

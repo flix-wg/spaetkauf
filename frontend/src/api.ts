@@ -179,6 +179,7 @@ export interface Alternative {
 }
 export interface Trip {
   booking_delay_excluded?: boolean
+  unsupported?: boolean // an excluded operator: no tracking, DB rules or claim help
   switching_before_departure_only?: boolean
   booked: Pick
   price_eur: number | null
@@ -218,6 +219,7 @@ export interface Recording {
   crosses_60: boolean
 }
 export interface Claim {
+  unsupported?: boolean
   switched: boolean
   provisional: boolean
   is_replay: boolean

@@ -115,6 +115,14 @@ export function ClaimScreen() {
     )
   }
 
+  if (state.status === 'ok' && state.data.unsupported)
+    return (
+      <>
+        <ScreenHeader title={tr('claimHelper')} back={back} />
+        <Empty title={tr('notTracked')}>{tr('unsupportedTrip')}</Empty>
+      </>
+    )
+
   const c = state.status === 'ok' ? state.data : null
   const needsPrice = !!c && c.due && c.amount_eur === null
   const noPayout = !!c && !c.due

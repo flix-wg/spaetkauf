@@ -164,9 +164,9 @@ export function Picks() {
             ))}
           {picks.status === 'ok' && picks.data.picks.length === 0 && (
             <Empty
-              title={tr('noLongDistanceTrainsFound')}
+              title={tr(picks.data.hidden ? 'noTripsToShow' : 'noLongDistanceTrainsFound')}
               action={<Link to={back} className="btn-ghost">{tr('tryAnotherDateOrStation')}</Link>}
-            >{tr('noIceIcOrEcAtThis')} </Empty>
+            >{picks.data.hidden ? tx('hiddenTrips', picks.data.hidden) : tr('noIceIcOrEcAtThis')} </Empty>
           )}
           {picks.status === 'ok' && picks.data.picks.length > 0 && arrive && (
             <>
@@ -209,7 +209,7 @@ export function Picks() {
               {picks.data.note && <p className="px-1 text-[12px] text-muted lg:text-[14px]">{picks.data.note}</p>}
             </>
           )}
-          {!!res?.hidden && <p className="px-1 text-[12px] text-muted lg:text-[14px]">{tx('hiddenTrips', res.hidden)}</p>}
+          {!!res?.hidden && res.picks.length > 0 && <p className="px-1 text-[12px] text-muted lg:text-[14px]">{tx('hiddenTrips', res.hidden)}</p>}
           {/* Below the picks only once they are in, so nothing above jumps. */}
           {picks.status === 'ok' && (
             <div className="contents lg:mt-6 lg:block">

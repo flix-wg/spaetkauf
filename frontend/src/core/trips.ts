@@ -2,6 +2,7 @@ import type { Claim, Pick, Trip, TripState } from '../api'
 import { tr, tx } from '../i18n-core.ts'
 import { berlinDate } from './berlin.ts'
 import { computeClaim, timeline } from './claim.ts'
+import { excludedOperator } from './matching.ts'
 import { minutes } from './picks.ts'
 import type { Transitous } from './transitous'
 
@@ -93,24 +94,27 @@ export async function poll(tr: Transitous, pick: Pick, now = new Date()): Promis
   }
 }
 
+// Trips saved before these operators were hidden.
+const unsupported = (pick: Pick) => pick.legs.some(leg => excludedOperator(leg.train, leg.operator))
+
 function deriveState(delay: number | null, cancelled: boolean): TripState {
   const d = delay ?? 0
   return cancelled ? 'cancelled' : d >= 120 ? 'cash50' : d >= 60 ? 'cash25' : d >= 20 ? 'unlocked' : 'on_time'
 }
 // Port of trips.trip_view. Switching alternatives need extra /plan calls, so the static app shows none.
 export function tripView(t: SavedTrip, now = new Date()): Trip {
-  const snap = t.snaps.at(-1), pick = t.pick
+  const pick = t.pick, skip = unsupported(pick), snaps = skip ? [] : t.snaps, snap = snaps.at(-1)
   const delay = snap?.delay_min ?? null, at = +now, arr = Date.parse(pick.arr), dep = Date.parse(pick.dep)
   const finished = !!t.finished || at > arr + Math.max(delay ?? 0, 0) * 60_000 + FINISH_AFTER
-  const stale = snap ? at - Date.parse(snap.at) > STALE_AFTER && !finished : dep - WINDOW_BEFORE <= at && at <= arr + FINISH_AFTER
+  const stale = skip ? false : snap ? at - Date.parse(snap.at) > STALE_AFTER && !finished : dep - WINDOW_BEFORE <= at && at <= arr + FINISH_AFTER
   const excluded = !!pick.already_posted
   const thresholds = THRESHOLDS.map(([line, label, pct]) => ({
     at: line, label, reached: !excluded && (delay ?? 0) >= line,
-    amount_eur: t.price_eur !== null && pct && !excluded ? computeClaim(t.price_eur, line, false).amount_eur : null,
+    amount_eur: t.price_eur !== null && pct && !excluded && !skip ? computeClaim(t.price_eur, line, false).amount_eur : null,
   }))
-  const delays = t.snaps.map(s => s.delay_min).filter(d => d !== null)
+  const delays = snaps.map(s => s.delay_min).filter(d => d !== null)
   return {
-    booking_delay_excluded: excluded, switching_before_departure_only: false, booked: pick, price_eur: t.price_eur,
+    unsupported: skip, booking_delay_excluded: excluded, switching_before_departure_only: false, booked: pick, price_eur: t.price_eur,
     state: deriveState(excluded ? null : delay, !!snap?.cancelled), delay_min: delay,
     peak_delay_min: delays.length ? Math.max(...delays) : null, expected_arr: snap?.expected_arr ?? null,
     updated_at: snap?.at ?? null, stale, thresholds, alternatives: [],
@@ -125,6 +129,7 @@ export function tripClaim(t: SavedTrip, now = new Date()): Claim {
   const result = view.booking_delay_excluded
     ? { due: false, pct: 0, amount_eur: null, reason: 'The delay was already posted when you booked; no compensation is due.' }
     : computeClaim(t.price_eur, view.delay_min, switched)
+  if (view.unsupported) return { due: false, pct: 0, amount_eur: null, reason: '', fields: [], where: '', evidence: null, switched, provisional: false, is_replay: false, replay_of: null, unsupported: true }
   const expected = view.expected_arr, seen = view.updated_at
   const provisional = !expected || !seen || Date.parse(seen) < Date.parse(expected)
   const delay = switched ? null : view.delay_min
@@ -169,7 +174,7 @@ export function watchTrip(id: string, onUpdate: (t: SavedTrip) => void, o: {
   async function pollAndSave() {
     if (stopped) return
     const saved = getTrip(id, store)
-    if (!saved || saved.finished || +now() < Date.parse(saved.pick.dep) - WINDOW_BEFORE) return
+    if (!saved || saved.finished || unsupported(saved.pick) || +now() < Date.parse(saved.pick.dep) - WINDOW_BEFORE) return
     if (tripView(saved, now()).finished) { updateTrip(id, { finished: true }, store); return }
     const snap = await poll(o.tr, saved.pick, now()).catch(() => null)
     const fresh = getTrip(id, store)

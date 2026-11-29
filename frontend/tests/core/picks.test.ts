@@ -169,10 +169,11 @@ test('excluded operators are hidden and counted once; partner trains stay, with 
       scheduledStartTime: start, scheduledEndTime: end, cancelled: false, realTime: false, to: { name: template.to.name, scheduledArrival: end } })) }
   }
   const flix = trip('flix', '06:10', '10:00', ['1238', 'FlixTrain-de'])
+  Object.assign(flix.legs[0], { agencyName: undefined, displayName: 'FlixTrain 1238' })
   const early = trip('early', '02:00', '04:00', ['FLX10']) // before both searches
   const pages = [
     [early, flix, trip('booked', '06:00', '11:00', ['ICE 599', 'DB Fernverkehr AG'])],
-    [flix, trip('mixed', '06:20', '10:10', ['ICE 703', 'DB Fernverkehr AG'], ['WB 960'])],
+    [flix, trip('mixed', '06:20', '10:10', ['ICE 703', 'DB Fernverkehr AG'], ['960', 'WESTbahn'])],
     [flix, trip('partner', '06:30', '10:30', ['ICE 105', 'NS International'], ['EC 8']), trip('zssk', '06:40', '10:40', ['RJX 63', 'Železničná spoločnosť Slovensko, a.s.'])],
     [trip('fourth', '07:00', '10:50', ['ICE 785'])],
   ]

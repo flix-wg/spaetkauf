@@ -50,7 +50,9 @@ function Row({ r }: { r: TripRef }) {
         )}
       </span>
       <span className="flex shrink-0 items-center gap-1.5">
-        {t && d !== null ? (
+        {t?.unsupported ? (
+          <span className="max-w-[96px] text-right text-[12px] leading-tight text-muted">{tr('notTracked')}</span>
+        ) : t && d !== null ? (
           <span className="flex flex-col items-end gap-1">
             <Flap size="sm" text={signedMin(d)} label={minLabel(d)} />
             <span className="text-[11px] font-semibold text-muted lg:text-[14px]">
