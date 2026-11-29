@@ -20,7 +20,7 @@ const WHERE = 'File it yourself with DB: online at bahn.de (Fahrgastrechte), in 
 
 export class StorageUnavailable extends Error {}
 export interface Snapshot { at: string; delay_min: number | null; expected_arr: string | null; cancelled: boolean; connection_at_risk: boolean }
-export interface SavedTrip { id: string; pick: Pick; price_eur: number | null; switched: boolean; snaps: Snapshot[]; alerted: Level[]; finished?: boolean }
+export interface SavedTrip { id: string; pick: Pick; price_eur: number | null; switched: boolean; snaps: Snapshot[]; alerted: Level[]; finished?: boolean; unsupported?: boolean }
 
 export function localStore(): Storage | null {
   try { return globalThis.localStorage ?? null } catch { return null }
@@ -51,7 +51,7 @@ export async function saveTrip(pick: Pick, price?: number, store = localStore())
 }
 export const listTrips = (store = localStore()) => read(store)
 export const getTrip = (id: string, store = localStore()) => read(store).find(t => t.id === id)
-export function updateTrip(id: string, change: { price_eur?: number; switched?: boolean; snaps?: Snapshot[]; alerted?: Level[]; finished?: boolean }, store = localStore()) {
+export function updateTrip(id: string, change: { price_eur?: number; switched?: boolean; snaps?: Snapshot[]; alerted?: Level[]; finished?: boolean; unsupported?: boolean }, store = localStore()) {
   const set = Object.fromEntries(Object.entries(change).filter(([, v]) => v !== undefined))
   write(store, read(store).map(t => t.id === id ? { ...t, ...set } : t))
 }
@@ -61,15 +61,16 @@ export function deleteTrip(id: string, store = localStore()) {
 
 interface TStop { name?: string; arrival?: string; scheduledArrival?: string; departure?: string; scheduledDeparture?: string; cancelled?: boolean }
 interface TLeg { from?: TStop; to?: TStop; intermediateStops?: TStop[]; cancelled?: boolean; realTime?: boolean
-  agencyName?: string; displayName?: string }
+  agencyName?: string; displayName?: string; routeShortName?: string }
 const norm = (name = '') => name.toLowerCase().replaceAll('hauptbahnhof', 'hbf').replace(/[^a-z0-9]/g, '')
 function findStop(stops: TStop[], name: string, field: 'scheduledArrival' | 'scheduledDeparture', sched: string) {
   return (name ? stops.find(s => norm(s.name) === norm(name)) : undefined)
     ?? (sched ? stops.find(s => s[field] && Date.parse(s[field]!) === Date.parse(sched)) : undefined)
 }
+const excludedLive = (data: { legs?: TLeg[] }) => (data.legs ?? []).some(l =>
+  [l.routeShortName, l.displayName].some(name => excludedOperator(name ?? null, l.agencyName)))
 function readLeg(data: { legs?: TLeg[] }, leg: Pick['legs'][number]) {
   const legs = data.legs ?? []
-  if (legs.some(l => excludedOperator(l.displayName ?? null, l.agencyName))) return null
   const stops = legs.flatMap(l => [l.from ?? {}, ...(l.intermediateStops ?? []), l.to ?? {}])
   const alight = findStop(stops, leg.to, 'scheduledArrival', leg.arr)
   if (!alight?.scheduledArrival) return null
@@ -80,10 +81,12 @@ function readLeg(data: { legs?: TLeg[] }, leg: Pick['legs'][number]) {
   }
 }
 // One reading for a booked pick: the delay at the last leg's alighting stop, null without live data.
-export async function poll(tr: Transitous, pick: Pick, now = new Date()): Promise<Snapshot | null> {
+export async function poll(tr: Transitous, pick: Pick, now = new Date()): Promise<Snapshot | 'unsupported' | null> {
   const reads: NonNullable<ReturnType<typeof readLeg>>[] = []
   for (const leg of pick.legs.filter(l => l.trip_id)) {
-    const got = readLeg(await tr.trip(leg.trip_id) as { legs?: TLeg[] }, leg)
+    const data = await tr.trip(leg.trip_id) as { legs?: TLeg[] }
+    if (excludedLive(data)) return 'unsupported'
+    const got = readLeg(data, leg)
     if (!got) return null
     reads.push(got)
   }
@@ -96,8 +99,8 @@ export async function poll(tr: Transitous, pick: Pick, now = new Date()): Promis
   }
 }
 
-// Trips saved before these operators were hidden.
-const unsupported = (pick: Pick) => pick.legs.some(leg => excludedOperator(leg.train, leg.operator))
+// Trips saved before these operators were hidden, or found in the live data.
+const unsupported = (t: SavedTrip) => !!t.unsupported || t.pick.legs.some(leg => excludedOperator(leg.train, leg.operator))
 
 function deriveState(delay: number | null, cancelled: boolean): TripState {
   const d = delay ?? 0
@@ -105,7 +108,7 @@ function deriveState(delay: number | null, cancelled: boolean): TripState {
 }
 // Port of trips.trip_view. Switching alternatives need extra /plan calls, so the static app shows none.
 export function tripView(t: SavedTrip, now = new Date()): Trip {
-  const pick = t.pick, skip = unsupported(pick), snaps = skip ? [] : t.snaps, snap = snaps.at(-1)
+  const pick = t.pick, skip = unsupported(t), snaps = skip ? [] : t.snaps, snap = snaps.at(-1)
   const delay = snap?.delay_min ?? null, at = +now, arr = Date.parse(pick.arr), dep = Date.parse(pick.dep)
   const finished = !!t.finished || at > arr + Math.max(delay ?? 0, 0) * 60_000 + FINISH_AFTER
   const stale = skip ? false : snap ? at - Date.parse(snap.at) > STALE_AFTER && !finished : dep - WINDOW_BEFORE <= at && at <= arr + FINISH_AFTER
@@ -176,11 +179,16 @@ export function watchTrip(id: string, onUpdate: (t: SavedTrip) => void, o: {
   async function pollAndSave() {
     if (stopped) return
     const saved = getTrip(id, store)
-    if (!saved || saved.finished || unsupported(saved.pick) || +now() < Date.parse(saved.pick.dep) - WINDOW_BEFORE) return
+    if (!saved || saved.finished || unsupported(saved) || +now() < Date.parse(saved.pick.dep) - WINDOW_BEFORE) return
     if (tripView(saved, now()).finished) { updateTrip(id, { finished: true }, store); return }
     const snap = await poll(o.tr, saved.pick, now()).catch(() => null)
     const fresh = getTrip(id, store)
     if (stopped || !fresh) return
+    if (snap === 'unsupported') {
+      updateTrip(id, { unsupported: true }, store)
+      onUpdate({ ...fresh, unsupported: true })
+      return
+    }
     if (!snap) {
       if (tripView(fresh, now()).finished) updateTrip(id, { finished: true }, store)
       return
@@ -216,7 +224,7 @@ export function watchTrip(id: string, onUpdate: (t: SavedTrip) => void, o: {
 export function watchTrips(o: Parameters<typeof watchTrip>[2]): () => void {
   const active = new Map<string, () => void>()
   const sync = () => {
-    const trips = listTrips(o.store === undefined ? localStore() : o.store).filter(t => !t.finished && !unsupported(t.pick))
+    const trips = listTrips(o.store === undefined ? localStore() : o.store).filter(t => !t.finished && !unsupported(t))
     for (const [id, stop] of active) {
       if (!trips.some(t => t.id === id)) { stop(); active.delete(id) }
     }

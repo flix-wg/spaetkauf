@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Pick } from '../../src/api.ts'
 import type { Transitous } from '../../src/core/transitous.ts'
-import { deleteTrip, getTrip, listTrips, poll, saveTrip, StorageUnavailable, tripClaim, tripView, updateTrip, watchTrip, watchTrips } from '../../src/core/trips.ts'
+import { deleteTrip, getTrip, listTrips, saveTrip, StorageUnavailable, tripClaim, tripView, updateTrip, watchTrip, watchTrips } from '../../src/core/trips.ts'
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>()
@@ -46,8 +46,16 @@ test('saved trips with an excluded operator get no tracking, DB rules or claim',
   for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve))
   stop()
   assert.equal(calls, 0)
-  const live = { trip: async () => ({ legs: [{ agencyName: 'FlixTrain-de', realTime: true, to: { name: 'München Hbf', scheduledArrival: pick.arr } }] }) }
-  assert.equal(await poll(live as unknown as Transitous, pick), null)
+  const legs = [{ routeShortName: 'FLX 1238', displayName: '1238', realTime: true }]
+  const live = { trip: async () => ({ legs }) } as unknown as Transitous
+  const old = await saveTrip(pick, 80, store)
+  updateTrip(old.id, { snaps: [{ at: '2026-11-20T12:00:00Z', delay_min: 70, expected_arr: null, cancelled: false, connection_at_risk: false }] }, store)
+  assert.equal(tripClaim(getTrip(old.id, store)!, now).due, true)
+  const alerts: string[] = []
+  const stopLive = watchTrip(old.id, () => undefined, { tr: live, store, now: () => now, notify: level => void alerts.push(level) })
+  for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve))
+  stopLive()
+  assert.deepEqual([alerts, tripClaim(getTrip(old.id, store)!, now).unsupported], [[], true])
 })
 
 test('blocked storage: saving rejects, reading is empty', async () => {
