@@ -47,8 +47,8 @@ test('saved trips with an excluded operator get no tracking, DB rules or claim',
   stop()
   assert.equal(calls, 0)
   const legs = [{ routeShortName: 'FLX 1238', displayName: '1238', realTime: true }]
-  const live = { trip: async () => ({ legs }) } as unknown as Transitous
-  const old = await saveTrip(pick, 80, store)
+  const live = { trip: async (tripId: string) => tripId === 't1' ? {} : { legs } } as unknown as Transitous
+  const old = await saveTrip({ ...pick, legs: [pick.legs[0], { ...pick.legs[0], trip_id: 't2' }] }, 80, store)
   updateTrip(old.id, { snaps: [{ at: '2026-11-20T12:00:00Z', delay_min: 70, expected_arr: null, cancelled: false, connection_at_risk: false }] }, store)
   assert.equal(tripClaim(getTrip(old.id, store)!, now).due, true)
   const alerts: string[] = []

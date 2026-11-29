@@ -83,10 +83,15 @@ function readLeg(data: { legs?: TLeg[] }, leg: Pick['legs'][number]) {
 // One reading for a booked pick: the delay at the last leg's alighting stop, null without live data.
 export async function poll(tr: Transitous, pick: Pick, now = new Date()): Promise<Snapshot | 'unsupported' | null> {
   const reads: NonNullable<ReturnType<typeof readLeg>>[] = []
-  for (const leg of pick.legs.filter(l => l.trip_id)) {
-    const data = await tr.trip(leg.trip_id) as { legs?: TLeg[] }
+  const legs = pick.legs.filter(l => l.trip_id), live: { legs?: TLeg[] }[] = []
+  // Check every leg before one without data ends the reading.
+  for (const leg of legs) {
+    const data = await tr.trip(leg.trip_id).catch(() => ({})) as { legs?: TLeg[] }
     if (excludedLive(data)) return 'unsupported'
-    const got = readLeg(data, leg)
+    live.push(data)
+  }
+  for (const [i, leg] of legs.entries()) {
+    const got = readLeg(live[i], leg)
     if (!got) return null
     reads.push(got)
   }
@@ -183,7 +188,7 @@ export function watchTrip(id: string, onUpdate: (t: SavedTrip) => void, o: {
     if (tripView(saved, now()).finished) { updateTrip(id, { finished: true }, store); return }
     const snap = await poll(o.tr, saved.pick, now()).catch(() => null)
     const fresh = getTrip(id, store)
-    if (stopped || !fresh) return
+    if (stopped || !fresh || unsupported(fresh)) return
     if (snap === 'unsupported') {
       updateTrip(id, { unsupported: true }, store)
       onUpdate({ ...fresh, unsupported: true })
