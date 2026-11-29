@@ -32,6 +32,13 @@ The system SHALL return real long-distance connections for the chosen origin, de
 - **WHEN** the route source returns no long-distance connection
 - **THEN** the system says so and suggests another date or station
 
+### Requirement: Excluded operators and partner trains
+The system SHALL leave out every connection with a FlixTrain, WESTbahn, European Sleeper or Eurostar leg, both as a result and as a ride-instead, and SHALL show how many matching connections it left out. A train run by another named non-DB operator SHALL stay, labelled with the operator and that its ticket validity was not checked.
+
+#### Scenario: Mixed connection
+- **WHEN** a connection combines an ICE and a FlixTrain
+- **THEN** it is neither listed nor offered as a ride-instead, and it is counted as hidden
+
 ### Requirement: Ride-instead pairing
 For each pick the system SHALL name the best other connection the traveller could ride if the booked one is late: the earliest-arriving connection from the same origin that leaves at or up to 120 minutes after the booked departure, arrives at most 20 minutes after the booked arrival, shares no train with the booked connection and is not reservation-only.
 

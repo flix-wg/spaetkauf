@@ -1,6 +1,6 @@
-import type { Leg, Pick, PicksResponse, RideInstead } from '../api'
+import type { Leg, Partner, Pick, PicksResponse, RideInstead } from '../api'
 import { berlinDate, berlinLocal, zonedToUtc } from './berlin.ts'
-import { parseTrain, stationKey, stationTokens } from './matching.ts'
+import { excludedOperator, parseTrain, stationKey, stationTokens } from './matching.ts'
 import { connectionOdds, missOdds } from './odds.ts'
 import type { OddsSource } from './oddsSource'
 import { stationsSearch } from './transitous.ts'
@@ -11,7 +11,7 @@ export class NotFound extends Error {}
 type Connection = Pick & { cancelled: boolean }
 interface Stop { name: string; cancelled?: boolean; arrival?: string; scheduledArrival?: string }
 interface RawLeg {
-  tripId?: string; routeShortName?: string; displayName?: string; from: Stop; to: Stop;
+  agencyName?: string; tripId?: string; routeShortName?: string; displayName?: string; from: Stop; to: Stop;
   scheduledStartTime: string; scheduledEndTime: string; cancelled?: boolean; realTime?: boolean;
   intermediateStops?: { name: string }[]
 }
@@ -35,12 +35,18 @@ export async function resolve(tr: Transitous, place: string): Promise<[string, s
   return [hits[0].id, hits[0].name]
 }
 
+const DB_AGENCY = /^(?:DB|Deutsche Bahn)(?!\p{L})/iu
+
+export const partners = (legs: Leg[]): Partner[] => legs.flatMap(({ train, operator }) => operator ? [{ train, operator }] : [])
+const excluded = (p: Pick) => p.legs.some(leg => excludedOperator(leg.train, leg.operator))
+
 async function connection(it: NonNullable<Page['itineraries']>[number]): Promise<Connection | null> {
   const raw = (it.legs ?? []).filter(leg => leg.tripId)
   if (!raw.length) return null
   const legs: Leg[] = raw.map(leg => ({
     train: leg.routeShortName || leg.displayName || '', from: leg.from.name, to: leg.to.name,
     dep: iso(leg.scheduledStartTime), arr: iso(leg.scheduledEndTime), trip_id: leg.tripId!,
+    ...(leg.agencyName && !DB_AGENCY.test(leg.agencyName) ? { operator: leg.agencyName } : {}),
     ...(Array.isArray(leg.intermediateStops) ? { via: leg.intermediateStops.map(stop => stop.name) } : {}),
   }))
   const last = raw[raw.length - 1], end = last.to
@@ -63,8 +69,9 @@ export function reservationOnlyLeg(train: string | null, ...stops: (string | nul
 }
 
 export function rideInstead(booked: Pick, others: Pick[], before = 0): RideInstead | null {
+  if (excluded(booked)) return null
   const trips = new Set(booked.legs.map(leg => leg.trip_id))
-  let fits = others.filter(p => p.id !== booked.id && !(p as Partial<Connection>).cancelled &&
+  let fits = others.filter(p => p.id !== booked.id && !excluded(p) && !(p as Partial<Connection>).cancelled &&
     Date.parse(p.dep) - Date.parse(booked.dep) >= -before * 60_000 &&
     Date.parse(p.dep) - Date.parse(booked.dep) <= 120 * 60_000 &&
     Date.parse(p.arr) <= Date.parse(booked.arr) + 20 * 60_000 &&
@@ -73,8 +80,10 @@ export function rideInstead(booked: Pick, others: Pick[], before = 0): RideInste
   if (later.length) fits = later
   fits.sort((a, b) => cmp(a.arr, b.arr) || a.changes - b.changes)
   const best = fits[0]
-  return best ? { dep: best.dep, arr: best.arr, changes: best.changes,
-    trains: best.legs.map(leg => leg.train), delta_arr_min: minutes(booked.arr, best.arr) } : null
+  if (!best) return null
+  const partnerLegs = partners(best.legs)
+  return { dep: best.dep, arr: best.arr, changes: best.changes,
+    trains: best.legs.map(leg => leg.train), delta_arr_min: minutes(booked.arr, best.arr), ...(partnerLegs.length ? { partners: partnerLegs } : {}) }
 }
 
 const quote = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
@@ -105,8 +114,9 @@ export function rankArrive(picks: Pick[]): Pick[] {
   return mark(picks, p => p.group === 'late_ok' && safe(p) && !p.already_posted && (p.odds?.p20 ?? 0) >= 0.30)
 }
 
-export async function fetchPages(tr: Transitous, src: string, dst: string, start: Date, day: string, arrive = false, before = 0): Promise<[Connection[], Page]> {
-  const found = new Map<string, Connection>()
+export async function fetchPages(tr: Transitous, src: string, dst: string, start: Date, day: string, arrive = false, before = 0): Promise<[Connection[], Page, number]> {
+  const found = new Map<string, Connection>(), hidden = new Map<string, Connection>()
+  const shown = (trips: typeof found) => [...trips.values()].filter(p => arrive || Date.parse(p.dep) >= +start).length
   let first: Page = {}, cursor: string | undefined
   for (let pageNo = 0; pageNo < 3; pageNo++) {
     const page = await tr.plan({ from: src, to: dst, arriveBy: arrive,
@@ -116,16 +126,16 @@ export async function fetchPages(tr: Transitous, src: string, dst: string, start
     for (const p of its) {
       const fits = arrive ? Date.parse(p.arr) >= +start - 180 * 60_000 && Date.parse(p.arr) <= +start &&
         berlinDate(p.dep) === day && berlinDate(p.arr) === day : berlinDate(p.dep) === day
-      if (fits && !found.has(p.id)) found.set(p.id, p)
+      const trips = excluded(p) ? hidden : found
+      if (fits && !trips.has(p.id)) trips.set(p.id, p)
     }
     cursor = arrive ? page.previousPageCursor : page.nextPageCursor
     const times = (page.itineraries ?? []).map(it => it.startTime).sort()
     const earliest = its.map(p => p.arr).sort()[0]
     const done = arrive ? earliest && Date.parse(earliest) < +start - 180 * 60_000 : times.length && berlinDate(times.at(-1)!) > day
-    const shown = [...found.values()].filter(p => arrive || Date.parse(p.dep) >= +start).length
-    if (shown >= 10 || !cursor || done) break
+    if (shown(found) >= 10 || !cursor || done) break
   }
-  return [[...found.values()], first]
+  return [[...found.values()], first, shown(hidden)]
 }
 
 export function fillNames(legs: Leg[], srcName: string, dstName: string) {
@@ -150,7 +160,7 @@ export async function getPicks(deps: { tr: Transitous; odds: OddsSource; now?: D
   if (q.time && !/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(q.time)) throw new BadRequest('time must be HH:MM')
   const start = q.time ? new Date(+zonedToUtc(q.date, q.time.slice(0, 5)) + Number(q.time.slice(6) || 0) * 1000) : q.date === today ? now : zonedToUtc(q.date, '06:00')
   const [src, srcLabel] = await resolve(tr, q.from), [dst, dstLabel] = await resolve(tr, q.to)
-  const [candidates, first] = await fetchPages(tr, src, dst, start, q.date, arrive, before)
+  const [candidates, first, hidden] = await fetchPages(tr, src, dst, start, q.date, arrive, before)
   const from = srcLabel || first.from?.name || q.from, to = dstLabel || first.to?.name || q.to
   const catchable = candidates.filter(p => Date.parse(p.dep) >= +now)
   for (const p of candidates) {
@@ -166,10 +176,10 @@ export async function getPicks(deps: { tr: Transitous; odds: OddsSource; now?: D
   }
   const picks = arrive ? rankArrive(candidates) : rank(candidates.filter(p => Date.parse(p.dep) >= +start))
   const without = picks.filter(p => p.odds?.basis === 'none')
-  const flix = without.some(p => p.legs.some(leg => !parseTrain(leg.train)))
   const note = !picks.length ? 'No long-distance connections found; try another date or station.' : without.length ?
-    `${without.length} of ${picks.length} connections have too little history for odds${flix ? ' (no history for FlixTrain legs)' : ''}.` : ''
+    `${without.length} of ${picks.length} connections have too little history for odds.` : ''
   return { from, to, date: q.date, tz: 'Europe/Berlin', picks, note,
     kurt_call: picks.some(p => p.is_kurts_pick) ? 'pick' : 'none', strike: null,
+    ...(hidden ? { hidden } : {}),
     ...(arrive ? { mode: 'arrive', arrive_by: iso(start) } : {}) }
 }

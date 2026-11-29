@@ -22,6 +22,13 @@ export function parseTrain(s: string | null): [string, string] | null {
   return match ? [match[1].toUpperCase(), match[2]] : null
 }
 
+// FlixTrain, WESTbahn, European Sleeper and Eurostar. The label also covers a missing or renamed agency;
+// 'FLX10' is a line, which parseTrain can't read. extension/src/parse.js finds the same names in page text.
+export function excludedOperator(train: string | null, agency?: string): boolean {
+  return /\b(?:flix|westbahn|european sleeper|eurostar)/i.test(agency ?? '') ||
+    /^\s*(?:flx|wb|es|est|eur|flixtrain|westbahn|european sleeper|eurostar)(?!\p{L})/iu.test(train ?? '')
+}
+
 export function stationTokens(name: string): string[] {
   const folded = (name || '').normalize('NFC').toLowerCase()
     .replace(/[äöüß]/g, c => ({ ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' })[c]!)

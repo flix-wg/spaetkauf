@@ -2,7 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createTransitous, BudgetSpent, SourceUnavailable, OutsideTimetable, stationsSearch } from '../../src/core/transitous.ts'
-import { getPicks, BadRequest, NotFound, resolve } from '../../src/core/picks.ts'
+import { getPicks, BadRequest, NotFound, partners, resolve, rideInstead } from '../../src/core/picks.ts'
+import { excludedOperator } from '../../src/core/matching.ts'
 import { computeClaim, timeline } from '../../src/core/claim.ts'
 
 function memoryStorage() {
@@ -155,4 +156,45 @@ test('plan timestamps truncate milliseconds and accept HH:MM:SS; unknown station
   await getPicks({ tr, odds, now }, { ...query, time: '03:15:42' })
   assert.deepEqual(times, ['2027-03-28T00:00:12Z', '2027-03-28T01:15:42Z'])
   await assert.rejects(resolve(tr, 'Nowhere'), e => e instanceof NotFound && e.message === 'Unknown station: Nowhere')
+})
+
+test('excluded operators are hidden and counted once; partner trains stay, with their operator', async () => {
+  for (const train of ['FLX10', 'FLX 1238', 'FlixTrain 1238', 'FLIXTRAIN', 'WESTbahn 960', 'WB 960', 'ES 453', 'EST 9423', 'EUR 9423']) assert.ok(excludedOperator(train), train)
+  for (const train of ['ICE 599', 'EC 8', 'RE 1', 'ESx 1', 'WBA 2', '', null]) assert.ok(!excludedOperator(train), String(train))
+
+  const template = golden.plan.itineraries[0].legs[0]
+  const trip = (id: string, dep: string, arr: string, ...legs: [train: string, agency?: string][]) => {
+    const [start, end] = [dep, arr].map(t => `${golden.picks[0].query.date}T${t}:00Z`)
+    return { startTime: start, legs: legs.map(([train, agencyName], i) => ({ ...template, tripId: `${id}-${i}`, routeShortName: train, agencyName,
+      scheduledStartTime: start, scheduledEndTime: end, cancelled: false, realTime: false, to: { name: template.to.name, scheduledArrival: end } })) }
+  }
+  const flix = trip('flix', '06:10', '10:00', ['1238', 'FlixTrain-de'])
+  const early = trip('early', '02:00', '04:00', ['FLX10']) // before both searches
+  const pages = [
+    [early, flix, trip('booked', '06:00', '11:00', ['ICE 599', 'DB Fernverkehr AG'])],
+    [flix, trip('mixed', '06:20', '10:10', ['ICE 703', 'DB Fernverkehr AG'], ['WB 960'])],
+    [flix, trip('partner', '06:30', '10:30', ['ICE 105', 'NS International'], ['EC 8']), trip('zssk', '06:40', '10:40', ['RJX 63', 'Železničná spoločnosť Slovensko, a.s.'])],
+    [trip('fourth', '07:00', '10:50', ['ICE 785'])],
+  ]
+  for (const c of golden.picks) {
+    let calls = 0
+    const tr = createTransitous({ storage: null, cacheStorage: null, fetch: async () =>
+      Response.json({ ...golden.plan, itineraries: pages[calls++], nextPageCursor: String(calls), previousPageCursor: String(calls) }) })
+    // The early trip arrives over 3 hours before the arrive-by time, which would end that search on page 1.
+    if (c.query.mode === 'arrive') pages[0] = pages[0].filter(it => it !== early)
+    const res = await getPicks({ tr, odds, now: new Date(golden.now) }, c.query)
+    assert.equal(calls, 3, c.query.mode)
+    assert.equal(res.hidden, 2, c.query.mode)
+    assert.deepEqual(res.picks.map(p => p.legs[0].train).sort(), ['ICE 105', 'ICE 599', 'RJX 63'], c.query.mode)
+    const find = (train: string) => res.picks.find(p => p.legs[0].train === train)!
+    assert.deepEqual(partners(find('ICE 599').legs), [])
+    assert.deepEqual(partners(find('RJX 63').legs), [{ train: 'RJX 63', operator: 'Železničná spoločnosť Slovensko, a.s.' }])
+    if (c.query.mode === 'arrive') continue
+    const backup = find('ICE 599').ride_instead
+    assert.deepEqual(backup?.trains, ['ICE 105', 'EC 8'])
+    assert.deepEqual(backup?.partners, [{ train: 'ICE 105', operator: 'NS International' }])
+    const booked = find('ICE 599'), saved = { ...booked, id: 'saved', legs: [{ ...booked.legs[0], train: 'FLX 1238', trip_id: 'saved' }] }
+    assert.equal(rideInstead(saved, res.picks), null)
+    assert.equal(rideInstead(booked, [saved]), null)
+  }
 })

@@ -19,7 +19,7 @@ Choices made while building it:
 
 `backend/app/odds.py` does the lookup. For a direct train, the odds are the share of past runs on that weekday that reached your destination 20 or more minutes late. With changes, each change can be missed: the chance of a miss is the share of runs of the incoming train that arrived later than the change time minus 2 minutes, and the result is `1 - prod(1 - p_miss) * (1 - p_last)`. Those connections are labelled "estimate". The 60-minute odds use the last train only.
 
-With fewer than 10 runs on that weekday, or a leg without a train number (FlixTrain legs often carry only "FLX10"), the connection gets no odds.
+With fewer than 10 runs on that weekday, or a leg without a train number (some carry only a line name), the connection gets no odds.
 
 Every percentage is shrunk toward the same train at the same stop on all weekdays, which is itself shrunk toward the train type's overall rate: `p = (k + m * p_parent) / (n + m)` with m = 50. The counts shown next to it ("late 19 of 30 Fridays") stay raw.
 

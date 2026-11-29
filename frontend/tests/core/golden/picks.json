@@ -339,69 +339,10 @@
         ]
       },
       {
-        "startTime": "2026-11-14T05:15:00Z",
-        "legs": [
-          {
-            "tripId": "golden-5",
-            "routeShortName": "FLX 123",
-            "scheduledStartTime": "2026-11-14T05:15:00Z",
-            "scheduledEndTime": "2026-11-14T11:30:00Z",
-            "from": {
-              "name": "Hamburg Hbf"
-            },
-            "to": {
-              "name": "München Hbf",
-              "arrival": "2026-11-14T11:30:00Z",
-              "scheduledArrival": "2026-11-14T11:30:00Z"
-            },
-            "cancelled": false,
-            "realTime": false,
-            "intermediateStops": [
-              {
-                "name": "Büchen"
-              },
-              {
-                "name": "Ludwigslust Bahnhof"
-              },
-              {
-                "name": "Wittenberge, Bahnhof"
-              },
-              {
-                "name": "S Spandau Bhf (Berlin)"
-              },
-              {
-                "name": "S+U Berlin Hauptbahnhof"
-              },
-              {
-                "name": "Halle (Saale) Hbf"
-              },
-              {
-                "name": "Erfurt Hbf"
-              },
-              {
-                "name": "Bamberg"
-              },
-              {
-                "name": "Nürnberg Hbf"
-              },
-              {
-                "name": "Donauwörth"
-              },
-              {
-                "name": "Augsburg Hbf"
-              },
-              {
-                "name": "Pasing"
-              }
-            ]
-          }
-        ]
-      },
-      {
         "startTime": "2026-11-14T05:30:00Z",
         "legs": [
           {
-            "tripId": "golden-6",
+            "tripId": "golden-5",
             "routeShortName": "ICE 785",
             "scheduledStartTime": "2026-11-14T05:30:00Z",
             "scheduledEndTime": "2026-11-14T12:45:00Z",
@@ -460,7 +401,7 @@
         "startTime": "2026-11-14T05:45:00Z",
         "legs": [
           {
-            "tripId": "golden-7",
+            "tripId": "golden-6",
             "routeShortName": "ICE 703",
             "scheduledStartTime": "2026-11-14T05:45:00Z",
             "scheduledEndTime": "2026-11-14T12:55:00Z",
@@ -681,18 +622,18 @@
             "cancelled": true,
             "is_kurts_pick": false,
             "ride_instead": {
-              "dep": "2026-11-14T05:15:00Z",
-              "arr": "2026-11-14T11:30:00Z",
+              "dep": "2026-11-14T04:15:00Z",
+              "arr": "2026-11-14T10:15:00Z",
               "changes": 0,
               "trains": [
-                "FLX 123"
+                "ICE 599"
               ],
-              "delta_arr_min": 15
+              "delta_arr_min": -60
             },
             "bahn_url": "https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=Hamburg%20Hbf&zo=M%C3%BCnchen%20Hbf&soid=A%3D1%40O%3DHamburg%20Hbf%40L%3D8002549%40&zoid=A%3D1%40O%3DM%C3%BCnchen%20Hbf%40L%3D8000261%40&hd=2026-11-14T05:45:00&hza=D&ar=false&s=true&d=false&fm=false&bp=false"
           },
           {
-            "id": "7cbd2a6b1aea",
+            "id": "9ec01bfa5504",
             "dep": "2026-11-14T05:45:00Z",
             "arr": "2026-11-14T12:55:00Z",
             "duration_min": 430,
@@ -704,7 +645,7 @@
                 "to": "München Hbf",
                 "dep": "2026-11-14T05:45:00Z",
                 "arr": "2026-11-14T12:55:00Z",
-                "trip_id": "golden-7",
+                "trip_id": "golden-6",
                 "via": [
                   "Büchen",
                   "Ludwigslust Bahnhof",
@@ -733,18 +674,18 @@
             "cancelled": false,
             "is_kurts_pick": false,
             "ride_instead": {
-              "dep": "2026-11-14T05:15:00Z",
-              "arr": "2026-11-14T11:30:00Z",
+              "dep": "2026-11-14T05:30:00Z",
+              "arr": "2026-11-14T12:45:00Z",
               "changes": 0,
               "trains": [
-                "FLX 123"
+                "ICE 785"
               ],
-              "delta_arr_min": -85
+              "delta_arr_min": -10
             },
             "bahn_url": "https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=Hamburg%20Hbf&zo=M%C3%BCnchen%20Hbf&soid=A%3D1%40O%3DHamburg%20Hbf%40L%3D8002549%40&zoid=A%3D1%40O%3DM%C3%BCnchen%20Hbf%40L%3D8000261%40&hd=2026-11-14T06:45:00&hza=D&ar=false&s=true&d=false&fm=false&bp=false"
           },
           {
-            "id": "0b7843733549",
+            "id": "5cdf16a5d77b",
             "dep": "2026-11-14T05:30:00Z",
             "arr": "2026-11-14T12:45:00Z",
             "duration_min": 435,
@@ -756,7 +697,7 @@
                 "to": "München Hbf",
                 "dep": "2026-11-14T05:30:00Z",
                 "arr": "2026-11-14T12:45:00Z",
-                "trip_id": "golden-6",
+                "trip_id": "golden-5",
                 "via": [
                   "Büchen",
                   "Ludwigslust Bahnhof",
@@ -846,61 +787,9 @@
               "delta_arr_min": 15
             },
             "bahn_url": "https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=Hamburg%20Hbf&zo=M%C3%BCnchen%20Hbf&soid=A%3D1%40O%3DHamburg%20Hbf%40L%3D8002549%40&zoid=A%3D1%40O%3DM%C3%BCnchen%20Hbf%40L%3D8000261%40&hd=2026-11-14T06:00:00&hza=D&ar=false&s=true&d=false&fm=false&bp=false"
-          },
-          {
-            "id": "8e00cb9ed96d",
-            "dep": "2026-11-14T05:15:00Z",
-            "arr": "2026-11-14T11:30:00Z",
-            "duration_min": 375,
-            "changes": 0,
-            "legs": [
-              {
-                "train": "FLX 123",
-                "from": "Hamburg Hbf",
-                "to": "München Hbf",
-                "dep": "2026-11-14T05:15:00Z",
-                "arr": "2026-11-14T11:30:00Z",
-                "trip_id": "golden-5",
-                "via": [
-                  "Büchen",
-                  "Ludwigslust Bahnhof",
-                  "Wittenberge, Bahnhof",
-                  "S Spandau Bhf (Berlin)",
-                  "S+U Berlin Hauptbahnhof",
-                  "Halle (Saale) Hbf",
-                  "Erfurt Hbf",
-                  "Bamberg",
-                  "Nürnberg Hbf",
-                  "Donauwörth",
-                  "Augsburg Hbf",
-                  "Pasing"
-                ]
-              }
-            ],
-            "odds": {
-              "p20": null,
-              "p60": null,
-              "late": null,
-              "n": null,
-              "weekday": "Saturday",
-              "basis": "none"
-            },
-            "already_posted": false,
-            "cancelled": false,
-            "is_kurts_pick": false,
-            "ride_instead": {
-              "dep": "2026-11-14T04:15:00Z",
-              "arr": "2026-11-14T10:15:00Z",
-              "changes": 0,
-              "trains": [
-                "ICE 599"
-              ],
-              "delta_arr_min": -75
-            },
-            "bahn_url": "https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=Hamburg%20Hbf&zo=M%C3%BCnchen%20Hbf&soid=A%3D1%40O%3DHamburg%20Hbf%40L%3D8002549%40&zoid=A%3D1%40O%3DM%C3%BCnchen%20Hbf%40L%3D8000261%40&hd=2026-11-14T06:15:00&hza=D&ar=false&s=true&d=false&fm=false&bp=false"
           }
         ],
-        "note": "2 of 7 connections have too little history for odds.",
+        "note": "1 of 6 connections have too little history for odds.",
         "kurt_call": "pick",
         "strike": null
       }
@@ -1065,15 +954,7 @@
             "already_posted": true,
             "cancelled": true,
             "is_kurts_pick": false,
-            "ride_instead": {
-              "dep": "2026-11-14T05:15:00Z",
-              "arr": "2026-11-14T11:30:00Z",
-              "changes": 0,
-              "trains": [
-                "FLX 123"
-              ],
-              "delta_arr_min": 15
-            },
+            "ride_instead": null,
             "bahn_url": "https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=Hamburg%20Hbf&zo=M%C3%BCnchen%20Hbf&soid=A%3D1%40O%3DHamburg%20Hbf%40L%3D8002549%40&zoid=A%3D1%40O%3DM%C3%BCnchen%20Hbf%40L%3D8000261%40&hd=2026-11-14T05:45:00&hza=D&ar=false&s=true&d=false&fm=false&bp=false",
             "spare_min": 105,
             "p_miss": 0.048,
@@ -1197,59 +1078,7 @@
             "group": "late_ok"
           },
           {
-            "id": "8e00cb9ed96d",
-            "dep": "2026-11-14T05:15:00Z",
-            "arr": "2026-11-14T11:30:00Z",
-            "duration_min": 375,
-            "changes": 0,
-            "legs": [
-              {
-                "train": "FLX 123",
-                "from": "Hamburg Hbf",
-                "to": "München Hbf",
-                "dep": "2026-11-14T05:15:00Z",
-                "arr": "2026-11-14T11:30:00Z",
-                "trip_id": "golden-5",
-                "via": [
-                  "Büchen",
-                  "Ludwigslust Bahnhof",
-                  "Wittenberge, Bahnhof",
-                  "S Spandau Bhf (Berlin)",
-                  "S+U Berlin Hauptbahnhof",
-                  "Halle (Saale) Hbf",
-                  "Erfurt Hbf",
-                  "Bamberg",
-                  "Nürnberg Hbf",
-                  "Donauwörth",
-                  "Augsburg Hbf",
-                  "Pasing"
-                ]
-              }
-            ],
-            "odds": {
-              "p20": null,
-              "p60": null,
-              "late": null,
-              "n": null,
-              "weekday": "Saturday",
-              "basis": "none"
-            },
-            "already_posted": false,
-            "cancelled": false,
-            "is_kurts_pick": false,
-            "ride_instead": null,
-            "bahn_url": "https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=Hamburg%20Hbf&zo=M%C3%BCnchen%20Hbf&soid=A%3D1%40O%3DHamburg%20Hbf%40L%3D8002549%40&zoid=A%3D1%40O%3DM%C3%BCnchen%20Hbf%40L%3D8000261%40&hd=2026-11-14T06:15:00&hza=D&ar=false&s=true&d=false&fm=false&bp=false",
-            "spare_min": 90,
-            "p_miss": null,
-            "late_ok": {
-              "unlock": true,
-              "refund25": true,
-              "refund50": false
-            },
-            "group": "late_ok"
-          },
-          {
-            "id": "7cbd2a6b1aea",
+            "id": "9ec01bfa5504",
             "dep": "2026-11-14T05:45:00Z",
             "arr": "2026-11-14T12:55:00Z",
             "duration_min": 430,
@@ -1261,7 +1090,7 @@
                 "to": "München Hbf",
                 "dep": "2026-11-14T05:45:00Z",
                 "arr": "2026-11-14T12:55:00Z",
-                "trip_id": "golden-7",
+                "trip_id": "golden-6",
                 "via": [
                   "Büchen",
                   "Ludwigslust Bahnhof",
@@ -1301,7 +1130,7 @@
             "group": "on_time"
           },
           {
-            "id": "0b7843733549",
+            "id": "5cdf16a5d77b",
             "dep": "2026-11-14T05:30:00Z",
             "arr": "2026-11-14T12:45:00Z",
             "duration_min": 435,
@@ -1313,7 +1142,7 @@
                 "to": "München Hbf",
                 "dep": "2026-11-14T05:30:00Z",
                 "arr": "2026-11-14T12:45:00Z",
-                "trip_id": "golden-6",
+                "trip_id": "golden-5",
                 "via": [
                   "Büchen",
                   "Ludwigslust Bahnhof",
@@ -1361,7 +1190,7 @@
             "group": "on_time"
           }
         ],
-        "note": "2 of 8 connections have too little history for odds.",
+        "note": "1 of 7 connections have too little history for odds.",
         "kurt_call": "pick",
         "strike": null,
         "mode": "arrive",
