@@ -18,7 +18,7 @@ The service worker computes the odds with the same code as the app. It fetches `
 
 ## What it sends
 
-The extension computes odds from Kurt files. The Kurt site receives file requests with IP addresses and technical data; the file names show which trains you look at and the station where you board. Transitous receives start, destination, date, departure time, IP address and a technical extension identifier. Page structure, prices and account data are not sent. Chrome stores settings; Google syncs them if sync is on. Search counters and status data stay local. The website uses Cloudflare Web Analytics for aggregated usage and loading metrics. Nothing goes to bahn.de beyond the page you loaded.
+The extension computes odds from Kurt files. The Kurt site (or your own server) sees your IP address and which files you load. Transitous receives start, destination, date, departure time, IP address and a technical extension identifier. Page structure, prices and account data are not sent. Chrome stores settings; Google syncs them if sync is on. Search counters and status data stay local. The website uses Cloudflare Web Analytics for aggregated usage and loading metrics. Nothing goes to bahn.de beyond the page you loaded.
 
 ## Tests
 

@@ -30,7 +30,7 @@
     "message": "Auf Standard zurücksetzen"
   },
   "privacy": {
-    "message": "Lädt Zug- und Bahnhofsdateien von der Kurt-Seite (oder deinem eigenen Server); diese sieht deine IP-Adresse, welche Züge du ansiehst und wo du einsteigst. Transitous erhält Start, Ziel, Datum, Uhrzeit, deine IP-Adresse und eine Kennung der Erweiterung, die für alle gleich ist. Chrome speichert Einstellungen; Google gleicht sie bei aktiver Synchronisierung ab."
+    "message": "Kurt (oder dein eigener Server) sieht deine IP-Adresse und welche Dateien du lädst. Transitous erhält deine IP-Adresse, deine Suche und eine für alle gleiche Kennung der Erweiterung. Google gleicht Einstellungen ab, wenn Sync aktiv ist."
   },
   "unreachable": {
     "message": "Nicht erreichbar: keine Chancen, bis der Server wieder da ist"

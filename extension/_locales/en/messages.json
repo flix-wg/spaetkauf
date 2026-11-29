@@ -30,7 +30,7 @@
     "message": "Reset to default"
   },
   "privacy": {
-    "message": "Loads train and station files from the Kurt site (or your own server), which sees your IP address, which trains you look at and the station where you board. Transitous gets start, destination, date, time, your IP address and an extension identifier that is the same for everyone. Chrome stores settings; Google syncs them if sync is on."
+    "message": "Kurt (or your own server) sees your IP address and which files you load. Transitous gets your IP address, your search and an extension identifier that is the same for everyone. Google syncs settings if sync is on."
   },
   "unreachable": {
     "message": "Unreachable: no odds until the server is back"

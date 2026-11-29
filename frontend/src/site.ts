@@ -140,14 +140,14 @@ ${operatorHtml(d)}
 ${operatorHtml(d)}
 <h2>Was verarbeitet wird</h2>
 <ul ${list}>
-<li><b>Hosting:</b> ${esc(d.hosting ?? 'Cloudflare Pages')} (Cloudflare, Inc.) liefert die Seite aus und verarbeitet dabei deine IP-Adresse und technische Anfragedaten. Aus den Namen der geladenen Dateien geht auch hervor, welche Züge du ansiehst und wo du einsteigst.</li>
-<li><b>Suche und Echtzeitdaten:</b> Dein Browser fragt direkt bei Transitous (api.transitous.org) an. Transitous erhält deine IP-Adresse und die Suchangaben (Bahnhöfe, Datum, Uhrzeit).</li>
-<li><b>Statistik:</b> Cloudflare Web Analytics zählt Seitenaufrufe und Ladezeiten, ohne Cookies und ohne etwas auf deinem Gerät zu speichern. Wir sehen nur zusammengefasste Zahlen.</li>
-<li><b>Chrome-Erweiterung (optional):</b> Sie lädt Zug- und Bahnhofsdateien von der Kurt-Seite (oder deinem eigenen Server); diese sieht deine IP-Adresse, welche Züge du ansiehst und wo du einsteigst. An Transitous gehen Start, Ziel, Datum, Uhrzeit, deine IP-Adresse und eine Kennung der Erweiterung, die für alle gleich ist. Einstellungen gleicht Google bei aktiver Chrome-Synchronisierung ab.</li>
+<li><b>Hosting:</b> ${esc(d.hosting ?? 'Cloudflare Pages')} (Cloudflare, Inc.) verarbeitet deine IP-Adresse und technische Anfragedaten. Wir können sehen, welche Dateien du lädst.</li>
+<li><b>Suche und Echtzeitdaten:</b> Transitous (api.transitous.org) erhält deine IP-Adresse und deine Suche.</li>
+<li><b>Statistik:</b> Cloudflare Web Analytics misst Seitenaufrufe und Ladezeiten, ohne Cookies.</li>
+<li><b>Chrome-Erweiterung (optional):</b> Wir (oder dein eigener Server) können deine IP-Adresse sehen und welche Dateien du lädst. Transitous erhält deine IP-Adresse, deine Suche und eine für alle gleiche Kennung der Erweiterung. Google gleicht Einstellungen ab, wenn die Chrome-Synchronisierung aktiv ist.</li>
 </ul>
-<p>Rechtsgrundlage ist jeweils Art. 6 Abs. 1 lit. f DSGVO (Bereitstellung und Verbesserung von Website und Erweiterung). Cloudflare ist unser Auftragsverarbeiter; Übermittlungen in die USA erfolgen nach dem EU-US Data Privacy Framework. Wir selbst speichern keine dieser Daten; Cloudflare löscht sie, sobald sie für Betrieb und Sicherheit nicht mehr nötig sind. Transitous ist ein eigenständiger Anbieter; seine Speicherdauer kontrollieren wir nicht.</p>
+<p>Rechtsgrundlage ist jeweils Art. 6 Abs. 1 lit. f DSGVO (Bereitstellung und Verbesserung von Website und Erweiterung). Cloudflare ist unser Auftragsverarbeiter; Übermittlungen in die USA erfolgen nach dem EU-US Data Privacy Framework. Wir selbst speichern keine dieser Daten; Cloudflare löscht sie, sobald sie für Betrieb und Sicherheit nicht mehr nötig sind. Auf die Speicherdauer bei Transitous haben wir keinen Einfluss.</p>
 <h2>Auf deinem Gerät</h2>
-<p>Kurt setzt keine Cookies und hat kein Konto. Gespeicherte Fahrten, Einstellungen und Zwischenspeicher liegen nur im Speicher deines Browsers (§ 25 Abs. 2 Nr. 2 TDDDG) und gehen nicht an uns. Du löschst sie in der App oder über deinen Browser.</p>
+<p>Fahrten, Einstellungen und Zwischenspeicher liegen im Speicher deines Browsers (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
 <h2>Deine Rechte</h2>
 <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Schreib dafür an die oben genannte E-Mail-Adresse. Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>`
 }
