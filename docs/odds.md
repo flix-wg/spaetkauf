@@ -23,6 +23,12 @@ With fewer than 10 runs on that weekday, or a leg without a train number (some c
 
 Every percentage is shrunk toward the same train at the same stop on all weekdays, which is itself shrunk toward the train type's overall rate: `p = (k + m * p_parent) / (n + m)` with m = 50. The counts shown next to it ("late 19 of 30 Fridays") stay raw.
 
+## New timetable (arrivals from 13 December 2026)
+
+Train numbers are reused when the timetable changes, so trips whose planned arrival in Berlin is on or after the date in `frontend/src/core/timetable.json` never use the numbers above. Direct trains use similar trains instead (`frontend/src/core/similar.ts`): runs between the same two stations, of the same type family, that left up to 2 hours earlier or later, on any weekday. With fewer than 10 there are no odds. Otherwise `q = (late + 50 * type_rate) / (runs + 50)`, then the runs on the trip's arrival weekday give `(late_day + 50 * q) / (runs_day + 50)`. Trips with changes get no odds for now. Only the 20-minute odds exist. A list with both number odds and similar-train odds is sorted by departure and gets no pick.
+
+`export_static.py` writes one file per boarding station to `odds/similar-v1/from/`, with coupled trains counted once, and the type rates and dates covered to `odds/similar-v1/meta.json`. The full index is `odds/index-v2.json`. `odds/index.json` is only for extensions before 1.1.1: built on or after that date, it lists no train numbers, so they stop showing number odds. The backend API returns no odds for these trips.
+
 ## Backtest
 
 `uv run scripts/backtest.py` (needs the files in `data/raw/`; add `--write` to update `data/backtest.json`) trains on arrivals from 2025-12-14 to 2026-08-31 and scores every long-distance arrival from 2026-09-01 to 2026-10-31. Only arrivals whose cell had at least 10 training runs count: 414,655 of 511,709. m = 50 was picked using the training period alone (trained through July, scored on August).

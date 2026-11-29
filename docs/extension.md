@@ -1,6 +1,6 @@
 # Browser extension
 
-The extension in `extension/` adds Kurt's odds to a bahn.de results page you already have open. Each long-distance connection gets a badge, and one gets Kurt's mark: the highest odds of at least 30 % that has a backup on the same page leaving within 2 hours and arriving at most 20 minutes later. That is the rule the app uses. A card that already shows a delay or cancellation keeps its odds, loses the mark and says the posted delay won't count.
+The extension in `extension/` adds Kurt's odds to a bahn.de results page you already have open. Each long-distance connection gets a badge, and one can get Kurt's mark: the highest odds of at least 30 % that has a backup on the same page leaving within 2 hours and arriving at most 20 minutes later. That is the rule the app uses. A card that already shows a delay or cancellation keeps its odds, loses the mark and says the posted delay won't count.
 
 A card whose text names FlixTrain, WESTbahn, European Sleeper or Eurostar, or one of their train labels, gets a badge saying so. It has no odds and can't be the pick or a backup. The app hides these trips.
 
@@ -14,11 +14,11 @@ Run `npm ci && npm run build` in `extension/` (this bundles the app's odds code 
 
 ## How it works
 
-The service worker computes the odds with the same code as the app. It fetches `/data/odds/index.json` and one file per train from the Kurt site, and looks the route up on Transitous (`api.transitous.org`) to count a missed change, at most 60 `/plan` calls a day. A session `declarativeNetRequest` rule sets `User-Agent: kurt-extension/<version> (+https://github.com/flix-wg/spaetkauf)` on those Transitous requests, since extension requests carry no Referer. Odds are cached for ten minutes. A missing train file means no odds on that card; an unreachable site shows an error and the page retries.
+The service worker computes the odds with the same code as the app. It fetches `/data/odds/index-v2.json` and one file per train from the Kurt site (for trips arriving from 13 December 2026, one file per boarding station from `odds/similar-v1/` instead, see `docs/odds.md`), and looks the route up on Transitous (`api.transitous.org`) to count a missed change, at most 60 `/plan` calls a day. A session `declarativeNetRequest` rule sets `User-Agent: kurt-extension/<version> (+https://github.com/flix-wg/spaetkauf)` on those Transitous requests, since extension requests carry no Referer. Odds are cached for ten minutes. A custom Kurt site must be rebuilt with this version's `export_static.py` first; without `index-v2.json` it counts as unreachable. A missing train file means no odds on that card; an unreachable site shows an error and the page retries.
 
 ## What it sends
 
-The extension computes odds from Kurt files. The Kurt site receives file requests with IP addresses and technical data. Transitous receives start, destination, date, departure time, IP address and a technical extension identifier. Page structure, prices and account data are not sent. Chrome stores settings; Google syncs them if sync is on. Search counters and status data stay local. The website uses Cloudflare Web Analytics for aggregated usage and loading metrics. Nothing goes to bahn.de beyond the page you loaded.
+The extension computes odds from Kurt files. The Kurt site receives file requests with IP addresses and technical data; the file names show which trains you look at and the station where you board. Transitous receives start, destination, date, departure time, IP address and a technical extension identifier. Page structure, prices and account data are not sent. Chrome stores settings; Google syncs them if sync is on. Search counters and status data stay local. The website uses Cloudflare Web Analytics for aggregated usage and loading metrics. Nothing goes to bahn.de beyond the page you loaded.
 
 ## Tests
 

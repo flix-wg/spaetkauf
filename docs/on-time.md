@@ -60,7 +60,7 @@ A checkbox on the options page, under the server setting: **Show on-time chance*
 | Key | English | German |
 |---|---|---|
 | `onTimeSetting` | Show on-time chance | Pünktlichkeit anzeigen |
-| `onTimeSettingHint` | Adds how often each train reaches your stop under 5 min late. | Zeigt zusätzlich, wie oft jeder Zug weniger als 5 Min. verspätet an deinem Halt ankommt. |
+| `onTimeSettingHint` | Adds how often each train reaches your stop under 5 min late. Not available for arrivals from 13 December 2026. | Zeigt zusätzlich, wie oft jeder Zug weniger als 5 Min. verspätet an deinem Halt ankommt. Für Ankünfte ab 13. Dezember 2026 nicht verfügbar. |
 | `onTime` | $1 % on time | $1 % pünktlich |
 | `onTimeNote` | On time means under 5 min late at your stop. | Pünktlich heißt: weniger als 5 Min. verspätet an deinem Halt. |
 | `onTimeCounts` | $1: on time $2 of $3 $4. | $1: pünktlich $2 von $3 $4. |
