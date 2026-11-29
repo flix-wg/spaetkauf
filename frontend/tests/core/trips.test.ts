@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Pick } from '../../src/api.ts'
 import type { Transitous } from '../../src/core/transitous.ts'
-import { deleteTrip, getTrip, listTrips, saveTrip, StorageUnavailable, tripClaim, tripView, updateTrip, watchTrip, watchTrips } from '../../src/core/trips.ts'
+import { deleteTrip, getTrip, listTrips, poll, saveTrip, StorageUnavailable, tripClaim, tripView, updateTrip, watchTrip, watchTrips } from '../../src/core/trips.ts'
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>()
@@ -46,6 +46,8 @@ test('saved trips with an excluded operator get no tracking, DB rules or claim',
   for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve))
   stop()
   assert.equal(calls, 0)
+  const live = { trip: async () => ({ legs: [{ agencyName: 'FlixTrain-de', realTime: true, to: { name: 'München Hbf', scheduledArrival: pick.arr } }] }) }
+  assert.equal(await poll(live as unknown as Transitous, pick), null)
 })
 
 test('blocked storage: saving rejects, reading is empty', async () => {

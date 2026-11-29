@@ -136,7 +136,7 @@ function TripBody({ ref_ }: { ref_: TripRef }) {
         {deleteError && <p role="alert">{deleteError}</p>}
         {state.status === 'ok' && state.data.unsupported && (
           <>
-            <p className="mono font-bold">{dayLabel(state.data.booked.arr)} {hhmm(state.data.booked.dep)} → {hhmm(state.data.booked.arr)} · {state.data.booked.legs.map((l) => l.train).join(' + ')}</p>
+            <p className="mono font-bold">{dayLabel(state.data.booked.dep)} {hhmm(state.data.booked.dep)} → {hhmm(state.data.booked.arr)} · {state.data.booked.legs.map((l) => l.train).join(' + ')}</p>
             <Empty title={tr('notTracked')}>{tr('unsupportedTrip')}</Empty>
             <DeleteButton onDelete={onDelete} />
           </>

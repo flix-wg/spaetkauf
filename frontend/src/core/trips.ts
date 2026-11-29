@@ -60,7 +60,8 @@ export function deleteTrip(id: string, store = localStore()) {
 }
 
 interface TStop { name?: string; arrival?: string; scheduledArrival?: string; departure?: string; scheduledDeparture?: string; cancelled?: boolean }
-interface TLeg { from?: TStop; to?: TStop; intermediateStops?: TStop[]; cancelled?: boolean; realTime?: boolean }
+interface TLeg { from?: TStop; to?: TStop; intermediateStops?: TStop[]; cancelled?: boolean; realTime?: boolean
+  agencyName?: string; displayName?: string }
 const norm = (name = '') => name.toLowerCase().replaceAll('hauptbahnhof', 'hbf').replace(/[^a-z0-9]/g, '')
 function findStop(stops: TStop[], name: string, field: 'scheduledArrival' | 'scheduledDeparture', sched: string) {
   return (name ? stops.find(s => norm(s.name) === norm(name)) : undefined)
@@ -68,6 +69,7 @@ function findStop(stops: TStop[], name: string, field: 'scheduledArrival' | 'sch
 }
 function readLeg(data: { legs?: TLeg[] }, leg: Pick['legs'][number]) {
   const legs = data.legs ?? []
+  if (legs.some(l => excludedOperator(l.displayName ?? null, l.agencyName))) return null
   const stops = legs.flatMap(l => [l.from ?? {}, ...(l.intermediateStops ?? []), l.to ?? {}])
   const alight = findStop(stops, leg.to, 'scheduledArrival', leg.arr)
   if (!alight?.scheduledArrival) return null
@@ -214,7 +216,7 @@ export function watchTrip(id: string, onUpdate: (t: SavedTrip) => void, o: {
 export function watchTrips(o: Parameters<typeof watchTrip>[2]): () => void {
   const active = new Map<string, () => void>()
   const sync = () => {
-    const trips = listTrips(o.store === undefined ? localStore() : o.store).filter(t => !t.finished)
+    const trips = listTrips(o.store === undefined ? localStore() : o.store).filter(t => !t.finished && !unsupported(t.pick))
     for (const [id, stop] of active) {
       if (!trips.some(t => t.id === id)) { stop(); active.delete(id) }
     }
