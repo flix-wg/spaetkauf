@@ -13,6 +13,7 @@ test('odds text, Kurt, changes and missing history', () => {
   assert.deepEqual(text({ ...result, basis: 'estimate', train: 'ICE 599' }, card), { line: '41 % chance of 20+ min late', kurt: false, detail: 'Counts a missed change. ICE 599 alone: late 14 of 34 Saturdays.', onTime: null, onTimeDetail: null });
   assert.equal(text({ ...result, p20: null, basis: 'none', train: 'ICE 599' }, card).line, 'Not enough history for odds');
   assert.deepEqual(text({ ...result, kurt: true }, { ...card, posted: true }), { line: 'Already posted: does not count', kurt: false, detail: null, onTime: null, onTimeDetail: null });
+  assert.deepEqual(text({ ...result, kurt: true }, { ...card, posted: true, excluded: true }), { line: 'Includes an excluded operator. Kurt doesn’t apply the 20-min rule here.', kurt: false, detail: null, onTime: null, onTimeDetail: null });
   for (const s of ['Verspätung aus vorheriger Fahrt', 'Zug fällt aus', 'Halt entfällt', 'Delayed by 12 min']) assert.ok(globalThis.SpkParse.posted(s), s);
   for (const s of ['Es liegen Meldungen vor.', 'Sitzplätze ausgebucht (1. Klasse)', 'Hohe Auslastung erwartet']) assert.ok(!globalThis.SpkParse.posted(s), s);
   assert.equal(text({ ...result, p20: NaN }, { trains: ['ICE 599', 'RE 4'] }).line, 'No odds: ends on a regional train');
@@ -124,6 +125,7 @@ test('German runtime messages translate interpolated odds and missing-history st
     assert.equal(german.detail, 'Verspätet: 14 von 34 Samstagen.');
     assert.equal(text({ ...result, basis: 'none' }, card).line, 'Zu wenig vergangene Fahrten für Chancen');
     assert.equal(text(result, { ...card, posted: true }).line, 'Schon angekündigt: zählt nicht');
+    assert.equal(text(result, { ...card, excluded: true }).line, 'Mit ausgeschlossenem Anbieter. Kurt wendet die 20-Min.-Regel hier nicht an.');
     const timed = text({ ...result, basis: 'estimate', train: 'ICE 599', on_time: 0.523, on_time_scope: 'weekday', on_time_n: 34, on_time_runs: 18, on_time_late: [20, 30], on_time_late_runs: 100, on_time_late_scope: 'all' }, card);
     assert.equal(timed.onTime, '52 % pünktlich · sonst meist 20–30 Min. (alle Tage)');
     assert.equal(timed.onTimeDetail, 'Pünktlich heißt: weniger als 5 Min. verspätet an deinem Halt. ICE 599: pünktlich 18 von 34 Samstagen. Ein verpasster Umstieg zählt als verspätet. Wenn ICE 599 an deinem Halt verspätet ist, war die Hälfte dieser Fahrten weniger als 30 Min. zu spät (100 verspätete Fahrten an allen Tagen, Ausfälle nicht mitgezählt). Zu wenige verspätete Fahrten an diesem Wochentag für eine typische Verspätung, daher zählen alle Tage.');

@@ -2,6 +2,8 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const vm=require('node:vm');
+vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../dist/odds.js'),'utf8'));
 const P=require('../src/parse');
 const {document,fixture}=require('./helpers');
 const expected=require('../fixtures/expected.json');
@@ -59,4 +61,18 @@ test('CSS-hidden real result cards do not consume the visible card limit',()=>{
   const style=doc.createElement('style');style.textContent='.hidden-result { display: none; }';doc.head.append(style);
   for(let i=0;i<31;i++) list.prepend(hidden.cloneNode(true));
   assert.deepEqual(clean(P.parseCards(doc).cards),visible);
+});
+
+test('excluded operators flag the card; ordinary words, prices and stations do not',()=>{
+  const parse=text=>P.parseCards(document(`<ul><li><p>08:00 12:00 ICE 599</p><small>${text}</small></li><li>09:00 13:00 ICE 785</li></ul>`)).cards;
+  for(const label of ['FLX10','FLX 1238','FlixTrain 1238','FLIXTRAIN','WESTbahn 960','westbahn 960','WESTbahn','WB 960','ES 453','European Sleeper 453','EST 9423','EUR 9423','Eurostar']) {
+    assert.deepEqual(parse(label).map(c=>c.excluded),[true,false],label);
+    const [only]=P.parseCards(document(`<div><div>08:00 12:00 <b>${label}</b></div><div>09:00 13:00 ICE 785</div></div>`)).cards;
+    assert.deepEqual([only.trains,only.excluded],[[label],true],label);
+    assert.ok(KurtOdds.excludedOperator(only.trains[0]),label);
+  }
+  for(const text of ['Hier gibt es 2 Umstiege, es 400 km','ab EUR 29,90','EUR 42','EUR 9423,50','Paris Est 13:49','Wien Westbahnhof','WESTbahnhof','auf der Westbahn','Westbahn 2026','ES 12:30','FLXX 1','VWB 960'])
+    for(const c of parse(text)) assert.deepEqual([c.excluded,c.trains.length],[false,1],text);
+  const page=P.parseCards(document('<main><label>FlixTrain</label><section><div>08:00 12:00 ICE 599</div><div>09:00 13:00 FlixTrain</div></section></main>'));
+  assert.deepEqual(page.cards.map(c=>c.excluded),[false,true]);
 });

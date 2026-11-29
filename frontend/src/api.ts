@@ -24,7 +24,12 @@ export interface Leg {
   dep: string
   arr: string
   trip_id: string
+  operator?: string // a known non-DB operator; absent says nothing about who runs the train
   via?: string[]
+}
+export interface Partner {
+  train: string
+  operator: string
 }
 export interface Odds {
   p20: number | null
@@ -40,6 +45,7 @@ export interface RideInstead {
   changes: number
   trains: string[]
   delta_arr_min: number
+  partners?: Partner[]
 }
 export interface Pick {
   id: string
@@ -81,6 +87,7 @@ export interface PicksResponse {
   note: string
   kurt_call: KurtCall
   strike: Strike | null
+  hidden?: number // matching trips left out because of an excluded operator
   mode?: 'arrive'
   arrive_by?: string
 }
@@ -172,6 +179,7 @@ export interface Alternative {
 }
 export interface Trip {
   booking_delay_excluded?: boolean
+  unsupported?: boolean // an excluded operator: no tracking, DB rules or claim help
   switching_before_departure_only?: boolean
   booked: Pick
   price_eur: number | null
@@ -211,6 +219,7 @@ export interface Recording {
   crosses_60: boolean
 }
 export interface Claim {
+  unsupported?: boolean
   switched: boolean
   provisional: boolean
   is_replay: boolean

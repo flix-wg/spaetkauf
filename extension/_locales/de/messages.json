@@ -59,6 +59,9 @@
   "posted": {
     "message": "Schon angekündigt: zählt nicht"
   },
+  "excluded": {
+    "message": "Mit ausgeschlossenem Anbieter. Kurt wendet die 20-Min.-Regel hier nicht an."
+  },
   "regional": {
     "message": "Keine Chancen: endet mit einem Regionalzug"
   },
@@ -78,7 +81,7 @@
     "message": "Die Prozentzahl ist die Chance, dass du deinen Halt 20+ Min. zu spät erreichst, anhand vergangener Fahrten."
   },
   "rule20": {
-    "message": "20+ Min. verspätet: Die Zugbindung ist aufgehoben, du darfst jeden Zug nehmen."
+    "message": "20+ Min. verspätet: Die Zugbindung ist aufgehoben. Nimm einen anderen zugelassenen DB-Zug. Bei Partnerzügen: erst prüfen, ob dein Ticket gilt."
   },
   "rule60": {
     "message": "60+ Min. verspätet: 25 % des Fahrpreises zurück. Ab 120 Min.: 50 %."

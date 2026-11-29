@@ -36,8 +36,9 @@ export const STATIONS: Station[] = [
 export function picksFor(date: string, from: string, to: string): Pick[] {
   const bahn = (n: number) =>
     `https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=${encodeURIComponent(from)}&zo=${encodeURIComponent(to)}&hd=${date}&n=${n}`
-  const leg = (train: string, f: string, t: string, dep: string, arr: string, id: string, dd = 0, ad = 0) => ({
+  const leg = (train: string, f: string, t: string, dep: string, arr: string, id: string, dd = 0, ad = 0, operator = '') => ({
     train, from: f, to: t, dep: at(date, dep, dd), arr: at(date, arr, ad), trip_id: id,
+    ...(operator ? { operator } : {}),
   })
   return [
     {
@@ -59,7 +60,7 @@ export function picksFor(date: string, from: string, to: string): Pick[] {
       ],
       odds: { p20: 0.47, p60: 0.11, late: 9, n: 31, weekday: 'Friday', basis: 'estimate' },
       already_posted: false, is_kurts_pick: false,
-      ride_instead: { dep: at(date, '18:54'), arr: at(date, '00:45', 1), changes: 1, trains: ['ICE 1107', 'ICE 591'], delta_arr_min: 14 },
+      ride_instead: { dep: at(date, '18:54'), arr: at(date, '00:45', 1), changes: 1, trains: ['ICE 1107', 'ICE 591'], delta_arr_min: 14, partners: [{ train: 'ICE 1107', operator: 'NS International' }] },
       bahn_url: bahn(2),
     },
     {
@@ -82,9 +83,9 @@ export function picksFor(date: string, from: string, to: string): Pick[] {
     {
       id: 'p5', dep: at(date, '19:24'), arr: at(date, '01:12', 1), duration_min: 348, changes: 2,
       legs: [
-        leg('FLX 1241', from, 'Hannover Hbf', '19:24', '20:51', 'l8'),
+        leg('IC 1241', from, 'Hannover Hbf', '19:24', '20:51', 'l8'),
         leg('ICE 71', 'Hannover Hbf', 'Nürnberg Hbf', '21:04', '00:02', 'l9', 0, 1),
-        leg('RJX 63', 'Nürnberg Hbf', to, '00:20', '01:12', 'l10', 1, 1),
+        leg('RJX 63', 'Nürnberg Hbf', to, '00:20', '01:12', 'l10', 1, 1, 'Železničná spoločnosť Slovensko, a.s.'),
       ],
       odds: null,
       already_posted: false, is_kurts_pick: false, ride_instead: null, bahn_url: bahn(5),

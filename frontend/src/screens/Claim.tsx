@@ -1,6 +1,6 @@
 import { en, de } from '../i18n-core'
 import { tx, tr, useT } from '../i18n'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, ApiError, type Claim } from '../api'
 import { IconBack, IconCheck, IconCopy, IconExternal } from '../components/Icons'
@@ -96,7 +96,9 @@ export function ClaimScreen() {
   useT()
   const { id = '' } = useParams()
   const ref = findTrip(id)
-  const [state, retry] = useAsync(() => (ref ? api.claim(ref) : Promise.reject(new ApiError(404, 'missing'))), [id])
+  const [state, retry] = useAsync(() => (ref ? api.claim(ref) : Promise.reject(new ApiError(404, 'missing'))), [id], 20000)
+  // A live reading can end claim help while this screen is open.
+  useEffect(() => api.subscribeTrips(retry), [retry])
   const [copied, setCopied] = useState('')
   const timer = useRef<number>(0)
   const back = (
@@ -114,6 +116,14 @@ export function ClaimScreen() {
       </>
     )
   }
+
+  if (state.status === 'ok' && state.data.unsupported)
+    return (
+      <>
+        <ScreenHeader title={tr('claimHelper')} back={back} />
+        <Empty title={tr('notTracked')}>{tr('unsupportedTrip')}</Empty>
+      </>
+    )
 
   const c = state.status === 'ok' ? state.data : null
   const needsPrice = !!c && c.due && c.amount_eur === null

@@ -113,7 +113,6 @@ def main():
         ('ICE 703', '05:30', '12:00', 'posted'),
         ('ICE 703', '05:45', '12:15', 'cancelled'),
         ('TGV 123', '06:00', '11:00', ''),
-        ('FLX 123', '06:15', '12:30', ''),
         ('ICE 785', '06:30', '13:45', ''),
         ('ICE 703', '06:45', '13:55', ''),
     ]:
@@ -168,8 +167,8 @@ def main():
                 query = dict(from_='de_test_ham', to='de_test_muc', day=day, at='14:00' if mode == 'arrive' else '05:00', mode=mode, before=60)
                 expected = await picks.picks(request=request, **query)
                 ranked = expected['picks']
-                assert len(ranked) == (8 if mode == 'arrive' else 7)
-                assert expected['note'] == f'2 of {len(ranked)} connections have too little history for odds.'
+                assert len(ranked) == (7 if mode == 'arrive' else 6)
+                assert expected['note'] == f'1 of {len(ranked)} connections have too little history for odds.'
                 assert expected['kurt_call'] == 'pick'
                 assert [p['legs'][0]['train'] for p in ranked if p['is_kurts_pick']] == ['ICE 599']
                 assert any(p['cancelled'] for p in ranked)
@@ -184,7 +183,7 @@ def main():
                     assert without_before['picks'][0]['ride_instead'] is None
                 else:
                     groups = [p['group'] for p in ranked]
-                    assert groups == ['late_ok'] * 6 + ['on_time'] * 2
+                    assert groups == ['late_ok'] * 5 + ['on_time'] * 2
                     assert ranked[0]['p_miss'] <= picks.P_MISS_CAP
                     assert ranked[-2]['arr'] > ranked[-1]['arr']
                 pick_cases.append(dict(query={'from': query['from_'], 'to': query['to'], 'date': day.isoformat(), 'time': query['at'], 'mode': mode, 'before': query['before']}, expected=expected))

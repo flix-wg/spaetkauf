@@ -5,19 +5,20 @@
   const badges = new Map();
   const note = {
     lead: msg("lead", "The % is the chance you reach your stop 20+ min late, based on past runs."),
-    rules: [msg("rule20", "20+ min late: your saver ticket is no longer tied to this train. Take any train."), msg("rule60", "60+ min late: 25 % of the fare back. 120+ min: 50 %.")],
+    rules: [msg("rule20", "20+ min late: your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."), msg("rule60", "60+ min late: 25 % of the fare back. 120+ min: 50 %.")],
     fine: msg("fine", "The count is the raw runs on that weekday. With few runs, Kurt pulls the % toward this train’s other days, so the two can differ. Kurt’s pick is the likeliest late train (30 % or more) with another train on this page to switch to. A delay already posted when you buy does not count."),
   };
   const snail = '<svg width="24" height="18" viewBox="0 0 80 60" aria-hidden="true"><rect x="4" y="44" width="68" height="10" rx="5" fill="white"/><path d="M11 46 C9 37 11 29 17 25" stroke="white" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M16 25 L10 11 M19 25 L23 10" stroke="white" stroke-width="2.5"/><circle cx="10" cy="10" r="3.2" fill="white"/><circle cx="23" cy="9" r="3.2" fill="white"/><circle cx="47" cy="27" r="19" fill="#FD4F00" stroke="white" stroke-width="2.5"/><path d="M44 27 a3 3 0 1 1 6 0 a6 6 0 1 1 -12 0 a9 9 0 1 1 18 0 a12 12 0 1 1 -24 0" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
   // Same words as the web app: the badge carries the chance, the popover the runs behind it (the app's odds line).
   // With a change, p20 counts a missed change and late/n are the last train's own runs.
   function text(result, card) {
-    const kurt = result.kurt === true && !card?.posted;
+    const kurt = result.kurt === true && !card?.posted && !card?.excluded;
     let line;
     let detail = null;
     let onTime = null;
     let onTimeDetail = null;
-    if (card?.posted) line = msg("posted", "Already posted: does not count");
+    if (card?.excluded) line = msg("excluded", "Includes an excluded operator. Kurt doesn’t apply the 20-min rule here.");
+    else if (card?.posted) line = msg("posted", "Already posted: does not count");
     else if (result.basis === 'none' || !Number.isFinite(result.p20)) {
       line = card?.trains?.length && root.SpkParse && !root.SpkParse.isLongDistance(card.trains.at(-1)) ? msg("regional", "No odds: ends on a regional train") : msg("noHistory", "Not enough history for odds");
     } else {
@@ -126,7 +127,7 @@
       help.hidden = !help.hidden;
       toggle.setAttribute('aria-expanded', String(!help.hidden));
     });
-    pill.append(toggle);
+    if (!card.excluded) pill.append(toggle);
     if (description.kurt && typeof link === 'string' && link.startsWith('/') && !link.startsWith('//')) {
       const anchor = doc.createElement('a');
       anchor.href = server + link;

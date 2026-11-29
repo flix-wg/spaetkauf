@@ -46,8 +46,9 @@
     const ctx = SpkParse.pageContext(location, document);
     const cards = SpkParse.assignDates(SpkParse.parseCards(document).cards, ctx.date);
     if (!enabled || token !== generation) return;
-    const status = { path: cards.length ? 'heuristic' : 'none', count: cards.length, ldCount: cards.filter(c => c.ldTrains.length).length, to: ctx.to, date: cards[0]?.date || ctx.date, sample: cards.slice(0, 3).map(({ dep, arr, trains }) => ({ dep, arr, trains })), error: null };
-    const selected = cards.filter(c => c.ldTrains.length).slice(0, 30);
+    const badged = cards.filter(c => c.excluded || c.ldTrains.length);
+    const status = { path: cards.length ? 'heuristic' : 'none', count: cards.length, ldCount: badged.length, to: ctx.to, date: cards[0]?.date || ctx.date, sample: cards.slice(0, 3).map(({ dep, arr, trains }) => ({ dep, arr, trains })), error: null };
+    const selected = badged.slice(0, 30);
     const current = new Set(selected.map(c => c.el));
     for (const old of rendered) if (!current.has(old)) SpkOverlay.clear(old);
     rendered = current;
@@ -61,7 +62,7 @@
     const date = cards[0]?.date || ctx.date;
     const config = await chrome.storage.sync.get({ server: 'https://kurtfaehrt.de', showOnTime: false, onTimeScope: 'all' });
     if (!enabled || token !== generation) return;
-    const body = { from: ctx.from, to: ctx.to, to_eva: ctx.toEva, date, connections: selected.map(c => ({ dep: c.dep, arr: c.arr, trains: c.trains, posted: c.posted, ...(c.date && c.date !== date ? { date: c.date } : {}) })), ...(config.showOnTime === true ? { on_time: true, on_time_scope: ['weekday', 'route'].includes(config.onTimeScope) ? config.onTimeScope : 'all' } : {}) };
+    const body = { from: ctx.from, to: ctx.to, to_eva: ctx.toEva, date, connections: selected.map(c => ({ dep: c.dep, arr: c.arr, trains: c.trains, posted: c.posted, excluded: c.excluded, ...(c.date && c.date !== date ? { date: c.date } : {}) })), ...(config.showOnTime === true ? { on_time: true, on_time_scope: ['weekday', 'route'].includes(config.onTimeScope) ? config.onTimeScope : 'all' } : {}) };
     const key = JSON.stringify([config.server, body]);
     if (key !== lastKey) {
       const response = await send({ type: 'odds', body });

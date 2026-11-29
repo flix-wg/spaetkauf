@@ -129,12 +129,13 @@ def signed(secret: str, payload: dict, ts: int | None = None) -> tuple[bytes, di
 
 
 def test_webhook_stores_signed_and_rejects_forged(tmp_path, monkeypatch):
+    detected = (datetime.now(UTC) - timedelta(days=1)).replace(microsecond=0)
     monkeypatch.setenv("CONTEXT_WEBHOOK_SECRET", "whsec_other,whsec_test")
     c = make_client(tmp_path, None, key="")
     change = {
         "url": "https://www.gdl.de/presse/x",
         "title": "Warnstreik",
-        "detected_at": "2026-11-14T10:00:00Z",
+        "detected_at": detected.isoformat(),
     }
     payload = {"event": "change.detected", "id": "evt_1", "data": {"change": change}}
 
@@ -153,7 +154,7 @@ def test_webhook_stores_signed_and_rejects_forged(tmp_path, monkeypatch):
         {
             "source": "gdl.de",
             "url": "https://www.gdl.de/presse/x",
-            "changed_at": "2026-11-14T10:00:00+00:00",
+            "changed_at": detected.isoformat(),
             "title": "Warnstreik",
             "test": False,
             "is_strike": True,

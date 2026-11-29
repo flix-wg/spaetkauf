@@ -105,6 +105,20 @@ function TripBody({ ref_ }: { ref_: TripRef }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
 
+  const onDelete = async () => {
+    setDeleteError('')
+    try {
+      await api.deleteTrip(ref_)
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 404)) {
+        setDeleteError(tr('couldNotDeleteTripTryAgainWhen'))
+        return
+      }
+    }
+    removeTrip(ref_.id)
+    nav('/trips')
+  }
+
   if (gone)
     return (
       <>
@@ -120,26 +134,21 @@ function TripBody({ ref_ }: { ref_: TripRef }) {
         {state.status === 'loading' && <Loading label={tr('kurtIsCheckingYourTrain')} />}
         {state.status === 'error' && <ErrorState error={state.error} retry={retry} />}
         {deleteError && <p role="alert">{deleteError}</p>}
-        {state.status === 'ok' && (
+        {state.status === 'ok' && state.data.unsupported && (
+          <>
+            <p className="mono font-bold">{dayLabel(state.data.booked.dep)} {hhmm(state.data.booked.dep)} → {hhmm(state.data.booked.arr)} · {state.data.booked.legs.map((l) => l.train).join(' + ')}</p>
+            <Empty title={tr('notTracked')}>{tr('unsupportedTrip')}</Empty>
+            <DeleteButton onDelete={onDelete} />
+          </>
+        )}
+        {state.status === 'ok' && !state.data.unsupported && (
           <TripView
             t={{ ...state.data, stale: state.data.stale || !!state.stale }}
             ref_={ref_}
             reload={retry}
             alert={alert}
             dismiss={() => setAlert(null)}
-            onDelete={async () => {
-              setDeleteError('')
-              try {
-                await api.deleteTrip(ref_)
-              } catch (error) {
-                if (!(error instanceof ApiError && error.status === 404)) {
-                  setDeleteError(tr('couldNotDeleteTripTryAgainWhen'))
-                  return
-                }
-              }
-              removeTrip(ref_.id)
-              nav('/trips')
-            }}
+            onDelete={onDelete}
           />
         )}
       </div>

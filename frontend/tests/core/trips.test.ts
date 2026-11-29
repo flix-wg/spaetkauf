@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Pick } from '../../src/api.ts'
 import type { Transitous } from '../../src/core/transitous.ts'
-import { deleteTrip, getTrip, listTrips, saveTrip, StorageUnavailable, tripClaim, tripView, watchTrip, watchTrips } from '../../src/core/trips.ts'
+import { deleteTrip, getTrip, listTrips, saveTrip, StorageUnavailable, tripClaim, tripView, updateTrip, watchTrip, watchTrips } from '../../src/core/trips.ts'
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>()
@@ -32,6 +32,30 @@ test('save, list, get and delete a trip', async () => {
   assert.deepEqual(view.thresholds.map(t => t.amount_eur), [null, 15, 29.95])
   deleteTrip(id, store)
   assert.equal(getTrip(id, store), undefined)
+})
+
+test('saved trips with an excluded operator get no tracking, DB rules or claim', async () => {
+  const store = memoryStorage()
+  const { id } = await saveTrip({ ...pick, legs: [pick.legs[0], { ...pick.legs[0], train: 'FLX 1238' }] }, 80, store)
+  updateTrip(id, { snaps: [{ at: '2026-11-20T12:00:00Z', delay_min: 70, expected_arr: null, cancelled: true, connection_at_risk: true }] }, store)
+  const now = new Date('2026-11-20T12:01:00Z'), saved = getTrip(id, store)!, view = tripView(saved, now)
+  assert.deepEqual([view.unsupported, view.state, view.connection_at_risk, view.thresholds.some(x => x.reached || x.amount_eur)], [true, 'on_time', false, false])
+  assert.deepEqual([tripClaim(saved, now).unsupported, tripClaim(saved, now).reason], [true, ''])
+  let calls = 0
+  const stop = watchTrip(id, () => undefined, { tr: { trip: async () => { calls++; return {} } } as unknown as Transitous, store, now: () => now })
+  for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve))
+  stop()
+  assert.equal(calls, 0)
+  const legs = [{ routeShortName: 'FLX 1238', displayName: '1238', realTime: true }]
+  const live = { trip: async (tripId: string) => tripId === 't1' ? {} : { legs } } as unknown as Transitous
+  const old = await saveTrip({ ...pick, legs: [pick.legs[0], { ...pick.legs[0], trip_id: 't2' }] }, 80, store)
+  updateTrip(old.id, { snaps: [{ at: '2026-11-20T12:00:00Z', delay_min: 70, expected_arr: null, cancelled: false, connection_at_risk: false }] }, store)
+  assert.equal(tripClaim(getTrip(old.id, store)!, now).due, true)
+  const alerts: string[] = []
+  const stopLive = watchTrip(old.id, () => undefined, { tr: live, store, now: () => now, notify: level => void alerts.push(level) })
+  for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve))
+  stopLive()
+  assert.deepEqual([alerts, tripClaim(getTrip(old.id, store)!, now).unsupported], [[], true])
 })
 
 test('blocked storage: saving rejects, reading is empty', async () => {

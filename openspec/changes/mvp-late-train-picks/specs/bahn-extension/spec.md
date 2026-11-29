@@ -39,6 +39,13 @@ When a card already shows a delay or cancellation, the extension SHALL start its
 - **WHEN** a card only says "Hohe Auslastung erwartet"
 - **THEN** its badge is unchanged
 
+### Requirement: Excluded operators get no odds
+When a card's text names FlixTrain, WESTbahn, European Sleeper or Eurostar, or one of their train labels, the extension SHALL show "Includes an excluded operator. Kurt doesn’t apply the 20-min rule here." instead of odds, and SHALL NOT use the card as Kurt's pick or as a backup.
+
+#### Scenario: FlixTrain leg
+- **WHEN** a card lists an ICE and "FlixTrain 1238"
+- **THEN** its badge shows that message without odds
+
 ### Requirement: Read-only on bahn.de
 The extension SHALL only read the page the traveller loaded and add its own badges. It SHALL NOT click, fill, submit or navigate anything on bahn.de, SHALL NOT send any request to bahn.de or another Deutsche Bahn host, and SHALL NOT pass clicks or key presses on its badges to the page.
 

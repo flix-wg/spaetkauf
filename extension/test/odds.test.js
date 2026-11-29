@@ -186,3 +186,19 @@ test('route scope boards where Transitous puts the last train, also after a regi
   const [r]=(await extensionOdds(body,{odds:routed,tr})).results;
   assert.deepEqual([r.basis,r.on_time_scope,r.on_time_n,r.on_time_route?.from],['last_train','route',40,'Fulda']);
 });
+
+test('an excluded card gets no odds and is never the pick or a backup',async()=>{
+  const tr=createTransitous({fetch:transitous.none,storage:null,cacheStorage:null});
+  // Every recorded run counts as late (ge5 … ge120 = n), so ICE 785 always has pick-worthy odds.
+  const late={...odds,train:async(...a)=>{
+    const file=await odds.train(...a);
+    return file && {...file,rows:file.rows.map(r=>r.map((v,i)=>i>=6&&i<=14?r[4]:v))};
+  }};
+  const run=(...connections)=>extensionOdds({to:'München Hbf',date:'2026-11-14',connections},{odds:late,tr});
+  const booked={dep:'08:00',arr:'12:00',trains:['ICE 785']}, backup={dep:'08:30',arr:'12:10',trains:['ICE 99999']};
+  assert.equal((await run(booked,backup)).kurt,0);
+  for(const flagged of [{...backup,excluded:true},{...backup,trains:['FlixTrain 1238','ICE 99999']},{...backup,trains:[],excluded:true}]) assert.equal((await run(booked,flagged)).kurt,null);
+  const {kurt,results:[flagged]}=await run({...booked,excluded:true},backup);
+  assert.deepEqual([kurt,flagged.i,flagged.p20,flagged.basis],[null,0,null,'none']);
+  await assert.rejects(run({...booked,excluded:'yes'}),/Invalid odds request/);
+});
