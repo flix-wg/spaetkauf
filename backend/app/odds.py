@@ -2,7 +2,7 @@
 
 import os
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -11,6 +11,8 @@ from .config import REPO_ROOT
 from .matching import GE_COLUMNS, find_stats, parse_train
 
 BERLIN = ZoneInfo("Europe/Berlin")
+# Same date as frontend/src/core/timetable.json. Similar-train odds exist only in the static app.
+CUTOFF = date(2026, 12, 13)
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 BUCKETS = (5, 10, 15, 20, 30, 45, 60, 90, 120)
 CHANGE_MARGIN_MIN = 2
@@ -96,7 +98,10 @@ def _upper(stats: dict, threshold: int, m: float) -> float:
 def _reach(
     conn: sqlite3.Connection, legs: list[dict], m: float, rate_fn=rate
 ) -> tuple[float, dict] | None:
-    """(share of runs making every change, history of the last leg); None when a leg has none."""
+    """(share of runs making every change, history of the last leg); None when a leg has none
+    or the trip arrives in the new timetable, where train numbers are reused."""
+    if _t(legs[-1]["arr"]).astimezone(BERLIN).date() >= CUTOFF:
+        return None
     stats = [leg_odds(conn, leg["train"], leg["to"], leg["arr"]) for leg in legs]
     if any(s["status"] != "ok" for s in stats):
         return None

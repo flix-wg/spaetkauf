@@ -1,9 +1,11 @@
+import json
 import sqlite3
+from pathlib import Path
 
 import pytest
 
 from app.matching import GE_COLUMNS, station_key
-from app.odds import connection_odds, shrink
+from app.odds import CUTOFF, connection_odds, miss_odds, shrink
 
 COLUMNS = ("train_type", "train_number", "eva", "station_name", "station_key", "weekday", "n",
            "n_cancel", *GE_COLUMNS, "first_date", "last_date")  # fmt: skip
@@ -84,3 +86,14 @@ def test_shrinks_toward_all_weekdays_then_train_type(conn):
     ice = (19 + 2 + 5 + 15 + 6) / (30 + 20 + 20 + 20 + 8)
     assert odds["p20"] == pytest.approx(shrink(5, 20, shrink(20, 40, ice, 50), 50), abs=1e-4)
     assert 5 / 20 < odds["p20"] < 20 / 40 and (odds["late"], odds["n"]) == (5, 20)
+
+
+def test_arrivals_in_the_new_timetable_get_no_number_odds(conn):
+    root = Path(__file__).resolve().parents[2]
+    timetable = json.loads((root / "frontend/src/core/timetable.json").read_text())
+    assert CUTOFF.isoformat() == timetable["cutoff"]
+    with odds_db(":memory:", [{"train": "ICE 1", "stop": "Ulm Hbf", "weekday": w, "n": 20} for w in (5, 6)]) as db:
+        for arr, shown in (("2026-12-12T22:59:00Z", True), ("2026-12-12T23:00:00Z", False)):
+            legs = [{"train": "ICE 1", "to": "Ulm Hbf", "dep": "2026-12-12T20:00:00Z", "arr": arr}]
+            assert (connection_odds(db, legs)["p20"] is not None) is shown
+            assert (miss_odds(db, legs, 20) is not None) is shown
