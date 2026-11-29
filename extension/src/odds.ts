@@ -1,6 +1,6 @@
 import type { Leg, Pick } from '../../frontend/src/api'
 import { berlinLocal, weekdayBerlin, zonedToUtc } from '../../frontend/src/core/berlin.ts'
-import { LONG_DISTANCE_TYPES, parseTrain } from '../../frontend/src/core/matching.ts'
+import { excludedOperator, LONG_DISTANCE_TYPES, parseTrain } from '../../frontend/src/core/matching.ts'
 import { connectionOdds, onTimeOdds, WEEKDAYS } from '../../frontend/src/core/odds.ts'
 import type { Leg as OddsLeg, Odds, Scope } from '../../frontend/src/core/odds'
 import { httpOddsSource } from '../../frontend/src/core/oddsSource.ts'
@@ -9,8 +9,8 @@ import { fetchPages, fillNames, resolve, rideInstead } from '../../frontend/src/
 import { createTransitous } from '../../frontend/src/core/transitous.ts'
 import type { Transitous } from '../../frontend/src/core/transitous'
 
-export { createTransitous, httpOddsSource }
-export interface Connection { dep: string; arr: string; trains: string[]; date?: string | null; posted?: boolean }
+export { createTransitous, excludedOperator, httpOddsSource }
+export interface Connection { dep: string; arr: string; trains: string[]; date?: string | null; posted?: boolean; excluded?: boolean }
 export interface OddsRequest { from?: string | null; to: string; to_eva?: string | null; date: string; connections: Connection[]; on_time?: boolean; on_time_scope?: Scope }
 export interface Result extends Omit<Odds, 'basis'> { i: number; basis: Odds['basis'] | 'last_train'; train: string | null; kurt: boolean; on_time?: number; on_time_runs?: number; on_time_n?: number; on_time_scope?: Scope;
   on_time_late?: [number, number | null] | null; on_time_late_runs?: number; on_time_late_scope?: Scope;
@@ -31,6 +31,7 @@ function valid(body: OddsRequest): boolean {
     (body.to_eva == null || /^\d{6,9}$/.test(body.to_eva)) && (body.on_time == null || typeof body.on_time === 'boolean') &&
     (body.on_time_scope == null || ['weekday', 'all', 'route'].includes(body.on_time_scope)) && text(body.date, 10) && DAY.test(body.date) &&
     Array.isArray(body.connections) && body.connections.length <= 30 && body.connections.every(c =>
+      (c.excluded == null || typeof c.excluded === 'boolean') &&
       CLOCK.test(c.dep) && CLOCK.test(c.arr) && (c.date == null || DAY.test(c.date)) &&
       Array.isArray(c.trains) && c.trains.length <= 12 && c.trains.every(t => text(t, 20)))
 }
@@ -67,7 +68,8 @@ async function routeLegs(tr: Transitous, body: OddsRequest): Promise<Map<string,
 export async function extensionOdds(body: OddsRequest, deps: { odds: OddsSource; tr: Transitous }): Promise<OddsResponse> {
   if (!valid(body)) throw new Error('Invalid odds request')
   const { odds, tr } = deps
-  const byRoute = await routeLegs(tr, body)
+  const excluded = body.connections.map(c => c.excluded || c.trains.some(train => excludedOperator(train)))
+  const byRoute = await routeLegs(tr, { ...body, connections: body.connections.filter((_, i) => !excluded[i]) })
   let stop = body.to
   if (body.to_eva) stop = (await optional(odds.index()))?.eva_names[body.to_eva] || stop
   const page: Pick[] = []
@@ -76,6 +78,7 @@ export async function extensionOdds(body: OddsRequest, deps: { odds: OddsSource;
     const dep = zonedToUtc(day, connection.dep).toISOString()
     const arr = zonedToUtc(connection.arr <= connection.dep ? nextDay(day) : day, connection.arr).toISOString()
     const result: Result = { i, p20: null, p60: null, n: null, late: null, weekday: WEEKDAYS[weekdayBerlin(arr)], basis: 'none', train: null, kurt: false }
+    if (excluded[i]) return result
     const trains = connection.trains.map(t => parseTrain(t.replace(/(?<=[A-Za-z])(?=\d)/g, ' ')))
     const names = trains.map((t, j) => t ? t.join(' ') : connection.trains[j])
     page[i] = ({ id: String(i), dep, arr, changes: names.length - 1, cancelled: !!connection.posted,
@@ -109,7 +112,7 @@ export async function extensionOdds(body: OddsRequest, deps: { odds: OddsSource;
     return result
   }))
   // Same rule as the app: a pick needs another train on this page to switch to.
-  const eligible = results.filter(r => !body.connections[r.i].posted && r.p20 !== null && r.p20 >= KURT_MIN_P20 && rideInstead(page[r.i], page))
+  const eligible = results.filter(r => !body.connections[r.i].posted && r.p20 !== null && r.p20 >= KURT_MIN_P20 && rideInstead(page[r.i], page.filter((_, i) => !excluded[i])))
   const kurt = eligible.length ? eligible.reduce((best, r) => r.p20! > best.p20! ? r : best).i : null
   if (kurt !== null) results[kurt].kurt = true
   const selected = body.connections[kurt ?? 0]

@@ -59,6 +59,9 @@
   "posted": {
     "message": "Already posted: does not count"
   },
+  "excluded": {
+    "message": "Includes an excluded operator. Kurt doesn’t apply the 20-min rule here."
+  },
   "regional": {
     "message": "No odds: ends on a regional train"
   },
@@ -78,7 +81,7 @@
     "message": "The % is the chance you reach your stop 20+ min late, based on past runs."
   },
   "rule20": {
-    "message": "20+ min late: your saver ticket is no longer tied to this train. Take any train."
+    "message": "20+ min late: your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."
   },
   "rule60": {
     "message": "60+ min late: 25 % of the fare back. 120+ min: 50 %."
