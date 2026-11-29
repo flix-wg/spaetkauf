@@ -124,7 +124,7 @@ export async function mockCall<T>(method: string, path: string, body?: unknown):
     const by = q.get('time') ?? ''
     if (arrive && !by) throw new ApiError(400, tr('arrivalTimeRequired'))
     if (flag('picks') === 'budget') throw new ApiError(429, tr('mockBudgetSpent'))
-    if (flag('picks') === 'none') return out({ from: fn, to: tn, date, tz: 'Europe/Berlin', picks: [], note: '' })
+    if (flag('picks') === 'none') return out({ from: fn, to: tn, date, tz: 'Europe/Berlin', picks: [], note: '', hidden: 2 })
     // mock.picks=nopick: the backend flags no Kurt's pick (none at 30 %+ with a ride-instead).
     const strike = mockStrike(date)
     const list = (arrive ? arrivePicksFor(date, fn, tn, by) : picksFor(date, fn, tn)).map((x) => (flag('picks') !== 'nopick' && !strike?.covers_date ? x : {
@@ -136,7 +136,7 @@ export async function mockCall<T>(method: string, path: string, body?: unknown):
     historyPicks = list
     return out({
       from: fn, to: tn, date, tz: 'Europe/Berlin', picks: list,
-      note: tr('mockPosted'), kurt_call, strike,
+      note: tr('mockPosted'), kurt_call, strike, hidden: 2,
       ...(arrive ? { mode: 'arrive', arrive_by: at(date, by) } : {}),
     })
   }

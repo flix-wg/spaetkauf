@@ -209,6 +209,7 @@ export function Picks() {
               {picks.data.note && <p className="px-1 text-[12px] text-muted lg:text-[14px]">{picks.data.note}</p>}
             </>
           )}
+          {!!res?.hidden && <p className="px-1 text-[12px] text-muted lg:text-[14px]">{tx('hiddenTrips', res.hidden)}</p>}
           {/* Below the picks only once they are in, so nothing above jumps. */}
           {picks.status === 'ok' && (
             <div className="contents lg:mt-6 lg:block">

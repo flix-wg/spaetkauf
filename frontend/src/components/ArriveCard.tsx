@@ -1,10 +1,11 @@
 import { tx, tr, useT } from '../i18n'
 import { useState } from 'react'
 import type { HistoryQuery, Pick, SignalItem, Strike } from '../api'
+import { partners } from '../core/picks'
 import { duration, hhmm, pct, pctNum } from '../format'
 import { Kurt, Snails } from './Kurt'
 import { IconChevron } from './Icons'
-import { Actions, hasOdds, meta, OddsLine } from './PickCard'
+import { Actions, hasOdds, meta, OddsLine, PartnerNote } from './PickCard'
 import { NewsLine, StrikeLine } from './Signals'
 
 export function spareLine(p: Pick, by: string, short = false) {
@@ -44,6 +45,7 @@ export function ArriveKurtsPick({ pick, tz, by, strike, news = [], onBook, onHis
             {hhmm(pick.dep, tz)} → {hhmm(pick.arr, tz)}
           </span>
           <span className="text-[13px] leading-snug lg:text-[16px]">{meta(pick)}</span>
+          <PartnerNote partners={partners(pick.legs)} changes={pick.changes} className="text-[12px] leading-snug lg:text-[14px]" />
         </div>
         {hasOdds(o) && (
           <div className="flex shrink-0 flex-col items-end">
@@ -95,6 +97,7 @@ export function ArrivePick({ pick, tz, by, onBook, onHistory }: CardProps) {
         </span>
         <span className="text-[12px] leading-snug text-muted lg:text-[15px]">
           {dead ? tr('alreadyPostedDoesNotCount') : `${spareLine(pick, by, true)} · ${missLine(pick, by)}`}
+          {!open && partners(pick.legs).length > 0 && ` · ${tr('ticketValidityNotChecked')}`}
         </span>
       </button>
       {open && (
@@ -102,6 +105,7 @@ export function ArrivePick({ pick, tz, by, onBook, onHistory }: CardProps) {
           <div className="flex flex-col text-[13px] leading-snug lg:text-[15px]">
             <OddsLine pick={pick} onHistory={onHistory} className="font-semibold" />
             <p className="text-muted">{meta(pick)}</p>
+            <PartnerNote partners={partners(pick.legs)} changes={pick.changes} className="text-muted" />
           </div>
           <LateBadges p={pick} />
           <Actions pick={pick} onBook={onBook} tone="plain" />

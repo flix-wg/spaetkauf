@@ -1,7 +1,8 @@
 import { tx, tr, useT } from '../i18n'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { HistoryQuery, Odds, Pick, SignalItem, Strike } from '../api'
+import type { HistoryQuery, Odds, Partner, Pick, SignalItem, Strike } from '../api'
+import { partners } from '../core/picks'
 import { historyOf } from './HistorySheet'
 import { changesLabel, dayLabel, duration, hhmm, pct, pctNum, weekdayPlural } from '../format'
 import { Kurt, Snails } from './Kurt'
@@ -45,7 +46,17 @@ function rideLine(p: Pick, tz: string) {
     times: `${hhmm(r.dep, tz)} → ${hhmm(r.arr, tz)}`,
     what: `${r.trains.join(' + ')}${r.changes === 0 ? tr('direct') : ` · ${changesLabel(r.changes)}`}`,
     earlier: r.dep < p.dep,
+    changes: r.changes,
+    partners: r.partners ?? [],
   }
+}
+
+// Names the train only when the trip has others.
+export function PartnerNote({ partners, changes, className = '' }: { partners: Partner[]; changes: number; className?: string }) {
+  useT()
+  if (!partners.length) return null
+  const names = partners.map(({ train, operator }) => (changes ? `${operator} (${train})` : operator))
+  return <p className={`[overflow-wrap:anywhere] ${className}`}>{tx('partnerTrain', names.join(', '))}</p>
 }
 
 // Trains, changes and duration on one line: "ICE 650 · direct · 5 h 34 min".
@@ -104,6 +115,7 @@ export function KurtsPick({
             {hhmm(pick.dep, tz)} → {hhmm(pick.arr, tz)}
           </span>
           <span className="text-[13px] leading-snug lg:text-[16px]">{meta(pick)}</span>
+          <PartnerNote partners={partners(pick.legs)} changes={pick.changes} className="text-[12px] leading-snug lg:text-[14px]" />
         </div>
         <div className="flex shrink-0 flex-col items-end">
           {has ? (
@@ -125,6 +137,7 @@ export function KurtsPick({
           <span className="mono text-[20px] font-bold leading-tight lg:text-[28px]">{ride.times}</span>
           <span className="text-[13px] font-semibold lg:text-[16px]">{ride.what}</span>
           <span className="text-[12px] lg:text-[14px]">{ride.earlier ? EARLIER() : SOONER()}</span>
+          <PartnerNote partners={ride.partners} changes={ride.changes} className="text-[12px] lg:text-[14px]" />
         </div>
       ) : null}
       <Actions pick={pick} onBook={onBook} tone="accent" />
@@ -184,6 +197,7 @@ export function CompactPick({
                   ? tx('rideInstead', ride.times)
                   : tx('noBackup', meta(pick))}
           </span>
+          {!open && (partners(pick.legs).length > 0 || !!ride?.partners.length) && <span>{tr('ticketValidityNotChecked')}</span>}
         </span>
       </button>
       {open && (
@@ -191,6 +205,7 @@ export function CompactPick({
           <div className="flex flex-col text-[13px] leading-snug lg:text-[15px]">
             <OddsLine pick={pick} onHistory={onHistory} className="font-semibold" />
             <p className="text-muted">{meta(pick)}</p>
+            <PartnerNote partners={partners(pick.legs)} changes={pick.changes} className="text-muted" />
           </div>
           {ride && (
             <div className="rounded-xl bg-surface p-3">
@@ -198,6 +213,7 @@ export function CompactPick({
               <p className="mono text-[16px] font-bold lg:text-[20px]">{ride.times}</p>
               <p className="text-[13px] font-semibold lg:text-[15px]">{ride.what}</p>
               <p className="text-[12px] lg:text-[14px]">{ride.earlier ? EARLIER() : SOONER()}</p>
+              <PartnerNote partners={ride.partners} changes={ride.changes} className="text-[12px] lg:text-[14px]" />
             </div>
           )}
           <Actions pick={pick} onBook={onBook} tone="plain" />
