@@ -1,0 +1,30 @@
+name: Timetable switch
+
+# One-off: deploys just after the timetable change, so odds/index.json stops listing train numbers for old
+# extensions. The second run is a backup, since GitHub can delay or drop a scheduled run. Delete this file afterwards.
+on:
+  schedule:
+    - cron: '7 23 12 12 *' # 13 December, 00:07 in Berlin
+    - cron: '37 1 13 12 *' # 13 December, 02:37 in Berlin
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # Cron has no year, and a run before midnight in Berlin would keep the train numbers.
+        run: |
+          today=$(TZ=Europe/Berlin date +%F)
+          if [[ "$GITHUB_EVENT_NAME" == schedule && ( "$today" < 2026-12-13 || "$today" > 2026-12-31 ) ]]; then
+            echo "::notice::Nothing to do on $today"
+            exit 0
+          fi
+          gh workflow run ci.yml --ref main
