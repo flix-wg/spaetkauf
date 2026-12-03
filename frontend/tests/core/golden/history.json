@@ -5,6 +5,180 @@
     "weekday": null,
     "runs": [
       {
+        "date": "2026-11-30",
+        "planned": "2026-11-30T14:05:00+01:00",
+        "delay_min": 0,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-29",
+        "planned": "2026-11-29T14:05:00+01:00",
+        "delay_min": -1,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-28",
+        "planned": "2026-11-28T14:05:00+01:00",
+        "delay_min": -1,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-27",
+        "planned": "2026-11-27T14:05:00+01:00",
+        "delay_min": -1,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-26",
+        "planned": "2026-11-26T14:05:00+01:00",
+        "delay_min": 2,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-25",
+        "planned": "2026-11-25T14:05:00+01:00",
+        "delay_min": 0,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-24",
+        "planned": "2026-11-24T14:05:00+01:00",
+        "delay_min": 0,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-23",
+        "planned": "2026-11-23T14:05:00+01:00",
+        "delay_min": -1,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-22",
+        "planned": "2026-11-22T14:05:00+01:00",
+        "delay_min": -1,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-21",
+        "planned": "2026-11-21T14:05:00+01:00",
+        "delay_min": -1,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-20",
+        "planned": "2026-11-20T14:05:00+01:00",
+        "delay_min": -1,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-19",
+        "planned": "2026-11-19T14:05:00+01:00",
+        "delay_min": 18,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-18",
+        "planned": "2026-11-18T14:05:00+01:00",
+        "delay_min": 16,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-17",
+        "planned": "2026-11-17T14:05:00+01:00",
+        "delay_min": 11,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-16",
+        "planned": "2026-11-16T14:05:00+01:00",
+        "delay_min": -1,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-15",
+        "planned": "2026-11-15T14:05:00+01:00",
+        "delay_min": -2,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-14",
+        "planned": "2026-11-14T14:05:00+01:00",
+        "delay_min": -1,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-13",
+        "planned": "2026-11-13T14:05:00+01:00",
+        "delay_min": 3,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-12",
+        "planned": "2026-11-12T14:05:00+01:00",
+        "delay_min": -3,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-11",
+        "planned": "2026-11-11T14:05:00+01:00",
+        "delay_min": 7,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-10",
+        "planned": "2026-11-10T14:05:00+01:00",
+        "delay_min": -3,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-09",
+        "planned": "2026-11-09T14:05:00+01:00",
+        "delay_min": -3,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-08",
+        "planned": "2026-11-08T14:05:00+01:00",
+        "delay_min": 0,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-07",
+        "planned": "2026-11-07T14:05:00+01:00",
+        "delay_min": -1,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-06",
+        "planned": "2026-11-06T14:05:00+01:00",
+        "delay_min": -2,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-05",
+        "planned": "2026-11-05T14:05:00+01:00",
+        "delay_min": -2,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-04",
+        "planned": "2026-11-04T14:05:00+01:00",
+        "delay_min": -2,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-03",
+        "planned": "2026-11-03T14:05:00+01:00",
+        "delay_min": -2,
+        "cancelled": false
+      },
+      {
+        "date": "2026-11-01",
+        "planned": "2026-11-01T14:05:00+01:00",
+        "delay_min": 1,
+        "cancelled": false
+      },
+      {
         "date": "2026-10-31",
         "planned": "2026-10-31T14:05:00+01:00",
         "delay_min": 1,
@@ -1920,7 +2094,7 @@
       }
     ],
     "summary": {
-      "n": 319,
+      "n": 348,
       "late20": 69,
       "late60": 29,
       "late120": 17,
@@ -1935,14 +2109,14 @@
     "trains": [
       {
         "train": "ICE 591",
-        "n": 6,
+        "n": 2,
         "dep": "03:20",
         "arr": "11:13",
-        "late20": 6,
+        "late20": 2,
         "late20_share": 1.0,
         "late60": 0,
         "late60_share": 0.0,
-        "median_delay_min": 27.5
+        "median_delay_min": 27.0
       },
       {
         "train": "ICE 2925",
@@ -1957,24 +2131,24 @@
       },
       {
         "train": "ICE 2849",
-        "n": 11,
+        "n": 12,
         "dep": "05:01",
         "arr": "21:10",
         "late20": 5,
-        "late20_share": 0.4545,
+        "late20_share": 0.4167,
         "late60": 3,
-        "late60_share": 0.2727,
-        "median_delay_min": 9.0
+        "late60_share": 0.25,
+        "median_delay_min": 4.0
       },
       {
         "train": "ICE 581",
-        "n": 27,
+        "n": 25,
         "dep": "05:01",
         "arr": "10:49",
-        "late20": 7,
-        "late20_share": 0.2593,
+        "late20": 6,
+        "late20_share": 0.24,
         "late60": 2,
-        "late60_share": 0.0741,
+        "late60_share": 0.08,
         "median_delay_min": 2.0
       },
       {
@@ -1993,11 +2167,11 @@
         "n": 40,
         "dep": "05:45",
         "arr": "14:29",
-        "late20": 12,
-        "late20_share": 0.3,
-        "late60": 5,
-        "late60_share": 0.125,
-        "median_delay_min": 9.0
+        "late20": 11,
+        "late20_share": 0.275,
+        "late60": 4,
+        "late60_share": 0.1,
+        "median_delay_min": 8.5
       },
       {
         "train": "ICE 2295",
@@ -2034,14 +2208,14 @@
       },
       {
         "train": "ICE 703",
-        "n": 5,
+        "n": 9,
         "dep": "05:51",
         "arr": "12:42",
-        "late20": 2,
-        "late20_share": 0.4,
+        "late20": 5,
+        "late20_share": 0.5556,
         "late60": 1,
-        "late60_share": 0.2,
-        "median_delay_min": 9.0
+        "late60_share": 0.1111,
+        "median_delay_min": 19.5
       },
       {
         "train": "ICE 2817",
@@ -2067,25 +2241,25 @@
       },
       {
         "train": "ICE 783",
-        "n": 41,
+        "n": 40,
         "dep": "06:01",
         "arr": "11:50",
         "late20": 10,
-        "late20_share": 0.2439,
+        "late20_share": 0.25,
         "late60": 3,
-        "late60_share": 0.0732,
+        "late60_share": 0.075,
         "median_delay_min": 4.0
       },
       {
         "train": "ICE 2795",
-        "n": 5,
+        "n": 6,
         "dep": "06:34",
         "arr": "13:08",
         "late20": 2,
-        "late20_share": 0.4,
+        "late20_share": 0.3333,
         "late60": 0,
         "late60_share": 0.0,
-        "median_delay_min": 12.0
+        "median_delay_min": 8.0
       },
       {
         "train": "ICE 2821",
@@ -2100,11 +2274,11 @@
       },
       {
         "train": "ICE 2829",
-        "n": 5,
+        "n": 7,
         "dep": "07:01",
-        "arr": "06:17",
+        "arr": "00:12",
         "late20": 2,
-        "late20_share": 0.4,
+        "late20_share": 0.2857,
         "late60": 0,
         "late60_share": 0.0,
         "median_delay_min": 0.0
@@ -2122,24 +2296,24 @@
       },
       {
         "train": "ICE 2835",
-        "n": 11,
+        "n": 12,
         "dep": "07:01",
         "arr": "16:49",
         "late20": 3,
-        "late20_share": 0.2727,
+        "late20_share": 0.25,
         "late60": 2,
-        "late60_share": 0.1818,
+        "late60_share": 0.1667,
         "median_delay_min": 0.0
       },
       {
         "train": "ICE 583",
-        "n": 41,
+        "n": 39,
         "dep": "07:01",
         "arr": "12:52",
-        "late20": 15,
-        "late20_share": 0.3659,
-        "late60": 9,
-        "late60_share": 0.2195,
+        "late20": 13,
+        "late20_share": 0.3333,
+        "late60": 8,
+        "late60_share": 0.2051,
         "median_delay_min": 2.0
       },
       {
@@ -2297,6 +2471,17 @@
         "median_delay_min": 10.0
       },
       {
+        "train": "ICE 2845",
+        "n": 10,
+        "dep": "08:01",
+        "arr": "17:49",
+        "late20": 2,
+        "late20_share": 0.2,
+        "late60": 0,
+        "late60_share": 0.0,
+        "median_delay_min": 4.5
+      },
+      {
         "train": "ICE 2861",
         "n": 1,
         "dep": "08:01",
@@ -2320,14 +2505,14 @@
       },
       {
         "train": "ICE 785",
-        "n": 37,
+        "n": 40,
         "dep": "08:01",
         "arr": "13:50",
         "late20": 9,
-        "late20_share": 0.2432,
+        "late20_share": 0.225,
         "late60": 4,
-        "late60_share": 0.1081,
-        "median_delay_min": 5.0
+        "late60_share": 0.1,
+        "median_delay_min": 4.0
       },
       {
         "train": "ICE 1201",
@@ -2342,14 +2527,14 @@
       },
       {
         "train": "ICE 2843",
-        "n": 5,
+        "n": 6,
         "dep": "08:34",
         "arr": "00:41",
         "late20": 2,
-        "late20_share": 0.4,
+        "late20_share": 0.3333,
         "late60": 0,
         "late60_share": 0.0,
-        "median_delay_min": 4.0
+        "median_delay_min": 3.0
       },
       {
         "train": "ICE 2865",
@@ -2374,25 +2559,14 @@
         "median_delay_min": 29.0
       },
       {
-        "train": "ICE 2845",
-        "n": 9,
-        "dep": "09:01",
-        "arr": "17:49",
-        "late20": 2,
-        "late20_share": 0.2222,
-        "late60": 0,
-        "late60_share": 0.0,
-        "median_delay_min": 6.0
-      },
-      {
         "train": "ICE 585",
-        "n": 39,
+        "n": 38,
         "dep": "09:01",
         "arr": "14:52",
         "late20": 10,
-        "late20_share": 0.2564,
+        "late20_share": 0.2632,
         "late60": 5,
-        "late60_share": 0.1282,
+        "late60_share": 0.1316,
         "median_delay_min": 0.0
       },
       {
@@ -2408,25 +2582,25 @@
       },
       {
         "train": "ICE 1185",
-        "n": 9,
+        "n": 11,
         "dep": "09:21",
         "arr": "15:05",
         "late20": 3,
-        "late20_share": 0.3333,
+        "late20_share": 0.2727,
         "late60": 2,
-        "late60_share": 0.2222,
+        "late60_share": 0.1818,
         "median_delay_min": 9.0
       },
       {
         "train": "ICE 1285",
-        "n": 21,
+        "n": 17,
         "dep": "09:21",
         "arr": "15:06",
-        "late20": 8,
-        "late20_share": 0.381,
-        "late60": 5,
-        "late60_share": 0.2381,
-        "median_delay_min": 7.0
+        "late20": 6,
+        "late20_share": 0.3529,
+        "late60": 4,
+        "late60_share": 0.2353,
+        "median_delay_min": 9.0
       },
       {
         "train": "ICE 599",
@@ -2446,9 +2620,9 @@
         "arr": "18:29",
         "late20": 19,
         "late20_share": 0.4419,
-        "late60": 8,
-        "late60_share": 0.186,
-        "median_delay_min": 13.5
+        "late60": 9,
+        "late60_share": 0.2093,
+        "median_delay_min": 14.5
       },
       {
         "train": "ICE 2913",
@@ -2474,14 +2648,14 @@
       },
       {
         "train": "ICE 707",
-        "n": 6,
+        "n": 10,
         "dep": "09:51",
         "arr": "16:42",
         "late20": 6,
-        "late20_share": 1.0,
+        "late20_share": 0.6,
         "late60": 1,
-        "late60_share": 0.1667,
-        "median_delay_min": 26.0
+        "late60_share": 0.1,
+        "median_delay_min": 20.0
       },
       {
         "train": "ICE 2859",
@@ -2510,8 +2684,8 @@
         "n": 43,
         "dep": "10:01",
         "arr": "15:50",
-        "late20": 6,
-        "late20_share": 0.1395,
+        "late20": 7,
+        "late20_share": 0.1628,
         "late60": 4,
         "late60_share": 0.093,
         "median_delay_min": 2.0
@@ -2562,14 +2736,14 @@
       },
       {
         "train": "ICE 587",
-        "n": 41,
+        "n": 39,
         "dep": "11:01",
         "arr": "16:49",
-        "late20": 9,
-        "late20_share": 0.2195,
+        "late20": 8,
+        "late20_share": 0.2051,
         "late60": 2,
-        "late60_share": 0.0488,
-        "median_delay_min": 3.5
+        "late60_share": 0.0513,
+        "median_delay_min": 3.0
       },
       {
         "train": "ICE 2591",
@@ -2587,11 +2761,11 @@
         "n": 47,
         "dep": "11:45",
         "arr": "20:32",
-        "late20": 23,
-        "late20_share": 0.4894,
+        "late20": 21,
+        "late20_share": 0.4468,
         "late60": 7,
         "late60_share": 0.1489,
-        "median_delay_min": 18.5
+        "median_delay_min": 17.0
       },
       {
         "train": "ICE 601",
@@ -2606,14 +2780,14 @@
       },
       {
         "train": "ICE 1205",
-        "n": 18,
+        "n": 17,
         "dep": "11:51",
         "arr": "19:18",
-        "late20": 8,
-        "late20_share": 0.4444,
+        "late20": 7,
+        "late20_share": 0.4118,
         "late60": 1,
-        "late60_share": 0.0556,
-        "median_delay_min": 19.0
+        "late60_share": 0.0588,
+        "median_delay_min": 18.0
       },
       {
         "train": "ICE 2855",
@@ -2628,14 +2802,14 @@
       },
       {
         "train": "ICE 789",
-        "n": 41,
+        "n": 43,
         "dep": "12:01",
         "arr": "17:49",
-        "late20": 11,
-        "late20_share": 0.2683,
+        "late20": 13,
+        "late20_share": 0.3023,
         "late60": 3,
-        "late60_share": 0.0732,
-        "median_delay_min": 5.0
+        "late60_share": 0.0698,
+        "median_delay_min": 7.5
       },
       {
         "train": "ICE 2891",
@@ -2672,14 +2846,14 @@
       },
       {
         "train": "ICE 689",
-        "n": 4,
+        "n": 2,
         "dep": "13:01",
         "arr": "18:42",
-        "late20": 2,
-        "late20_share": 0.5,
-        "late60": 1,
-        "late60_share": 0.25,
-        "median_delay_min": 4.0
+        "late20": 0,
+        "late20_share": 0.0,
+        "late60": 0,
+        "late60_share": 0.0,
+        "median_delay_min": 2.0
       },
       {
         "train": "ICE 1283",
@@ -2730,11 +2904,11 @@
         "n": 46,
         "dep": "13:45",
         "arr": "22:29",
-        "late20": 25,
-        "late20_share": 0.5435,
-        "late60": 13,
-        "late60_share": 0.2826,
-        "median_delay_min": 21.5
+        "late20": 26,
+        "late20_share": 0.5652,
+        "late60": 12,
+        "late60_share": 0.2609,
+        "median_delay_min": 22.0
       },
       {
         "train": "ICE 603",
@@ -2748,15 +2922,26 @@
         "median_delay_min": 6.0
       },
       {
-        "train": "ICE 801",
-        "n": 7,
+        "train": "ICE 29001",
+        "n": 2,
         "dep": "13:51",
         "arr": "20:42",
-        "late20": 7,
+        "late20": 2,
         "late20_share": 1.0,
+        "late60": 1,
+        "late60_share": 0.5,
+        "median_delay_min": 49.0
+      },
+      {
+        "train": "ICE 801",
+        "n": 11,
+        "dep": "13:51",
+        "arr": "20:42",
+        "late20": 9,
+        "late20_share": 0.8182,
         "late60": 3,
-        "late60_share": 0.4286,
-        "median_delay_min": 56.0
+        "late60_share": 0.2727,
+        "median_delay_min": 49.0
       },
       {
         "train": "ICE 2831",
@@ -2785,11 +2970,11 @@
         "n": 43,
         "dep": "14:01",
         "arr": "19:50",
-        "late20": 11,
-        "late20_share": 0.2558,
+        "late20": 10,
+        "late20_share": 0.2326,
         "late60": 3,
         "late60_share": 0.0698,
-        "median_delay_min": 5.0
+        "median_delay_min": 4.0
       },
       {
         "train": "ICE 2291",
@@ -2836,26 +3021,15 @@
         "median_delay_min": 41.0
       },
       {
-        "train": "ICE 29001",
-        "n": 1,
-        "dep": "14:34",
-        "arr": "21:10",
-        "late20": 1,
-        "late20_share": 1.0,
-        "late60": 1,
-        "late60_share": 1.0,
-        "median_delay_min": null
-      },
-      {
         "train": "ICE 681",
-        "n": 39,
+        "n": 38,
         "dep": "15:01",
         "arr": "20:50",
-        "late20": 11,
-        "late20_share": 0.2821,
+        "late20": 10,
+        "late20_share": 0.2632,
         "late60": 4,
-        "late60_share": 0.1026,
-        "median_delay_min": 2.5
+        "late60_share": 0.1053,
+        "median_delay_min": 2.0
       },
       {
         "train": "ICE 2893",
@@ -2873,11 +3047,11 @@
         "n": 42,
         "dep": "15:45",
         "arr": "00:29",
-        "late20": 14,
-        "late20_share": 0.3333,
+        "late20": 15,
+        "late20_share": 0.3571,
         "late60": 7,
         "late60_share": 0.1667,
-        "median_delay_min": 12.5
+        "median_delay_min": 13.5
       },
       {
         "train": "ICE 605",
@@ -2892,25 +3066,25 @@
       },
       {
         "train": "ICE 803",
-        "n": 7,
+        "n": 11,
         "dep": "15:51",
         "arr": "22:42",
-        "late20": 6,
-        "late20_share": 0.8571,
-        "late60": 4,
-        "late60_share": 0.5714,
-        "median_delay_min": 63.5
+        "late20": 8,
+        "late20_share": 0.7273,
+        "late60": 5,
+        "late60_share": 0.4545,
+        "median_delay_min": 56.5
       },
       {
         "train": "ICE 883",
-        "n": 40,
+        "n": 41,
         "dep": "16:01",
         "arr": "21:50",
-        "late20": 11,
-        "late20_share": 0.275,
+        "late20": 10,
+        "late20_share": 0.2439,
         "late60": 5,
-        "late60_share": 0.125,
-        "median_delay_min": 4.0
+        "late60_share": 0.122,
+        "median_delay_min": 3.0
       },
       {
         "train": "ICE 2909",
@@ -2925,14 +3099,14 @@
       },
       {
         "train": "ICE 683",
-        "n": 38,
+        "n": 34,
         "dep": "17:01",
         "arr": "22:50",
-        "late20": 14,
-        "late20_share": 0.3684,
+        "late20": 11,
+        "late20_share": 0.3235,
         "late60": 7,
-        "late60_share": 0.1842,
-        "median_delay_min": 7.0
+        "late60_share": 0.2059,
+        "median_delay_min": 1.0
       },
       {
         "train": "ICE 2635",
@@ -2950,11 +3124,11 @@
         "n": 41,
         "dep": "18:01",
         "arr": "23:50",
-        "late20": 13,
-        "late20_share": 0.3171,
+        "late20": 12,
+        "late20_share": 0.2927,
         "late60": 5,
         "late60_share": 0.122,
-        "median_delay_min": 9.0
+        "median_delay_min": 5.5
       },
       {
         "train": "ICE 2867",
@@ -2980,14 +3154,14 @@
       },
       {
         "train": "ICE 685",
-        "n": 33,
+        "n": 30,
         "dep": "19:01",
         "arr": "00:50",
-        "late20": 15,
-        "late20_share": 0.4545,
-        "late60": 7,
-        "late60_share": 0.2121,
-        "median_delay_min": 14.0
+        "late20": 12,
+        "late20_share": 0.4,
+        "late60": 5,
+        "late60_share": 0.1667,
+        "median_delay_min": 8.5
       },
       {
         "train": "ICE 2299",
@@ -3005,21 +3179,21 @@
         "n": 44,
         "dep": "19:45",
         "arr": "06:03",
-        "late20": 11,
-        "late20_share": 0.25,
+        "late20": 10,
+        "late20_share": 0.2273,
         "late60": 1,
         "late60_share": 0.0227,
-        "median_delay_min": 0.0
+        "median_delay_min": -1.0
       },
       {
         "train": "NJ 40491",
-        "n": 30,
+        "n": 29,
         "dep": "20:10",
         "arr": "06:13",
-        "late20": 7,
-        "late20_share": 0.2333,
-        "late60": 7,
-        "late60_share": 0.2333,
+        "late20": 9,
+        "late20_share": 0.3103,
+        "late60": 8,
+        "late60_share": 0.2759,
         "median_delay_min": 0.0
       },
       {
@@ -3027,11 +3201,11 @@
         "n": 48,
         "dep": "22:28",
         "arr": "06:09",
-        "late20": 14,
-        "late20_share": 0.2917,
+        "late20": 13,
+        "late20_share": 0.2708,
         "late60": 0,
         "late60_share": 0.0,
-        "median_delay_min": 6.5
+        "median_delay_min": 6.0
       }
     ],
     "source": "Deutsche Bahn arrival data via piebro/deutsche-bahn-data, CC BY 4.0"
@@ -3043,49 +3217,49 @@
       {
         "stop": "Augsburg Hbf",
         "key": "augsburg",
-        "n": 1,
+        "n": 5,
         "late20": 0,
         "late20_share": 0.0
       },
       {
         "stop": "Fulda",
         "key": "fulda",
-        "n": 46,
+        "n": 50,
         "late20": 13,
-        "late20_share": 0.2826
+        "late20_share": 0.26
       },
       {
         "stop": "Göttingen",
         "key": "goettingen",
-        "n": 46,
+        "n": 50,
         "late20": 12,
-        "late20_share": 0.2609
+        "late20_share": 0.24
       },
       {
         "stop": "Hamburg Hbf",
         "key": "hamburg",
-        "n": 38,
+        "n": 41,
         "late20": 6,
-        "late20_share": 0.1579
+        "late20_share": 0.1463
       },
       {
         "stop": "Hamburg-Harburg",
         "key": "hamburg harburg",
-        "n": 38,
+        "n": 41,
         "late20": 6,
-        "late20_share": 0.1579
+        "late20_share": 0.1463
       },
       {
         "stop": "Hannover Hbf",
         "key": "hannover",
-        "n": 46,
+        "n": 49,
         "late20": 8,
-        "late20_share": 0.1739
+        "late20_share": 0.1633
       },
       {
         "stop": "Hannover-Messe / Laatzen",
         "key": "hannover laatzen messe",
-        "n": 5,
+        "n": 6,
         "late20": 0,
         "late20_share": 0.0
       },
@@ -3099,23 +3273,23 @@
       {
         "stop": "Kassel-Wilhelmshöhe",
         "key": "kassel wilhelmshoehe",
-        "n": 46,
+        "n": 50,
         "late20": 13,
-        "late20_share": 0.2826
+        "late20_share": 0.26
       },
       {
         "stop": "Lüneburg",
         "key": "lueneburg",
-        "n": 35,
+        "n": 37,
         "late20": 6,
-        "late20_share": 0.1714
+        "late20_share": 0.1622
       },
       {
         "stop": "München Hbf",
         "key": "muenchen",
-        "n": 46,
+        "n": 50,
         "late20": 12,
-        "late20_share": 0.2609
+        "late20_share": 0.24
       },
       {
         "stop": "Nürnberg Hbf",
@@ -3134,9 +3308,9 @@
       {
         "stop": "Würzburg Hbf",
         "key": "wuerzburg",
-        "n": 46,
+        "n": 50,
         "late20": 10,
-        "late20_share": 0.2174
+        "late20_share": 0.2
       }
     ],
     "source": "Deutsche Bahn arrival data via piebro/deutsche-bahn-data, CC BY 4.0"
