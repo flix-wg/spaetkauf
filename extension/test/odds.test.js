@@ -233,6 +233,8 @@ test('new-timetable badges use similar trains for direct trips only, and need on
   assert.deepEqual([long.weekday,long.p20,long.no_odds],['Sunday',null,'changes']);
   // 23 h 30 min over the spring clock change: 08:00 to 08:30 the next day.
   assert.equal((await run({date:'2027-03-27'},[{...direct,dep:'08:00',arr:'08:30',duration:1410}])).results[0].weekday,'Sunday');
+  // 20 minutes in the repeated hour of the autumn clock change: 02:50 to 02:10 the same Sunday.
+  assert.equal((await run({date:'2027-10-31'},[{...direct,dep:'02:50',arr:'02:10',duration:20}])).results[0].weekday,'Sunday');
   const [missing]=(await extensionOdds(trip({}),{odds:similar({similar:async()=>null}),tr:offline()})).results;
   assert.deepEqual([missing.p20,missing.basis],[null,'none']);
 });

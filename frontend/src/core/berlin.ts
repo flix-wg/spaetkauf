@@ -14,15 +14,22 @@ export function weekdayBerlin(isoUtc: string): number {
   return (new Date(`${berlinDate(isoUtc)}T00:00:00Z`).getUTCDay() + 6) % 7
 }
 
-export function zonedToUtc(day: string, hhmm: string): Date {
+function candidates(day: string, hhmm: string): [number[], number[]] {
   const local = `${day}T${hhmm}:00`
   const target = Date.parse(`${local}Z`)
-  const candidates = [...new Set([-12, 12].map(hours => {
+  const all = [...new Set([-12, 12].map(hours => {
     const probe = target + hours * 3_600_000
     const offset = Date.parse(`${berlinLocal(new Date(probe).toISOString())}Z`) - probe
     return target - offset
   }))]
-  const exact = candidates.filter(value => berlinLocal(new Date(value).toISOString()) === local)
+  return [all, all.filter(value => berlinLocal(new Date(value).toISOString()) === local).sort((a, b) => a - b)]
+}
+
+// Every instant (ms) showing this Berlin clock time: two in the repeated autumn hour, none in the skipped spring one.
+export const berlinInstants = (day: string, hhmm: string): number[] => candidates(day, hhmm)[1]
+
+export function zonedToUtc(day: string, hhmm: string): Date {
+  const [all, exact] = candidates(day, hhmm)
   // Python's default fold=0 uses the earlier occurrence, or the pre-transition offset in a gap.
-  return new Date(exact.length ? Math.min(...exact) : Math.max(...candidates))
+  return new Date(exact.length ? exact[0] : Math.max(...all))
 }

@@ -1,5 +1,5 @@
 import type { Leg, Pick } from '../../frontend/src/api'
-import { berlinDate, berlinLocal, weekdayBerlin, zonedToUtc } from '../../frontend/src/core/berlin.ts'
+import { berlinDate, berlinInstants, berlinLocal, weekdayBerlin, zonedToUtc } from '../../frontend/src/core/berlin.ts'
 import { excludedOperator, LONG_DISTANCE_TYPES, parseTrain } from '../../frontend/src/core/matching.ts'
 import { WEEKDAYS } from '../../frontend/src/core/odds.ts'
 import type { Leg as OddsLeg, Odds, Scope } from '../../frontend/src/core/odds'
@@ -22,7 +22,6 @@ const TRANSIT_WAIT = 4000
 const KURT_MIN_P20 = 0.30
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/
 const DAY = /^\d{4}-\d{2}-\d{2}$/
-const nextDay = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
 const quotePlus = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%20/g, '+')
 const optional = <T>(work: Promise<T>) => work.catch(() => null)
 
@@ -66,12 +65,14 @@ async function routeLegs(tr: Transitous, body: OddsRequest): Promise<Map<string,
   finally { clearTimeout(timer) }
 }
 
-// Clock times alone can't show a trip of 24 hours or more, so the day nearest to departure plus duration wins.
-function arrival(dep: string, day: string, { dep: from, arr, duration }: Connection): string {
-  const end = Date.parse(dep) + (duration ?? 0) * 60_000
-  const near = duration ? [-12, 0, 12].map(h => +zonedToUtc(berlinDate(new Date(end + h * 3_600_000).toISOString()), arr))
-    .filter(t => t > Date.parse(dep)).sort((a, b) => Math.abs(a - end) - Math.abs(b - end))[0] : undefined
-  return new Date(near ?? +zonedToUtc(arr <= from ? nextDay(day) : day, arr)).toISOString()
+// The instant after departure that shows the arrival clock time, nearest to departure plus duration (the first one
+// without a duration). Clock times alone can't show a trip of 24 hours or more, nor which repeated autumn hour it is.
+function arrival(dep: string, { arr, duration }: Connection): string {
+  const start = Date.parse(dep), end = start + (duration ?? 0) * 60_000
+  const days = new Set([-12, 0, 12, 24, 36].map(h => berlinDate(new Date(end + h * 3_600_000).toISOString())))
+  const near = [...days].flatMap(day => berlinInstants(day, arr)).filter(t => t > start)
+    .sort((a, b) => Math.abs(a - end) - Math.abs(b - end))[0]
+  return new Date(near).toISOString()
 }
 
 const sameTrip = (leg: OddsLeg, found?: Leg[]) =>
@@ -97,7 +98,7 @@ export async function extensionOdds(body: OddsRequest, deps: { odds: OddsSource;
   const results = await Promise.all(body.connections.map(async (connection, i): Promise<Result> => {
     const day = connection.date || body.date
     const dep = zonedToUtc(day, connection.dep).toISOString()
-    const arr = arrival(dep, day, connection)
+    const arr = arrival(dep, connection)
     const result: Result = { i, p20: null, p60: null, n: null, late: null, weekday: WEEKDAYS[weekdayBerlin(arr)], basis: 'none', train: null, kurt: false }
     if (excluded[i]) return result
     const trains = connection.trains.map(t => parseTrain(t.replace(/(?<=[A-Za-z])(?=\d)/g, ' ')))
