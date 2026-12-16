@@ -76,7 +76,7 @@ async function extension(browser, lang) {
   return { results, card, odds, popup, 'plan-b': image(readFileSync(file(`phone/${lang}/pick.png`))) }
 }
 
-const backdrop = `<svg class="map" viewBox="0 0 1280 800" preserveAspectRatio="none">
+const backdrop = `<svg class="map" viewBox="0 0 1280 800" preserveAspectRatio="xMaxYMid slice">
   <path d="M990 -30H1320V850H560V680Q560 595 626 529L824 331Q890 265 890 180V70Q890 -30 990 -30Z" fill="#fd4f00"/>
   <g fill="none" stroke="white" stroke-width="7" opacity=".64">
     <path d="M552 845V679Q552 591 618 525L816 327Q882 261 882 176V-30" transform="translate(92)"/>

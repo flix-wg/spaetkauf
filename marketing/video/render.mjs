@@ -125,7 +125,7 @@ async function render(browser, kind) {
   const short = kind === 'loop'
   const [width, height] = portrait ? [720, 1280] : [1280, 720]
   const page = await browser.newPage({ deviceScaleFactor: short ? .75 : 1.5 })
-  const output = short ? file('../frontend/public/kurt-loop') : file('video/kurt-' + kind)
+  const output = short ? file('video/kurt-loop') : file('video/kurt-' + kind)
   const args = ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
     '-an', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-crf', short ? '24' : '18', '-movflags', '+faststart', output + '.mp4']
   if (short) args.push('-an', '-pix_fmt', 'yuv420p', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '32', '-row-mt', '1', output + '.webm')

@@ -1,6 +1,6 @@
 # Kurt artwork and video
 
-Open the SVGs, PNGs and MP4s directly. For the animated station, run `npm --prefix frontend run dev` and open the printed URL in a fresh browser profile. The search page plays the 4.8-second scene once, or shows a still with reduced motion. The separate loop files are available at `/kurt-loop.mp4` and `/kurt-loop.webm`. The page and service worker do not download them automatically.
+Open the SVGs, PNGs and MP4s directly. For the animated station, run `npm --prefix frontend run dev` and open the printed URL in a fresh browser profile. The search page plays the 4.8-second scene once, or shows a still with reduced motion.
 
 ## Rebuild from the repository root
 
@@ -41,8 +41,8 @@ Paths start at the repository root. Sizes are in bytes. Paired values follow the
 | `marketing/store/{de,en}/3-plan-b.png` | 1280×800 | 143716, 128833 | `store.mjs` |
 | `marketing/store/{de,en}/4-popup.png` | 1280×800 | 116764, 109990 | `store.mjs` |
 | `marketing/store/{de,en}/promo-small.png` | 440×280 | 20632, 18767 | `store.mjs` |
-| `marketing/store/{de,en}/promo-marquee.png` | 1400×560 | 89306, 84990 | `store.mjs` |
-| `frontend/public/kurt-loop.{mp4,webm}` | 960×540, 6 s | 304726, 376175 | `render.mjs loop` |
+| `marketing/store/{de,en}/promo-marquee.png` | 1400×560 | 93247, 89013 | `store.mjs` |
+| `marketing/video/kurt-loop.{mp4,webm}` | 960×540, 6 s | 304726, 376175 | `render.mjs loop` |
 | `marketing/video/kurt-landscape.mp4` | 1920×1080, 40 s | 5533773 | `render.mjs landscape` |
 | `marketing/video/kurt-portrait.mp4` | 1080×1920, 40 s | 7590218 | `render.mjs portrait` |
 

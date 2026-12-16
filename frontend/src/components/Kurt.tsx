@@ -12,18 +12,20 @@ export function Kurt({
   width = 80,
   shell = '#FD4F00',
   body = 'var(--color-ink)',
+  glint,
   motion,
   className,
 }: {
   width?: number
   shell?: string
   body?: string
+  glint?: string
   motion?: 'crawl' | 'blink'
   className?: string
 }) {
   const style = {
     width, maxWidth: '100%', aspectRatio: '4 / 3', color: body, '--shell': shell,
-    '--glint': body === 'var(--color-ink)' ? 'var(--color-page)' : 'var(--color-ink)',
+    '--glint': glint ?? (body === 'var(--color-ink)' ? 'var(--color-page)' : 'var(--color-ink)'),
   }
   return (
     <span
