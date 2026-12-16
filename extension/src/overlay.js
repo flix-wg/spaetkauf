@@ -5,7 +5,7 @@
   const badges = new Map();
   const note = {
     lead: msg("lead", "The % is the chance you reach your stop 20+ min late, based on past runs."),
-    rules: [msg("rule20", "20+ min late: your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."), msg("rule60", "60+ min late: 25 % of the fare back. 120+ min: 50 %.")],
+    rules: [msg("rule20", "20+ min late at your destination (within Germany; 60+ min international): your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."), msg("rule60", "60+ min late: 25 % of the fare back. 120+ min: 50 %. Not under 4 € or for causes outside the railway.")],
     fineSimilar: msg("fineSimilar", "Kurt’s pick needs a chance of 30 % or more and another train on this page to switch to. Old and new timetable odds can’t be compared, so a page with both gets no pick. A delay already posted when you buy does not count."),
     fine: msg("fine", "The count is the raw runs on that weekday. With few runs, Kurt pulls the % toward this train’s other days, so the two can differ. Kurt’s pick is the likeliest late train (30 % or more) with another train on this page to switch to. A delay already posted when you buy does not count."),
   };
@@ -23,7 +23,7 @@
     if (card?.excluded) line = msg("excluded", "Includes an excluded operator. Kurt doesn’t apply the 20-min rule here.");
     else if (card?.posted) line = msg("posted", "Already posted: does not count");
     else if (result.basis === 'none' || !Number.isFinite(result.p20)) {
-      line = result.no_odds === 'changes' ? msg("noOddsChanges", "No odds for trips with changes from 13 December for now") : result.no_odds === 'station' ? msg("noOddsStation", "No odds: the exact station isn’t clear") : card?.trains?.length && root.SpkParse && !root.SpkParse.isLongDistance(card.trains.at(-1)) ? msg("regional", "No odds: ends on a regional train") : msg("noHistory", "Not enough history for odds");
+      line = result.no_odds === 'changes' ? msg("noOddsChanges", "No odds for trips with changes since 13 December for now") : result.no_odds === 'station' ? msg("noOddsStation", "No odds: the exact station isn’t clear") : card?.trains?.length && root.SpkParse && !root.SpkParse.isLongDistance(card.trains.at(-1)) ? msg("regional", "No odds: ends on a regional train") : msg("noHistory", "Not enough history for odds");
     } else if (similar) {
       line = msg("chanceLate", "$1 of 20+ min late", msg("chance", "$1 % chance", Math.round(result.p20 * 100)));
       warning = msg("similarLabel", "Similar trains · less accurate");

@@ -17,12 +17,12 @@ export const META = {
   de: {
     title: 'Kurt: Günstiger Bahn fahren mit Zügen, die oft zu spät sind',
     description:
-      'Kurt zeigt, wie wahrscheinlich ein ICE oder IC 20+ Minuten zu spät kommt. Buch den Sparpreis für einen Zug, der oft zu spät kommt, und fahr mit dem besseren. Kostenlos.',
+      'Kurt zeigt, wie wahrscheinlich ein ICE oder IC 20+ Minuten zu spät kommt. Buch den Sparpreis für einen Zug, der oft zu spät kommt, und fahr, wenn er es ist, mit einem anderen. Kostenlos.',
   },
   en: {
     title: 'Kurt: Cheaper German train tickets from trains that run late',
     description:
-      'Kurt shows the chance that an ICE or IC in Germany arrives 20+ min late. Buy the cheap Sparpreis for a train that’s often late and ride a better one. Free.',
+      'Kurt shows the chance that an ICE or IC in Germany arrives 20+ min late. Buy the cheap Sparpreis for a train that’s often late and, if it is, ride another one. Free.',
   },
 }
 
@@ -30,7 +30,7 @@ export const COPY = {
   de: {
     h1: 'Günstiger Bahn fahren mit Zügen, die oft zu spät sind',
     intro:
-      'Kurt ist eine kostenlose Web-App für Fernzüge in Deutschland. Sie zeigt anhand von Fahrten des vergangenen Jahres, wie wahrscheinlich ein ICE, IC oder EC 20 Minuten oder mehr zu spät am Ziel ankommt. Ab 20 Minuten Verspätung gilt dein Sparpreis auch in anderen zugelassenen DB-Zügen. Also buchst du den günstigen Zug, der oft zu spät ist, und fährst mit dem besseren.',
+      'Kurt ist eine kostenlose Web-App für Fernzüge in Deutschland. Sie zeigt anhand von Fahrten des vergangenen Jahres, wie wahrscheinlich ein ICE, IC oder EC 20 Minuten oder mehr zu spät am Ziel ankommt. Ab 20 Minuten Verspätung gilt dein Sparpreis auch in anderen zugelassenen DB-Zügen. Also buchst du den günstigen Zug, der oft zu spät ist, und fährst, wenn er es ist, mit einem anderen.',
     how: 'So funktioniert Kurt',
     faq: 'Häufige Fragen',
     other: 'Kurt in English',
@@ -39,7 +39,7 @@ export const COPY = {
   en: {
     h1: 'Cheaper German train tickets from trains that run late',
     intro:
-      'Kurt is a free web app for long-distance trains in Germany. It uses the past year’s runs to show the chance that an ICE, IC or EC arrives 20 minutes or more late. Once a train is 20+ minutes late, your Sparpreis ticket is valid on other eligible DB trains too. So you book the cheap train that’s often late and ride the better one.',
+      'Kurt is a free web app for long-distance trains in Germany. It uses the past year’s runs to show the chance that an ICE, IC or EC arrives 20 minutes or more late. Once a train is 20+ minutes late, your Sparpreis ticket is valid on other eligible DB trains too. So you book the cheap train that’s often late and, if it is, ride another one.',
     how: 'How Kurt works',
     faq: 'Questions and answers',
     other: 'Kurt auf Deutsch',
@@ -52,13 +52,13 @@ export const FAQ: Record<Lang, [string, string][]> = {
     ['Was ist Kurt?',
       'Kurt ist eine kostenlose Web-App für Bahnreisen in Deutschland. Kurt zeigt anhand vergangener Fahrten, wie wahrscheinlich ein Fernzug 20 Minuten oder mehr zu spät an deinem Ziel ankommt, und beobachtet deine gebuchte Fahrt live. Kurt gehört nicht zur Deutschen Bahn und arbeitet nicht mit ihr zusammen.'],
     ['Wie spare ich mit einem Zug, der oft zu spät ist?',
-      'Ist dein Zug voraussichtlich 20 Minuten oder mehr zu spät an deinem Ziel, ist die Zugbindung aufgehoben. Dein Sparpreis oder Super Sparpreis gilt dann auch in anderen zugelassenen DB-Zügen auf der Strecke, außer in reservierungspflichtigen. Du buchst also das günstige Ticket für den Zug, der oft zu spät ist, und nimmst im Zweifel einen schnelleren oder bequemeren. Eine Verspätung, die beim Buchen schon angekündigt war, zählt nicht.'],
+      'Ist dein Zug voraussichtlich 20 Minuten oder mehr zu spät an deinem Ziel, ist die Zugbindung aufgehoben. Dein Sparpreis oder Super Sparpreis gilt dann auch in anderen zugelassenen DB-Zügen auf der Strecke, außer in reservierungspflichtigen. Du buchst also das günstige Ticket für den Zug, der oft zu spät ist, und nimmst im Zweifel einen schnelleren oder bequemeren. Eine Verspätung, die beim Buchen schon angekündigt war, zählt nicht. Das gilt innerhalb Deutschlands; bei Auslandsreisen fällt die Zugbindung erst ab 60 Minuten.'],
     ['Wann bekomme ich Geld zurück?',
-      'Ab 60 Minuten Verspätung am Ziel bekommst du 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Steht schon vor der Abfahrt fest, dass du 60 Minuten oder mehr zu spät ankommst, kannst du auf die Reise verzichten und bekommst den ganzen Fahrpreis zurück. Beträge unter 4 € zahlt die Bahn nicht aus. Den Antrag stellst du selbst bei der Bahn.'],
+      'Ab 60 Minuten Verspätung am Ziel bekommst du 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Ist schon vor der Abfahrt eine Verspätung von 60 Minuten oder mehr zu erwarten, kannst du auf die Reise verzichten und bekommst den ganzen Fahrpreis zurück. Beträge unter 4 € zahlt die Bahn nicht aus, und bei Ursachen außerhalb der Bahn, etwa Personen im Gleis, gibt es keine Entschädigung. Den Antrag stellst du selbst bei der Bahn.'],
     ['Woher hat Kurt die Zahlen?',
       'Aus den Ankunftsdaten der Deutschen Bahn des vergangenen Jahres, gesammelt vom Projekt piebro/deutsche-bahn-data (Lizenz CC BY 4.0). Kurt zählt pro Zug und Halt, wie oft der Zug 20 Minuten oder mehr zu spät war. Für Ankünfte ab dem 13. Dezember 2026, also nach dem Fahrplanwechsel, zählen stattdessen ähnliche Züge auf derselben Strecke. Das ist ungenauer und geht vorerst nur für direkte Züge. Fahrpläne und Echtzeitdaten kommen von Transitous.'],
     ['Für welche Züge gilt das?',
-      'Für Fernzüge in Deutschland: ICE, IC und EC an gut 400 großen Bahnhöfen, für die es Verspätungsdaten gibt. Regionalzüge zählt Kurt nicht.'],
+      'Für Fernzüge in Deutschland: ICE, IC und EC an über 700 Bahnhöfen, für die es Verspätungsdaten gibt. Regionalzüge und Anbieter mit eigenen Tickets wie FlixTrain zählt Kurt nicht.'],
     ['Ist die Verspätung garantiert?',
       'Nein. Kurt zeigt, wie es früher war. Ein Zug mit hoher Quote kann heute pünktlich sein. Dann kommst du eben pünktlich an, mit dem günstigen Ticket.'],
     ['Was kostet Kurt?',
@@ -70,13 +70,13 @@ export const FAQ: Record<Lang, [string, string][]> = {
     ['What is Kurt?',
       'Kurt is a free web app for train travel in Germany. It uses past runs to show the chance that a long-distance train arrives 20 minutes or more late at your stop, and watches your booked trip live. Kurt is not part of Deutsche Bahn and doesn’t work with it.'],
     ['How do I save money with a train that’s often late?',
-      'When your train is expected to reach your destination 20 minutes or more late, the train-specific booking (Zugbindung) no longer applies. Your Sparpreis or Super Sparpreis ticket is then valid on other eligible DB trains on that route, except reservation-only ones. So you buy the cheap ticket for the train that’s often late, and when it is, you take a faster or more comfortable one. A delay already announced when you book doesn’t count.'],
+      'When your train is expected to reach your destination 20 minutes or more late, the train-specific booking (Zugbindung) no longer applies. Your Sparpreis or Super Sparpreis ticket is then valid on other eligible DB trains on that route, except reservation-only ones. So you buy the cheap ticket for the train that’s often late, and when it is, you take a faster or more comfortable one. A delay already announced when you book doesn’t count. This is for trips within Germany; on international trips the binding is lifted only from 60 minutes.'],
     ['When do I get money back?',
-      'At 60 minutes late at your destination you get 25 % of the fare back, at 120 minutes 50 %. If you know before you set off that you’ll be 60 minutes or more late, you can skip the trip and get the full fare back. Deutsche Bahn doesn’t pay out amounts under 4 €. You claim it from Deutsche Bahn yourself.'],
+      'At 60 minutes late at your destination you get 25 % of the fare back, at 120 minutes 50 %. If a delay of 60 minutes or more is expected before you set off, you can skip the trip and get the full fare back. Deutsche Bahn doesn’t pay out amounts under 4 €, and there’s no compensation when the cause is outside the railway, such as people on the tracks. You claim it from Deutsche Bahn yourself.'],
     ['Where do Kurt’s numbers come from?',
       'From Deutsche Bahn arrival data for the past year, collected by the piebro/deutsche-bahn-data project (licence CC BY 4.0). For each train and stop, Kurt counts how often the train was 20 minutes or more late. For arrivals from 13 December 2026, after the timetable change, it counts similar trains on the same route instead. That’s less accurate, and for now only works for direct trains. Timetables and live data come from Transitous.'],
     ['Which trains does it cover?',
-      'Long-distance trains in Germany: ICE, IC and EC at just over 400 major stations with delay data. Kurt doesn’t cover regional trains.'],
+      'Long-distance trains in Germany: ICE, IC and EC at over 700 stations with delay data. Kurt doesn’t cover regional trains or operators with their own tickets, such as FlixTrain.'],
     ['Is the delay guaranteed?',
       'No. Kurt shows what happened before. A train with a high rate can be on time today. Then you simply arrive on time, on the cheap ticket.'],
     ['What does Kurt cost?',
@@ -135,21 +135,22 @@ ${operatorHtml(d)}
 <h2>Daten</h2>
 <ul ${list}><li>Fahrpläne und Echtzeit: <a href="https://transitous.org/sources/">Transitous und seine Datenquellen</a>, Kartendaten © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>.</li>
 <li>Verspätungsstatistik: Deutsche Bahn (DB InfraGO, Timetables-API), über <a href="https://github.com/piebro/deutsche-bahn-data">piebro/deutsche-bahn-data</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Kurt hat die Daten zu Quoten pro Zug und Strecke zusammengefasst.</li></ul>`
-  return `<p>Stand: 29. November 2026</p>
+  return `<p>Stand: 16. Dezember 2026</p>
 <h2>Verantwortlich</h2>
 ${operatorHtml(d)}
 <h2>Was verarbeitet wird</h2>
 <ul ${list}>
 <li><b>Hosting:</b> ${esc(d.hosting ?? 'Cloudflare Pages')} (Cloudflare, Inc.) verarbeitet deine IP-Adresse und technische Anfragedaten. Wir können sehen, welche Dateien du lädst.</li>
-<li><b>Suche und Echtzeitdaten:</b> Transitous (api.transitous.org) erhält deine IP-Adresse und deine Suche.</li>
+<li><b>Suche und Echtzeitdaten:</b> Dein Browser fragt Fahrpläne, Bahnhöfe und Live-Daten direkt bei Transitous (api.transitous.org) ab, einem eigenständigen Dienst. Transitous erhält deine IP-Adresse und die jeweilige Anfrage.</li>
 <li><b>Statistik:</b> Cloudflare Web Analytics misst Seitenaufrufe und Ladezeiten, ohne Cookies.</li>
-<li><b>Chrome-Erweiterung (optional):</b> Wir (oder dein eigener Server) können deine IP-Adresse sehen und welche Dateien du lädst. Transitous erhält deine IP-Adresse, deine Suche und eine für alle gleiche Kennung der Erweiterung. Google gleicht Einstellungen ab, wenn die Chrome-Synchronisierung aktiv ist.</li>
+<li><b>Chrome-Erweiterung (optional):</b> Wir (oder dein eigener Server) können deine IP-Adresse sehen und welche Dateien du lädst. Transitous erhält deine IP-Adresse, deine Suche und eine für alle gleiche Kennung der Erweiterung. Ist in Chrome die Synchronisierung aktiv, gleicht Google sie nach deinen Chrome-Einstellungen ab.</li>
 </ul>
-<p>Rechtsgrundlage ist jeweils Art. 6 Abs. 1 lit. f DSGVO (Bereitstellung und Verbesserung von Website und Erweiterung). Cloudflare ist unser Auftragsverarbeiter; Übermittlungen in die USA erfolgen nach dem EU-US Data Privacy Framework. Wir selbst speichern keine dieser Daten; Cloudflare löscht sie, sobald sie für Betrieb und Sicherheit nicht mehr nötig sind. Auf die Speicherdauer bei Transitous haben wir keinen Einfluss.</p>
+<p>Rechtsgrundlage für Hosting, Statistik und die Abfragen bei Transitous ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: Website und Erweiterung bereitstellen und verbessern). Cloudflare ist unser Auftragsverarbeiter; Übermittlungen in die USA erfolgen nach dem EU-US Data Privacy Framework. Wir selbst speichern keine dieser Daten; Cloudflare löscht sie, sobald sie für Betrieb und Sicherheit nicht mehr nötig sind. Auf die Speicherdauer bei Transitous haben wir keinen Einfluss.</p>
 <h2>Auf deinem Gerät</h2>
 <p>Fahrten, Einstellungen und Zwischenspeicher liegen im Speicher deines Browsers (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
 <h2>Deine Rechte</h2>
-<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Schreib dafür an die oben genannte E-Mail-Adresse. Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>`
+<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung und Datenübertragbarkeit. Schreib dafür an die oben genannte E-Mail-Adresse. Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+<p><b>Widerspruchsrecht:</b> Du kannst der Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO jederzeit aus Gründen widersprechen, die sich aus deiner besonderen Situation ergeben (Art. 21 DSGVO).</p>`
 }
 
 export function legalPageHtml(page: LegalPage, d: Operator) {
@@ -194,7 +195,7 @@ export function jsonLd(lang: Lang) {
 
 export const LLMS_TXT = `# Kurt
 
-> Kurt (kurtfaehrt.de) is a free web app for long-distance trains in Germany. It uses the past year's runs to show the chance that an ICE, IC or EC arrives 20+ minutes late, so you can buy the cheap train-bound Sparpreis ticket for a train that is often late and ride a better one once it is. Kurt is independent and not part of Deutsche Bahn.
+> Kurt (kurtfaehrt.de) is a free web app for long-distance trains in Germany. It uses the past year's runs to show the chance that an ICE, IC or EC arrives 20+ minutes late, so you can buy the cheap train-bound Sparpreis ticket for a train that is often late and ride another one if it is. Kurt is independent and not part of Deutsche Bahn.
 
 The rules Kurt builds on (Deutsche Bahn passenger rights for national trips):
 

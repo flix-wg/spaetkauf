@@ -35,10 +35,11 @@ A second setting picks what the on-time chance and the delay band are based on:
 
 - **This train on all days** (default): this train at your stop, every weekday. More runs, steadier numbers. A single weekday often has only 10 to 30 late runs.
 - **This train on the same weekday**: only the weekday of your trip, closer to it but thinner.
+- **This route in general**: every train between your two stations, from one file per boarding station (`odds/routes/<station>.json`).
 
 A train only gets odds when its weekday has at least 10 runs, so the on-time chance always has enough. The delay band needs 10 late runs; when the weekday has fewer, the band counts all days, the pill adds "(all days)" after it and the popover says why. The orange 20+ min chance is not affected; it stays as it is.
 
-**Not offered: this route in general** (every train between your two stations). The files are one per train, with no index of which trains serve a pair of stations. Building that number would mean downloading every train file that might serve the route, or a new export with per-route totals and a data redeploy. That can come later if people ask for it.
+Since the 13 December 2026 timetable change, the on-time chance is paused: train numbers no longer match the history.
 
 ## How it looks
 
@@ -53,14 +54,14 @@ When the setting is on, each badge with history gets a second, quieter pill next
 
 ## Setting
 
-A checkbox on the options page, under the server setting: **Show on-time chance** (`showOnTime` in `chrome.storage.sync`). **Off by default.** Under it, **Based on** with two choices (`onTimeScope`, `all` or `weekday`, default `all`), greyed out while the switch is off. The settings page explains both with a small figure: 21 made-up runs of one train over three weeks as bars, dark when on time and orange when 5+ min late, a dashed line at 5 min and a shaded band for the typical delay. Picking the same weekday fades every day but Saturday, and a preview pill underneath shows what bahn.de would say for that example. The server address moved into a collapsed **Kurt server** section, since few people change it. Kurt's pitch is the late train that frees your saver ticket. A second percentage pointing the other way on every card would add noise for most users and could be misread as the late chance. People who care about punctuality turn it on once, and Chrome sync carries it to their other browsers. Changing it redraws the badges on open bahn.de tabs without a reload.
+A checkbox on the options page, under the server setting: **Show on-time chance** (`showOnTime` in `chrome.storage.sync`). **Off by default.** Under it, **Based on** with three choices (`onTimeScope`, `all`, `weekday` or `route`, default `all`), greyed out while the switch is off. The settings page explains both with a small figure: 21 made-up runs of one train over three weeks as bars, dark when on time and orange when 5+ min late, a dashed line at 5 min and a shaded band for the typical delay. Picking the same weekday fades every day but Saturday, and a preview pill underneath shows what bahn.de would say for that example. The server address moved into a collapsed **Kurt server** section, since few people change it. Kurt's pitch is the late train that frees your saver ticket. A second percentage pointing the other way on every card would add noise for most users and could be misread as the late chance. People who care about punctuality turn it on once, and Chrome sync carries it to their other browsers. Changing it redraws the badges on open bahn.de tabs without a reload.
 
 ## Copy
 
 | Key | English | German |
 |---|---|---|
 | `onTimeSetting` | Show on-time chance | Pünktlichkeit anzeigen |
-| `onTimeSettingHint` | Adds how often each train reaches your stop under 5 min late. Not available for arrivals from 13 December 2026. | Zeigt zusätzlich, wie oft jeder Zug weniger als 5 Min. verspätet an deinem Halt ankommt. Für Ankünfte ab 13. Dezember 2026 nicht verfügbar. |
+| `onTimeSettingHint` | Adds how often each train reaches your stop under 5 min late. Paused since the 13 December 2026 timetable change. | Zeigt zusätzlich, wie oft jeder Zug weniger als 5 Min. verspätet an deinem Halt ankommt. Seit dem Fahrplanwechsel am 13. Dezember 2026 pausiert. |
 | `onTime` | $1 % on time | $1 % pünktlich |
 | `onTimeNote` | On time means under 5 min late at your stop. | Pünktlich heißt: weniger als 5 Min. verspätet an deinem Halt. |
 | `onTimeCounts` | $1: on time $2 of $3 $4. | $1: pünktlich $2 von $3 $4. |

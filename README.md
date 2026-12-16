@@ -1,8 +1,8 @@
 # Kurt
 
-Buy the cheap ticket for the train that is usually late, then ride a better one. Try it at https://kurtfaehrt.de.
+Buy the cheap ticket for a train that is often late; if it is, ride another one. Try it at https://kurtfaehrt.de.
 
-A Deutsche Bahn saver ticket (Sparpreis) is only valid on the train you booked. Once that train is expected to reach your destination 20 or more minutes late, the binding is lifted and you can take another train; from 60 minutes late you also get part of the fare back. Kurt ranks long-distance connections by how often they arrived 20+ minutes late in the past and suggests a backup.
+A Deutsche Bahn saver ticket (Sparpreis) is only valid on the train you booked. Once that train is expected to reach your destination 20 or more minutes late, the binding is lifted and you can take another eligible DB train (within Germany; 60 minutes on international trips); from 60 minutes late you also get part of the fare back. Kurt ranks long-distance connections by how often they arrived 20+ minutes late in the past and suggests a backup.
 
 Kurt started at Junction 2026. It is not affiliated with Deutsche Bahn and never calls bahn.de or any DB service; you book and claim there yourself. The odds describe past runs, not a promise.
 

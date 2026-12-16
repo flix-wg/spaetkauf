@@ -81,10 +81,10 @@
     "message": "The % is the chance you reach your stop 20+ min late, based on past runs."
   },
   "rule20": {
-    "message": "20+ min late: your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."
+    "message": "20+ min late at your destination (within Germany; 60+ min international): your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."
   },
   "rule60": {
-    "message": "60+ min late: 25 % of the fare back. 120+ min: 50 %."
+    "message": "60+ min late: 25 % of the fare back. 120+ min: 50 %. Not under 4 € or for causes outside the railway."
   },
   "fine": {
     "message": "The count is the raw runs on that weekday. With few runs, Kurt pulls the % toward this train’s other days, so the two can differ. Kurt’s pick is the likeliest late train (30 % or more) with another train on this page to switch to. A delay already posted when you buy does not count."
@@ -244,7 +244,7 @@
     "message": "Show on-time chance"
   },
   "onTimeSettingHint": {
-    "message": "Adds how often each train reaches your stop under 5 min late. Not available for arrivals from 13 December 2026."
+    "message": "Adds how often each train reaches your stop under 5 min late. Paused since the 13 December 2026 timetable change."
   },
   "onTime": {
     "message": "$ARG1$ % on time",
@@ -463,7 +463,7 @@
     "message": "(this train)"
   },
   "noOddsChanges": {
-    "message": "No odds for trips with changes from 13 December for now"
+    "message": "No odds for trips with changes since 13 December for now"
   },
   "noOddsStation": {
     "message": "No odds: the exact station isn’t clear"

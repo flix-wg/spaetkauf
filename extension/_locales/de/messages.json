@@ -81,13 +81,13 @@
     "message": "Die Prozentzahl ist die Chance, dass du deinen Halt 20+ Min. zu spät erreichst, anhand vergangener Fahrten."
   },
   "rule20": {
-    "message": "20+ Min. verspätet: Die Zugbindung ist aufgehoben. Nimm einen anderen zugelassenen DB-Zug. Bei Partnerzügen: erst prüfen, ob dein Ticket gilt."
+    "message": "20+ Min. Verspätung am Ziel (innerhalb Deutschlands; Ausland: 60+ Min.): Die Zugbindung ist aufgehoben. Nimm einen anderen zugelassenen DB-Zug. Bei Partnerzügen: erst prüfen, ob dein Ticket gilt."
   },
   "rule60": {
-    "message": "60+ Min. verspätet: 25 % des Fahrpreises zurück. Ab 120 Min.: 50 %."
+    "message": "60+ Min. verspätet: 25 % des Fahrpreises zurück. Ab 120 Min.: 50 %. Nicht unter 4 € und nicht bei Ursachen außerhalb der Bahn."
   },
   "fine": {
-    "message": "Die Anzahl zählt vergangene Fahrten an diesem Wochentag. Bei wenigen Fahrten passt Kurt die Chance an die anderen Tage dieses Zugs an. Kurts Tipp ist der wahrscheinlich verspätete Zug (ab 30 %), wenn es hier einen Ersatzzug gibt. Eine beim Kauf schon angekündigte Verspätung zählt nicht."
+    "message": "Die Anzahl zählt vergangene Fahrten an diesem Wochentag. Bei wenigen Fahrten passt Kurt die Chance an die anderen Tage dieses Zugs an. Kurts Tipp ist der Zug mit der höchsten Verspätungschance (ab 30 %), für den es hier einen Ersatzzug gibt. Eine beim Kauf schon angekündigte Verspätung zählt nicht."
   },
   "invalidServer": {
     "message": "Ungültige Kurt-Server-Adresse"
@@ -244,7 +244,7 @@
     "message": "Pünktlichkeit anzeigen"
   },
   "onTimeSettingHint": {
-    "message": "Zeigt zusätzlich, wie oft jeder Zug weniger als 5 Min. verspätet an deinem Halt ankommt. Für Ankünfte ab 13. Dezember 2026 nicht verfügbar."
+    "message": "Zeigt zusätzlich, wie oft jeder Zug weniger als 5 Min. verspätet an deinem Halt ankommt. Seit dem Fahrplanwechsel am 13. Dezember 2026 pausiert."
   },
   "onTime": {
     "message": "$ARG1$ % pünktlich",
@@ -463,7 +463,7 @@
     "message": "(dieser Zug)"
   },
   "noOddsChanges": {
-    "message": "Für Reisen mit Umstieg gibt es ab 13. Dezember vorerst keine Chancen"
+    "message": "Für Reisen mit Umstieg gibt es seit 13. Dezember vorerst keine Chancen"
   },
   "noOddsStation": {
     "message": "Keine Chancen: Der genaue Bahnhof ist unklar"
