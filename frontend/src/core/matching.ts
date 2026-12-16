@@ -29,13 +29,16 @@ export function excludedOperator(train: string | null, agency?: string): boolean
     /^\s*(?:flx|wb|es|est|eur|flixtrain|westbahn|european sleeper|eurostar)(?!\p{L})/iu.test(train ?? '')
 }
 
-export function stationTokens(name: string): string[] {
+function stationWords(name: string): string[] {
   const folded = (name || '').normalize('NFC').toLowerCase()
     .replace(/[äöüß]/g, c => ({ ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' })[c]!)
     .replace(/\bs\s*\+\s*u\b/g, ' ').replace(/\s*\([a-z]{2}\)\s*$/, '')
-  return [...new Set(folded.split(/[^0-9a-z]+/).filter(t => t && !DROP.has(t)).map(t => SPELL[t] ?? t))].sort()
+  return folded.split(/[^0-9a-z]+/).filter(t => t && !DROP.has(t)).map(t => SPELL[t] ?? t).sort()
 }
+export function stationTokens(name: string): string[] { return [...new Set(stationWords(name))] }
 export function stationKey(name: string): string { return stationTokens(name).join(' ') }
+// The key drops repeated words, so "Baden" has the key of Baden-Baden; the words tell them apart.
+export const sameWords = (a: string, b: string) => stationWords(a).join(' ') === stationWords(b).join(' ')
 export function typeFamily(t: string): Set<string> { return new Set(FAMILIES.find(f => f.includes(t)) ?? [t]) }
 
 export async function findStats(src: OddsSource, type: string, number: string, stop: string, weekday: number): Promise<Stats> {

@@ -81,9 +81,9 @@ const sameTrip = (leg: OddsLeg, found?: Leg[]) =>
 // names, if they clearly mean one station each. Null when they don't.
 async function directLeg(odds: OddsSource, body: OddsRequest, leg: OddsLeg, found?: Leg[]): Promise<OddsLeg | null> {
   if (found && sameTrip(leg, found)) return { ...leg, from: found[0].from, to: found[0].to }
-  const index = await odds.index(), keys = Object.keys(index.stations)
+  const index = await odds.index()
   const to = body.to_eva && index.eva_names[body.to_eva.padStart(8, '0')] // bahn.de leaves out the leading zero
-  return body.from && namesOneStation(body.from, keys) && (to || namesOneStation(body.to, keys)) ? { ...leg, from: body.from, to: to || body.to } : null
+  return body.from && namesOneStation(body.from, index.stations) && (to || namesOneStation(body.to, index.stations)) ? { ...leg, from: body.from, to: to || body.to } : null
 }
 
 export async function extensionOdds(body: OddsRequest, deps: { odds: OddsSource; tr: Transitous }): Promise<OddsResponse> {
