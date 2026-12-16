@@ -1,8 +1,8 @@
 import { berlinDate, berlinLocal, weekdayBerlin } from './berlin.ts'
-import { MIN_RUNS, parseTrain, STATION_ALIASES, stationKey, stationTokens, typeFamily } from './matching.ts'
+import { MIN_RUNS, parseTrain, sameWords, STATION_ALIASES, stationKey, stationTokens, typeFamily } from './matching.ts'
 import { connectionOdds, missOdds, onTimeOdds, round4, shrink, SHRINK_M, WEEKDAYS } from './odds.ts'
 import type { Leg, Odds, OnTime, Scope } from './odds'
-import type { OddsSource, SimilarRow } from './oddsSource'
+import type { OddsIndex, OddsSource, SimilarRow } from './oddsSource'
 import timetable from './timetable.json' with { type: 'json' }
 
 // Train numbers change with the timetable: trips arriving on or after this Berlin date never use number odds.
@@ -29,14 +29,18 @@ export function similarRate(rows: SimilarRow[], depMinute: number, weekday: numb
 
 const HBF = /(?<!\p{L})(?:hbf|hauptbahnhof)(?!\p{L})/iu
 const keysOf = (name: string) => [stationKey(name), STATION_ALIASES[stationKey(name)]].filter(Boolean)
+type Stations = OddsIndex['stations']
+// "Baden" has the key of Baden-Baden but means another station.
+const otherStation = (name: string, stations: Stations) =>
+  Object.hasOwn(stations, stationKey(name)) && !sameWords(name, stations[stationKey(name)].name)
 
 async function similarOdds(src: OddsSource, leg: Leg, none: Odds, now: Date): Promise<Odds> {
   const type = parseTrain(leg.train)?.[0]
   if (!type || !leg.from || !src.similar || !src.similarMeta) return none
-  const { stations } = await src.index(), names = Object.keys(stations)
+  const { stations } = await src.index()
   // "Berlin" has the same key as Berlin Hbf but can mean another station there.
-  const bareCity = (name: string) => !HBF.test(name) && keysOf(name).some(key => HBF.test(stations[key]?.name ?? '')) && !namesOneStation(name, names)
-  if (bareCity(leg.from) || bareCity(leg.to)) return none
+  const bareCity = (name: string) => !HBF.test(name) && keysOf(name).some(key => HBF.test(stations[key]?.name ?? '')) && !namesOneStation(name, stations)
+  if ([leg.from, leg.to].some(name => otherStation(name, stations) || bareCity(name))) return none
   const [meta, shards] = await Promise.all([src.similarMeta(), Promise.all(keysOf(leg.from).map(key => src.similar!(key)))])
   const stops = shards.find(Boolean)
   const stop = keysOf(leg.to).find(key => stops?.[key])
@@ -73,9 +77,9 @@ export const tiedOdds = (best: Rated, others: Rated[]) =>
   best?.basis === 'similar' && others.some(o => o !== best && o?.basis === 'similar' && o.p20 === best.p20)
 
 // Whether a name typed into a search means exactly one station: "Berlin Hbf" does, "Berlin" doesn't.
-export function namesOneStation(name: string, stationKeys: string[]): boolean {
-  const key = stationKey(name), tokens = stationTokens(name)
-  if (!keysOf(name).some(k => stationKeys.includes(k))) return false
+export function namesOneStation(name: string, stations: Stations): boolean {
+  const key = stationKey(name), tokens = stationTokens(name), stationKeys = Object.keys(stations)
+  if (otherStation(name, stations) || !keysOf(name).some(k => stationKeys.includes(k))) return false
   return HBF.test(name) ||
     !stationKeys.some(other => other !== key && tokens.every(token => other.split(' ').includes(token)))
 }

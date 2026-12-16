@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { httpOddsSource, type OddsSource, type SimilarRow } from '../../src/core/oddsSource.ts'
-import { rank } from '../../src/core/picks.ts'
+import { bahnUrl, rank } from '../../src/core/picks.ts'
 import { mixedOdds, namesOneStation, similarRate, tripMissOdds, tripOdds, tripOnTimeOdds } from '../../src/core/similar.ts'
 
 const row = (minute: number, n: number[], late: number[]): SimilarRow => [minute, ...n, ...late]
@@ -57,6 +57,14 @@ test('the Berlin arrival day decides: numbers on 12 December, similar trains on 
     similar: async key => key === 'frankfurt main' ? src.similar!('ulm') : null }
   assert.equal((await tripOdds(frankfurt, [{ ...after, from: 'Frankfurt Hbf' }], now)).basis, 'similar')
   assert.equal((await tripOdds(frankfurt, [{ ...after, from: 'Frankfurt' }], now)).basis, 'none')
+  // "Baden" (near Zürich) has the key of Baden-Baden.
+  const baden: OddsSource = { ...src, index: async () => ({ stations: { baden: { name: 'Baden-Baden', eva: '8000774' }, berlin: { name: 'Berlin Hbf', eva: '8011160' } } }) as never,
+    similar: async key => key === 'baden' ? src.similar!('ulm') : null }
+  assert.equal((await tripOdds(baden, [{ ...after, from: 'Baden-Baden' }], now)).basis, 'similar')
+  assert.equal((await tripOdds(baden, [{ ...after, from: 'Baden' }], now)).basis, 'none')
+  // Nor does its bahn.de link carry Baden-Baden's station ID.
+  assert.ok((await bahnUrl('Baden-Baden', 'Berlin Hbf', after.dep, baden)).includes('8000774'))
+  assert.ok(!(await bahnUrl('Baden', 'Berlin Hbf', after.dep, baden)).includes('8000774'))
   assert.equal(src.numberReads, 0)
 })
 
@@ -84,9 +92,9 @@ test('a list with both kinds of odds is ordered by departure without a pick; exa
 })
 
 test('only names that mean one station count', async () => {
-  const keys = Object.keys(JSON.parse(await readFile(new URL('../../public/data/odds/index-v2.json', import.meta.url), 'utf8')).stations)
-  for (const name of ['Berlin Hbf', 'Berlin Südkreuz', 'Frankfurt(Main)Hbf', 'Frankfurt Hbf', 'Göttingen', 'Hamburg-Altona']) assert.ok(namesOneStation(name, keys), name)
-  for (const name of ['Berlin', 'Hamburg', 'Frankfurt', 'Frankfurt(Main)', 'Köln', 'Atlantis', '']) assert.ok(!namesOneStation(name, keys), name)
+  const { stations } = JSON.parse(await readFile(new URL('../../public/data/odds/index-v2.json', import.meta.url), 'utf8'))
+  for (const name of ['Berlin Hbf', 'Berlin Südkreuz', 'Frankfurt(Main)Hbf', 'Frankfurt Hbf', 'Göttingen', 'Hamburg-Altona']) assert.ok(namesOneStation(name, stations), name)
+  for (const name of ['Berlin', 'Hamburg', 'Frankfurt', 'Frankfurt(Main)', 'Köln', 'Atlantis', '', 'Baden']) assert.ok(!namesOneStation(name, stations), name)
 })
 
 test('similar files come from the versioned path', async () => {

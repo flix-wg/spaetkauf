@@ -1,6 +1,6 @@
 import type { Leg, Partner, Pick, PicksResponse, RideInstead } from '../api'
 import { berlinDate, berlinLocal, zonedToUtc } from './berlin.ts'
-import { excludedOperator, parseTrain, stationKey, stationTokens } from './matching.ts'
+import { excludedOperator, parseTrain, sameWords, stationKey, stationTokens } from './matching.ts'
 import type { OddsSource } from './oddsSource'
 import { mixedOdds, tiedOdds, tripMissOdds, tripOdds } from './similar.ts'
 import { stationsSearch } from './transitous.ts'
@@ -92,7 +92,9 @@ export async function bahnUrl(from: string, to: string, dep: string, src?: OddsS
   let ids = ''
   if (src) {
     const stations = (await src.index()).stations
-    const a = stations[stationKey(from)]?.eva, b = stations[stationKey(to)]?.eva
+    // "Baden" has the key of Baden-Baden; its ID would send the search to the wrong station.
+    const eva = (name: string) => { const station = stations[stationKey(name)]; return station && sameWords(name, station.name) ? station.eva : undefined }
+    const a = eva(from), b = eva(to)
     if (a && b) ids = `&soid=${quote(`A=1@O=${from}@L=${a}@`)}&zoid=${quote(`A=1@O=${to}@L=${b}@`)}`
   }
   return `https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=${quote(from)}&zo=${quote(to)}${ids}&hd=${berlinLocal(dep)}&hza=D&ar=false&s=true&d=false&fm=false&bp=false`
