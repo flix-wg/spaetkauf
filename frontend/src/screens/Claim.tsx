@@ -155,7 +155,7 @@ export function ClaimScreen() {
                   <span className="text-[13px] leading-snug lg:text-[16px]">{c.reason}</span>
                   {c.provisional && !c.switched && <p className="mt-2 text-[13px]">{tr('thisAmountIsAForecastUntilKurt')}</p>}
                 </div>
-                <Kurt width={72} shell="#FFFFFF" body={noPayout ? 'var(--color-ink)' : '#14161A'} glint="#FFFFFF" className="shrink-0" />
+                <Kurt width={72} shell="#FFFFFF" body={noPayout ? 'var(--color-ink)' : '#14161A'} glint={noPayout ? undefined : '#FFFFFF'} className="shrink-0" />
               </section>
 
               {needsPrice && (
