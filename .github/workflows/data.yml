@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: Rebuild even if upstream is unchanged
+        description: Rebuild even if upstream is unchanged or held (HOLD_FROM in scripts/data_release.py)
         type: boolean
         default: false
 

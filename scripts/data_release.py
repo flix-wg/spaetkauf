@@ -21,6 +21,9 @@ TREE = "https://huggingface.co/api/datasets/piebro/deutsche-bahn-data/tree/main/
 WINDOW = 12
 MIN_KEEP = 0.75  # a fresh build must keep this share of the pinned build's arrival events
 ASSETS = ("odds.sqlite", "history.duckdb")
+# Months from here on are not built by the daily check, only by a forced run. December 2026 mixes runs of
+# the old and new timetable under the same train numbers, and upstream missed many hours that month.
+HOLD_FROM = "2026-12"
 
 
 def upstream() -> dict[str, str]:
@@ -59,7 +62,11 @@ def odds_meta() -> dict:
 def main() -> None:
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "check":
-        changed = upstream() != pinned().get("upstream")
+        files = upstream()
+        changed = files != pinned().get("upstream")
+        if changed and max(files) >= HOLD_FROM:
+            print(f"held: upstream has {max(files)}; months from {HOLD_FROM} need a forced run", file=sys.stderr)
+            changed = False
         print(f"changed={'true' if changed else 'false'}")
     elif cmd == "guard":
         before = pinned().get("arrival_events")
