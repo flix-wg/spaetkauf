@@ -360,7 +360,7 @@ function Zugbindung({ t, dest, full, setFull }: { t: Trip; dest: string; full: b
           className="conductor m-0 h-dvh max-h-none w-full max-w-none flex-col gap-5 overflow-y-auto border-0 bg-white p-6 text-black outline-none open:flex"
         >
           <p className="font-display text-[34px] font-bold leading-tight">{cancelled ? 'Zug fällt aus' : `Verspätung am Ziel erwartet: +${d} Min.`}</p>
-          <p className="text-[18px] font-semibold">Zugbindung aufgehoben nach BB Personenverkehr 9.1.1, sobald die DB mindestens 20 Min. Verspätung am Ziel erwartet (9.1.4).</p>
+          <p className="text-[18px] font-semibold">Zugbindung aufgehoben nach BB Personenverkehr 9.1.1, sobald die DB mindestens 20 Min. Verspätung am Ziel erwartet (9.1.4; innerhalb Deutschlands).</p>
           <div className="flex flex-col gap-1 border-y-4 border-black py-4">
             <p className="mono text-[26px] font-bold">{trains}</p>
             <p className="text-[18px]">{stopName(b.legs[0].from)} → {dest}</p>

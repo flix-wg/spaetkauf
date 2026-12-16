@@ -38,7 +38,9 @@ A second setting picks what the on-time chance and the delay band are based on:
 
 A train only gets odds when its weekday has at least 10 runs, so the on-time chance always has enough. The delay band needs 10 late runs; when the weekday has fewer, the band counts all days, the pill adds "(all days)" after it and the popover says why. The orange 20+ min chance is not affected; it stays as it is.
 
-**Not offered: this route in general** (every train between your two stations). The files are one per train, with no index of which trains serve a pair of stations. Building that number would mean downloading every train file that might serve the route, or a new export with per-route totals and a data redeploy. That can come later if people ask for it.
+- **This route in general**: every train between your two stations, from one file per boarding station (`odds/routes/<station>.json`).
+
+Since the 13 December 2026 timetable change, the on-time chance is paused: train numbers no longer match the history.
 
 ## How it looks
 

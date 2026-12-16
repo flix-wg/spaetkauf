@@ -16,9 +16,8 @@ const SOURCES = () => [
 export function SourcesSheet() {
   useT()
   const { open } = useSheet()
-  const [bt] = useAsync(() => api.backtest(), [])
-  const range =
-    bt.status === 'ok' ? tx('dateRange', dateOnly(bt.data.train_period.from), dateOnly(bt.data.test_period.to)) : null
+  const [dr] = useAsync(() => api.dataRange(), [])
+  const range = dr.status === 'ok' && dr.data ? tx('dateRange', dateOnly(dr.data.from), dateOnly(dr.data.to)) : null
   return (
     <div className="flex flex-col gap-4 text-[14px] leading-snug lg:text-[16px]">
       <HowItWorks />

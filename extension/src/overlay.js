@@ -23,7 +23,7 @@
     if (card?.excluded) line = msg("excluded", "Includes an excluded operator. Kurt doesn’t apply the 20-min rule here.");
     else if (card?.posted) line = msg("posted", "Already posted: does not count");
     else if (result.basis === 'none' || !Number.isFinite(result.p20)) {
-      line = result.no_odds === 'changes' ? msg("noOddsChanges", "No odds for trips with changes from 13 December for now") : result.no_odds === 'station' ? msg("noOddsStation", "No odds: the exact station isn’t clear") : card?.trains?.length && root.SpkParse && !root.SpkParse.isLongDistance(card.trains.at(-1)) ? msg("regional", "No odds: ends on a regional train") : msg("noHistory", "Not enough history for odds");
+      line = result.no_odds === 'changes' ? msg("noOddsChanges", "No odds for trips with changes since 13 December for now") : result.no_odds === 'station' ? msg("noOddsStation", "No odds: the exact station isn’t clear") : card?.trains?.length && root.SpkParse && !root.SpkParse.isLongDistance(card.trains.at(-1)) ? msg("regional", "No odds: ends on a regional train") : msg("noHistory", "Not enough history for odds");
     } else if (similar) {
       line = msg("chanceLate", "$1 of 20+ min late", msg("chance", "$1 % chance", Math.round(result.p20 * 100)));
       warning = msg("similarLabel", "Similar trains · less accurate");

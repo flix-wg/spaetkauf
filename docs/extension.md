@@ -1,10 +1,10 @@
 # Browser extension
 
-The extension in `extension/` adds Kurt's odds to a bahn.de results page you already have open. Each long-distance connection gets a badge, and one can get Kurt's mark: the highest odds of at least 30 % that has a backup on the same page leaving within 2 hours and arriving at most 20 minutes later. That is the rule the app uses. A card that already shows a delay or cancellation keeps its odds, loses the mark and says the posted delay won't count.
+The extension in `extension/` adds Kurt's odds to a bahn.de results page you already have open. Each long-distance connection gets a badge, and one can get Kurt's mark: the highest odds of at least 30 % that has a backup on the same page leaving within 2 hours and arriving at most 20 minutes later. That is the rule the app uses. A card that already shows a delay or cancellation shows no odds and no mark, only that the posted delay won't count.
 
 A card whose text names FlixTrain, WESTbahn, European Sleeper or Eurostar, or one of their train labels, gets a badge saying so. It has no odds and can't be the pick or a backup. The app hides these trips.
 
-Optionally (settings, off by default), each badge also shows how often the trip reaches your stop on time, meaning under 5 minutes late, and how late it typically is when it is late, from the same train files, counting all days or only your trip's weekday. See `docs/on-time.md`.
+Optionally (settings, off by default), each badge also shows how often the trip reaches your stop on time, meaning under 5 minutes late, and how late it typically is when it is late, from the same train files, counting all days, only your trip's weekday, or the route in general. It is paused since the 13 December 2026 timetable change. See `docs/on-time.md`.
 
 The extension only reads the page. It never clicks, fills in or loads anything on bahn.de.
 
@@ -18,7 +18,7 @@ The service worker computes the odds with the same code as the app. It fetches `
 
 ## What it sends
 
-The extension computes odds from Kurt files. The Kurt site (or your own server) sees your IP address and which files you load. Transitous receives start, destination, date, departure time, IP address and a technical extension identifier. Page structure, prices and account data are not sent. Chrome stores settings; Google syncs them if sync is on. Search counters and status data stay local. The website uses Cloudflare Web Analytics for aggregated usage and loading metrics. Nothing goes to bahn.de beyond the page you loaded.
+The extension computes odds from Kurt files. The Kurt site (or your own server) sees your IP address and which files you load. Transitous receives start, destination, date, departure time, IP address and a technical extension identifier. Page structure, prices and account data are not sent. Chrome stores settings; Google syncs them if sync is on. Search counters and status data stay local. The extension loads no analytics. Nothing goes to bahn.de beyond the page you loaded.
 
 ## Tests
 
@@ -26,4 +26,4 @@ From `extension/`: `npm test` (builds the bundle; golden cases in `test/golden.j
 
 ## Limits
 
-The static version has not been tried on live bahn.de yet. The pick only sees backups shown on the page, so it can miss one the app would find. A bahn.de layout change can break the built-in parser. An excluded operator is only found by its name or train label on the card; a notice that names one flags the card too. When Transitous fails, takes over 4 seconds or the start station is unknown, only the last train's history counts.
+The static version has not been tried on live bahn.de yet. The pick only sees backups shown on the page, so it can miss one the app would find. A bahn.de layout change can break the built-in parser. An excluded operator is only found by its name or train label on the card; a notice that names one flags the card too. For trips arriving before 13 December 2026: when Transitous fails, takes over 4 seconds or the start station is unknown, only the last train's history counts. From 13 December, such trips get no odds.
