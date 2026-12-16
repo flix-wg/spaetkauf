@@ -235,6 +235,8 @@ test('new-timetable badges use similar trains for direct trips only, and need on
   assert.equal((await run({date:'2027-03-27'},[{...direct,dep:'08:00',arr:'08:30',duration:1410}])).results[0].weekday,'Sunday');
   // 20 minutes in the repeated hour of the autumn clock change: 02:50 to 02:10 the same Sunday.
   assert.equal((await run({date:'2027-10-31'},[{...direct,dep:'02:50',arr:'02:10',duration:20}])).results[0].weekday,'Sunday');
+  // An arrival in the skipped spring hour has no instant, yet doesn't break the batch.
+  assert.equal((await run({date:'2027-03-27'},[{...direct,dep:'08:00',arr:'02:30'}])).results[0].weekday,'Sunday');
   const [missing]=(await extensionOdds(trip({}),{odds:similar({similar:async()=>null}),tr:offline()})).results;
   assert.deepEqual([missing.p20,missing.basis],[null,'none']);
 });

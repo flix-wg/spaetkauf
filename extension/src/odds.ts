@@ -65,14 +65,26 @@ async function routeLegs(tr: Transitous, body: OddsRequest): Promise<Map<string,
   finally { clearTimeout(timer) }
 }
 
-// The instant after departure that shows the arrival clock time, nearest to departure plus duration (the first one
-// without a duration). Clock times alone can't show a trip of 24 hours or more, nor which repeated autumn hour it is.
-function arrival(dep: string, { arr, duration }: Connection): string {
-  const start = Date.parse(dep), end = start + (duration ?? 0) * 60_000
-  const days = new Set([-12, 0, 12, 24, 36].map(h => berlinDate(new Date(end + h * 3_600_000).toISOString())))
-  const near = [...days].flatMap(day => berlinInstants(day, arr)).filter(t => t > start)
-    .sort((a, b) => Math.abs(a - end) - Math.abs(b - end))[0]
-  return new Date(near).toISOString()
+// Every instant showing a Berlin clock time on that day: two in the repeated autumn hour, and in the skipped spring
+// hour the one Python's fold=0 gives.
+const instants = (day: string, hhmm: string) => {
+  const found = berlinInstants(day, hhmm)
+  return found.length ? found : [+zonedToUtc(day, hhmm)]
+}
+
+// Departure and arrival instants from the card's clock times. Clock times alone can't show a trip of 24 hours or more,
+// nor which repeated autumn hour is meant, so the pair whose gap is nearest the duration wins (the earliest without one).
+function times(day: string, { dep, arr, duration }: Connection): [string, string] {
+  let best: [number, number, number] | undefined
+  for (const start of instants(day, dep)) {
+    const end = start + (duration ?? 0) * 60_000
+    const days = new Set([-12, 0, 12, 24, 36].map(h => berlinDate(new Date(end + h * 3_600_000).toISOString())))
+    for (const t of [...days].flatMap(d => instants(d, arr))) {
+      const miss = Math.abs(t - end)
+      if (t > start && (!best || miss < best[2])) best = [start, t, miss]
+    }
+  }
+  return [new Date(best![0]).toISOString(), new Date(best![1]).toISOString()]
 }
 
 const sameTrip = (leg: OddsLeg, found?: Leg[]) =>
@@ -97,8 +109,7 @@ export async function extensionOdds(body: OddsRequest, deps: { odds: OddsSource;
   const page: Pick[] = []
   const results = await Promise.all(body.connections.map(async (connection, i): Promise<Result> => {
     const day = connection.date || body.date
-    const dep = zonedToUtc(day, connection.dep).toISOString()
-    const arr = arrival(dep, connection)
+    const [dep, arr] = times(day, connection)
     const result: Result = { i, p20: null, p60: null, n: null, late: null, weekday: WEEKDAYS[weekdayBerlin(arr)], basis: 'none', train: null, kurt: false }
     if (excluded[i]) return result
     const trains = connection.trains.map(t => parseTrain(t.replace(/(?<=[A-Za-z])(?=\d)/g, ' ')))
