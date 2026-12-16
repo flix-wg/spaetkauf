@@ -381,7 +381,11 @@ export const api = {
   subscribeTrips,
   lateNow: () => run<LateNow>(['GET', '/api/late-now'], () => lateNow(transitous())),
   // Dates of the odds data now live; null when it can't be read.
-  dataRange: () => odds.similarMeta!().then(m => (m ? { from: m.date_from, to: m.date_to } : null), () => null),
+  dataRange: () =>
+    MOCK ? Promise.resolve(null) : odds.similarMeta!().then(m => {
+      const ok = (d: unknown) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)
+      return m && ok(m.date_from) && ok(m.date_to) ? { from: m.date_from, to: m.date_to } : null
+    }, () => null),
   backtest: () => run<Backtest>(['GET', '/api/backtest'], async () => {
     const res = await fetch('/data/backtest.json')
     if (!res.ok) throw new Error(`backtest.json: HTTP ${res.status}`)

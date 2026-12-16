@@ -17,12 +17,12 @@ export const META = {
   de: {
     title: 'Kurt: Günstiger Bahn fahren mit Zügen, die oft zu spät sind',
     description:
-      'Kurt zeigt, wie wahrscheinlich ein ICE oder IC 20+ Minuten zu spät kommt. Buch den Sparpreis für einen Zug, der oft zu spät kommt, und fahr mit dem besseren. Kostenlos.',
+      'Kurt zeigt, wie wahrscheinlich ein ICE oder IC 20+ Minuten zu spät kommt. Buch den Sparpreis für einen Zug, der oft zu spät kommt, und fahr, wenn er es ist, mit einem anderen. Kostenlos.',
   },
   en: {
     title: 'Kurt: Cheaper German train tickets from trains that run late',
     description:
-      'Kurt shows the chance that an ICE or IC in Germany arrives 20+ min late. Buy the cheap Sparpreis for a train that’s often late and ride a better one. Free.',
+      'Kurt shows the chance that an ICE or IC in Germany arrives 20+ min late. Buy the cheap Sparpreis for a train that’s often late and, if it is, ride another one. Free.',
   },
 }
 
@@ -143,7 +143,7 @@ ${operatorHtml(d)}
 <li><b>Hosting:</b> ${esc(d.hosting ?? 'Cloudflare Pages')} (Cloudflare, Inc.) verarbeitet deine IP-Adresse und technische Anfragedaten. Wir können sehen, welche Dateien du lädst.</li>
 <li><b>Suche und Echtzeitdaten:</b> Dein Browser fragt Fahrpläne, Bahnhöfe und Live-Daten direkt bei Transitous (api.transitous.org) ab, einem eigenständigen Dienst. Transitous erhält deine IP-Adresse und die jeweilige Anfrage.</li>
 <li><b>Statistik:</b> Cloudflare Web Analytics misst Seitenaufrufe und Ladezeiten, ohne Cookies.</li>
-<li><b>Chrome-Erweiterung (optional):</b> Wir (oder dein eigener Server) können deine IP-Adresse sehen und welche Dateien du lädst. Transitous erhält deine IP-Adresse, deine Suche und eine für alle gleiche Kennung der Erweiterung. Ist in Chrome die Synchronisierung aktiv, gleicht Google deine Einstellungen nach deinen Chrome-Einstellungen ab.</li>
+<li><b>Chrome-Erweiterung (optional):</b> Wir (oder dein eigener Server) können deine IP-Adresse sehen und welche Dateien du lädst. Transitous erhält deine IP-Adresse, deine Suche und eine für alle gleiche Kennung der Erweiterung. Ist in Chrome die Synchronisierung aktiv, gleicht Google sie nach deinen Chrome-Einstellungen ab.</li>
 </ul>
 <p>Rechtsgrundlage für Hosting, Statistik und die Abfragen bei Transitous ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: Website und Erweiterung bereitstellen und verbessern). Cloudflare ist unser Auftragsverarbeiter; Übermittlungen in die USA erfolgen nach dem EU-US Data Privacy Framework. Wir selbst speichern keine dieser Daten; Cloudflare löscht sie, sobald sie für Betrieb und Sicherheit nicht mehr nötig sind. Auf die Speicherdauer bei Transitous haben wir keinen Einfluss.</p>
 <h2>Auf deinem Gerät</h2>

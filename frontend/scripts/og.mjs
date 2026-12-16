@@ -19,8 +19,8 @@ svg { position: absolute; right: 70px; bottom: 96px; width: 420px; }
 const kurt = `<svg viewBox="0 0 80 60"><path fill="#14161a" d="M14 54 C8 54 4.5 51.5 4.5 47 L4.5 33 C4.5 24 19 24 19 33 L19 40 C19 43.5 21 45 24 45 L64 45 C70 45 74 47 77 52.5 C75.5 53.5 73.5 54 70 54 Z"/><path d="M9 26 L7.2 14.5 M15 26 L21.5 13.5" stroke="#14161a" stroke-width="2.6" stroke-linecap="round"/><circle cx="7.2" cy="10.5" r="4.4" fill="#14161a"/><circle cx="6" cy="9.2" r="1.4" fill="#fff"/><circle cx="21.5" cy="9.5" r="4.4" fill="#14161a"/><circle cx="20.3" cy="8.2" r="1.4" fill="#fff"/><path d="M7.5 33.5 q2.4 2.4 5 0.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="46" cy="27" r="19" fill="#fff" stroke="#14161a" stroke-width="2.6"/><path d="M47.5 28 a2.3 2.3 0 0 0 -4.6 0 a4.6 4.6 0 0 0 9.2 0 a6.9 6.9 0 0 0 -13.8 0 a9.2 9.2 0 0 0 18.4 0 a11.5 11.5 0 0 0 -23 0" stroke="#14161a" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`
 
 const cards = [
-  ['og.png', 'Buch den günstigen Zug, der meistens zu spät kommt. Fahr mit dem besseren.'],
-  ['og-en.png', 'Buy the cheap ticket for the train that’s usually late. Ride the better one.'],
+  ['og.png', 'Buch den günstigen Zug, der oft zu spät kommt. Ist er es, fahr mit einem anderen.'],
+  ['og-en.png', 'Buy the cheap ticket for a train that’s often late. If it is, ride another one.'],
 ]
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })

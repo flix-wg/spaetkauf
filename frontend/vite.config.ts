@@ -41,7 +41,7 @@ export default defineConfig({
       manifest: {
         name: 'Kurt',
         short_name: 'Kurt',
-        description: 'Buy the cheap ticket for the train that is usually late. Ride the better one.',
+        description: 'Buy the cheap ticket for a train that’s often late. If it is, ride another one.',
         theme_color: '#FD4F00',
         background_color: '#FFFFFF',
         display: 'standalone',
