@@ -64,6 +64,11 @@ summary {
   outline-color: var(--color-page);
 }
 
+.kurt {
+  display: inline-block;
+  vertical-align: middle;
+}
+
 /* Kurt's moving parts, in the 80 x 60 coordinates of his drawing. */
 .kurt :is(.kurt-body, .kurt-head, .kurt-spiral) {
   transform-box: view-box;
@@ -75,7 +80,7 @@ summary {
   transform-origin: 12px 40px;
 }
 .kurt-spiral {
-  transform-origin: 46px 27px;
+  transform-origin: 47px 27px;
 }
 .kurt-eye {
   transform-box: fill-box;
@@ -168,6 +173,7 @@ summary {
   animation: sp-crawl 1.6s cubic-bezier(0.35, 0.5, 0.4, 1) both;
 }
 .sp-kurt svg {
+  --glint: var(--color-page);
   display: block;
   width: 100%;
   height: auto;

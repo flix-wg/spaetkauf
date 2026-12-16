@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 186 60" fill="currentColor" aria-label="Kurt">
+  <path d="M2 2h14v23L36 2h17L30 28l24 30H36L16 32v26H2Z"/>
+  <path d="M54 16h13v23q0 9 8 9 9 0 9-11V16h13v42H85v-6q-5 7-15 7-16 0-16-18Z"/>
+  <path d="M105 58V16h12v8q4-9 16-9h3v13h-5q-13 0-13 14v16Z"/>
+  <path d="M140 16h9V4h13v12h15v11h-15v14q0 7 7 7 5 0 10-4l6 9q-7 6-17 6-19 0-19-17V27h-9Z"/>
+</svg>

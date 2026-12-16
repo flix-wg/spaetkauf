@@ -2,7 +2,7 @@ import { tr, useT } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api, type Station } from '../api'
-import { Kurt } from '../components/Kurt'
+import { Platform } from '../components/Platform'
 import { HowItWorks, Rules } from '../components/HowItWorks'
 import { IconChevron, IconSearch, IconSwap } from '../components/Icons'
 import { ScreenHeader } from '../components/Shell'
@@ -200,10 +200,8 @@ export function Search() {
       <div className="flex flex-col gap-5 px-5 pb-8 pt-4 lg:pt-0 lg:grid lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:items-start lg:gap-x-14 lg:px-10 lg:pb-12">
         <div className="contents lg:flex lg:flex-col lg:gap-6">
           <div className={`${seen ? 'hidden lg:flex' : 'flex'} flex-col gap-3 rounded-[22px] bg-tint p-4 lg:p-6`}>
-            <div className="flex items-end gap-3">
-              <Kurt width={76} className="hidden shrink-0 lg:block" />
-              <p className="text-[15px] font-semibold leading-snug lg:text-[20px]">{tr('buyTheCheapTicketForTheTrain')} </p>
-            </div>
+            <Platform />
+            <p className="text-[15px] font-semibold leading-snug lg:text-[20px]">{tr('buyTheCheapTicketForTheTrain')}</p>
             <div className="flex flex-col gap-2 lg:hidden">
               <Rules />
               <button type="button" onClick={() => open('sources')} className="min-h-[36px] self-start text-[14px] font-semibold text-accent-text underline">{tr('howItWorksAndExceptions')} </button>
