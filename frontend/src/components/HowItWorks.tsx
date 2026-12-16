@@ -25,7 +25,7 @@ export function Rules({ big, full, untitled }: { big?: boolean; full?: boolean; 
         {RULES().map(([d, what]) => (
           <li key={d} className={`flex items-baseline gap-3 px-3 py-2 ${big ? 'lg:px-4 lg:py-3' : ''}`}>
             <span className={`mono w-[64px] shrink-0 whitespace-nowrap text-[13px] font-bold text-accent-text ${big ? 'lg:w-[84px] lg:text-[17px]' : ''}`}>{d}</span>
-            <span className={`text-[14px] font-semibold leading-snug ${big ? 'lg:text-[18px]' : ''}`}>{what}</span>
+            <span className={`min-w-0 [overflow-wrap:anywhere] text-[14px] font-semibold leading-snug ${big ? 'lg:text-[18px]' : ''}`}>{what}</span>
           </li>
         ))}
       </ul>

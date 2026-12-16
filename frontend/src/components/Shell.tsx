@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { Settings, SettingsButton } from './Settings'
-import { Kurt } from './Kurt'
+import { Kurt, Wordmark } from './Kurt'
 import { IconClock, IconHistory, IconInfo, IconTicket, IconTrain } from './Icons'
 import { Sheet } from './Sheet'
 import { SourcesSheet, BacktestSheet } from './InfoSheets'
@@ -71,7 +71,7 @@ function TopBar() {
     <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-line bg-page px-5">
       <NavLink to="/" aria-label={tr('kurtHome')} className="flex items-center gap-2.5 no-underline">
         <Kurt width={48} motion="blink" />
-        <span className="font-display text-[26px] font-bold leading-none tracking-[-0.01em] text-ink">{tr('kurt')}</span>
+        <Wordmark width={72} />
       </NavLink>
       <div className="flex items-center"><SettingsButton /><InfoButton /></div>
     </header>
@@ -119,7 +119,7 @@ function SideNav() {
     <aside className="flex w-[264px] shrink-0 flex-col gap-8 border-r border-line bg-surface px-5 py-7">
       <div className="flex items-center gap-3 px-2">
         <Kurt width={60} motion="blink" />
-        <span className="font-display text-[30px] font-bold">{tr('kurt')}</span>
+        <Wordmark width={88} />
       </div>
       <nav aria-label={tr('main')} className="flex flex-col gap-1.5">
         {navItems(pathname).map(({ to, label, icon: Icon, on }) => (

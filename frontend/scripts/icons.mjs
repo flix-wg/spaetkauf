@@ -1,23 +1,42 @@
-// Renders public/*.png from the Kurt SVG. Run once: node scripts/icons.mjs
+import { readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 
-const kurt = `<g transform="translate(SX SY) scale(SC)"><rect x="4" y="44" width="68" height="10" rx="5" fill="#14161A"/><path d="M11 46 C9 37 11 29 17 25" stroke="#14161A" stroke-width="6" stroke-linecap="round" fill="none"/><line x1="16" y1="25" x2="10" y2="11" stroke="#14161A" stroke-width="2.5" stroke-linecap="round"/><line x1="19" y1="25" x2="23" y2="10" stroke="#14161A" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="10" r="3.2" fill="#14161A"/><circle cx="23" cy="9" r="3.2" fill="#14161A"/><circle cx="47" cy="27" r="19" fill="#fff" stroke="#14161A" stroke-width="2.5"/><path d="M44 27 a3 3 0 1 1 6 0 a6 6 0 1 1 -12 0 a9 9 0 1 1 18 0 a12 12 0 1 1 -24 0" stroke="#14161A" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`
-
-const icons = [
-  ['icon-192.png', 192, 0.8],
-  ['icon-512.png', 512, 0.8],
-  ['icon-maskable-512.png', 512, 0.58],
-  ['apple-touch-icon.png', 180, 0.8],
-]
-const browser = await chromium.launch()
-for (const [name, size, fill] of icons) {
-  const sc = (size * fill) / 80
-  const sx = (size - 80 * sc) / 2
-  const sy = (size - 60 * sc) / 2
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" fill="#FD4F00"/>${kurt.replace('SX', sx).replace('SY', sy).replace('SC', sc)}</svg>`
-  const page = await browser.newPage({ viewport: { width: size, height: size } })
-  await page.setContent(`<body style="margin:0">${svg}</body>`)
-  await page.screenshot({ path: `public/${name}` })
-  await page.close()
+const svg = name => readFileSync(`src/brand/${name}.svg`, 'utf8').trim()
+const mark = svg('kurt')
+const compact = svg('compact')
+const icon = (size, fill = 0.84, round = false) => {
+  const width = fill * 100
+  const art = (size <= 32 ? compact : mark).replace('<svg ', `<svg width="${width}" height="${width * .75}" x="${50 - width / 2}" y="${50 - width * .375}" `)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" style="color:#14161a;--shell:white"><rect width="100" height="100" rx="${round ? 22 : 0}" fill="#FD4F00"/>${art}</svg>`
 }
-await browser.close()
+
+writeFileSync('public/favicon.svg', icon(32, .9, true) + '\n')
+const browser = await chromium.launch()
+try {
+  const page = await browser.newPage()
+  for (const [file, size, fill, round] of [
+    ['public/icon-192.png', 192], ['public/icon-512.png', 512],
+    ['public/apple-touch-icon.png', 180], ['public/icon-maskable-512.png', 512, .66],
+    ...[16, 32, 48, 128].map(n => [`../extension/icons/${n}.png`, n, n < 48 ? .9 : .84, true]),
+  ]) {
+    await page.setViewportSize({ width: size, height: size })
+    await page.setContent(`<body style="margin:0">${icon(size, fill, round)}</body>`)
+    await page.screenshot({ path: file, omitBackground: !!round })
+  }
+} finally {
+  await browser.close()
+}
+// One 32px PNG inside an ICO container.
+const png = readFileSync('../extension/icons/32.png')
+const head = Buffer.alloc(22)
+head.writeUInt16LE(1, 2); head.writeUInt16LE(1, 4); head[6] = head[7] = 32
+head.writeUInt16LE(1, 10); head.writeUInt16LE(32, 12); head.writeUInt32LE(png.length, 14); head.writeUInt32LE(22, 18)
+writeFileSync('public/favicon.ico', Buffer.concat([head, png]))
+
+// Keep the first paint and the extension's isolated badge in sync without runtime fetches.
+const splash = mark.replace('<svg ', '<svg class="kurt kurt-crawl" aria-hidden="true" ')
+const html = readFileSync('index.html', 'utf8')
+writeFileSync('index.html', html.replace(/<svg class="kurt kurt-crawl"[\s\S]*?<\/svg>/, splash.replaceAll('\n', '\n          ')))
+const badge = compact.replace('<svg ', '<svg width="24" height="18" style="color:#14161a;--shell:white" aria-hidden="true" ').replace(/\n */g, '')
+const overlay = '../extension/src/overlay.js'
+writeFileSync(overlay, readFileSync(overlay, 'utf8').replace(/const snail = .*;/, `const snail = '${badge}';`))
