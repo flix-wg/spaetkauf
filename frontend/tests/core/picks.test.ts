@@ -43,12 +43,11 @@ test('429 retries spend once, cache hits spend nothing and User-Agent is absent'
   assert.equal(calls, 2)
   await assert.rejects(tr.plan({ from: 'c', to: 'b' }), BudgetSpent)
 })
-test('source failure on a later page rejects the whole search', async () => {
+test('source failure rejects the search after one retry', async () => {
   let calls = 0
-  const tr = createTransitous({ storage: null, cacheStorage: null, fetch: async () => ++calls === 1
-    ? Response.json({ ...golden.plan, itineraries: golden.plan.itineraries.slice(0, 2), nextPageCursor: 'next' }) : new Response('', { status: 503 }) })
+  const tr = createTransitous({ storage: null, cacheStorage: null, fetch: async () => { calls++; return new Response('', { status: 503 }) } })
   await assert.rejects(getPicks({ tr, odds, now: new Date(golden.now) }, golden.picks[0].query), SourceUnavailable)
-  assert.equal(calls, 3)
+  assert.equal(calls, 2)
 })
 test('61st plan is blocked and budget resets at Berlin midnight across clients', async () => {
   const storage = memoryStorage()
@@ -171,20 +170,19 @@ test('excluded operators are hidden and counted once; partner trains stay, with 
   const flix = trip('flix', '06:10', '10:00', ['1238', 'FlixTrain-de'])
   Object.assign(flix.legs[0], { agencyName: undefined, displayName: 'FlixTrain 1238' })
   const early = trip('early', '02:00', '04:00', ['FLX10']) // before both searches
-  const pages = [
-    [early, flix, trip('booked', '06:00', '11:00', ['ICE 599', 'DB Fernverkehr AG'])],
-    [flix, trip('mixed', '06:20', '10:10', ['ICE 703', 'DB Fernverkehr AG'], ['960', 'WESTbahn'])],
-    [flix, trip('partner', '06:30', '10:30', ['ICE 105', 'NS International'], ['EC 8']), trip('zssk', '06:40', '10:40', ['RJX 63', 'Železničná spoločnosť Slovensko, a.s.'])],
-    [trip('fourth', '07:00', '10:50', ['ICE 785'])],
+  const itineraries = [
+    early, flix, trip('booked', '06:00', '11:00', ['ICE 599', 'DB Fernverkehr AG']),
+    flix, trip('mixed', '06:20', '10:10', ['ICE 703', 'DB Fernverkehr AG'], ['960', 'WESTbahn']),
+    trip('partner', '06:30', '10:30', ['ICE 105', 'NS International'], ['EC 8']), trip('zssk', '06:40', '10:40', ['RJX 63', 'Železničná spoločnosť Slovensko, a.s.']),
   ]
   for (const c of golden.picks) {
-    let calls = 0
-    const tr = createTransitous({ storage: null, cacheStorage: null, fetch: async () =>
-      Response.json({ ...golden.plan, itineraries: pages[calls++], nextPageCursor: String(calls), previousPageCursor: String(calls) }) })
-    // The early trip arrives over 3 hours before the arrive-by time, which would end that search on page 1.
-    if (c.query.mode === 'arrive') pages[0] = pages[0].filter(it => it !== early)
+    const asked: (string | null)[] = []
+    const tr = createTransitous({ storage: null, cacheStorage: null, fetch: async url => {
+      asked.push(new URL(String(url)).searchParams.get('numItineraries'))
+      return Response.json({ ...golden.plan, itineraries })
+    } })
     const res = await getPicks({ tr, odds, now: new Date(golden.now) }, c.query)
-    assert.equal(calls, 3, c.query.mode)
+    assert.deepEqual(asked, ['15'], c.query.mode)
     assert.equal(res.hidden, 2, c.query.mode)
     assert.deepEqual(res.picks.map(p => p.legs[0].train).sort(), ['ICE 105', 'ICE 599', 'RJX 63'], c.query.mode)
     const find = (train: string) => res.picks.find(p => p.legs[0].train === train)!
