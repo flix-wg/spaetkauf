@@ -38,9 +38,9 @@ Paths start at the repository root. Sizes are in bytes. Paired values follow the
 | `marketing/phone/{de,en}/details.png` | 1170×2532 | 290656, 261205 | `capture.mjs` |
 | `marketing/phone/{de,en}/watch.png` | 1170×2532 | 234497, 213830 | `capture.mjs` |
 | `marketing/store/{de,en}/1-results.png` | 1280×800 | 122194, 114354 | `store.mjs` |
-| `marketing/store/{de,en}/2-odds.png` | 1280×800 | 230939, 208328 | `store.mjs` |
+| `marketing/store/{de,en}/2-odds.png` | 1280×800 | 231659, 209913 | `store.mjs` |
 | `marketing/store/{de,en}/3-plan-b.png` | 1280×800 | 143716, 128833 | `store.mjs` |
-| `marketing/store/{de,en}/4-popup.png` | 1280×800 | 116764, 109990 | `store.mjs` |
+| `marketing/store/{de,en}/4-popup.png` | 1280×800 | 136504, 128434 | `store.mjs` |
 | `marketing/store/{de,en}/promo-small.png` | 440×280 | 20632, 18767 | `store.mjs` |
 | `marketing/store/{de,en}/promo-marquee.png` | 1400×560 | 93247, 89013 | `store.mjs` |
 | `marketing/video/kurt-loop.{mp4,webm}` | 960×540, 6 s | 304726, 376175 | `render.mjs loop` |
