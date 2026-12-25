@@ -1,6 +1,6 @@
 # Kurt artwork and video
 
-Open the SVGs, PNGs and MP4s directly. For the animated station, run `npm --prefix frontend run dev` and open the printed URL in a fresh browser profile. The search page plays the 4.8-second scene once, or shows a still with reduced motion.
+Open the SVGs, PNGs and MP4s directly.
 
 ## Rebuild from the repository root
 
@@ -18,11 +18,11 @@ node marketing/video/render.mjs
 node marketing/video/readme.mjs
 ```
 
-The SVGs in `frontend/src/brand/` are the editable originals. `kurt.svg` and `compact.svg` use an 80×60 viewBox, `wordmark.svg` uses 186×60 and `platform.svg` uses 400×64. The icon command also syncs the inline splash and extension badge. The station lives in `frontend/src/components/Platform.tsx` and `platform.css`.
+The SVGs in `frontend/src/brand/` are the editable originals. `kurt.svg` and `compact.svg` use an 80×60 viewBox, `wordmark.svg` uses 186×60. The icon command also syncs the inline splash and extension badge.
 
 ## Exports
 
-Paths start at the repository root. Sizes are in bytes. Paired values follow the order of the paths or languages shown. Run the commands above in order after changing the artwork or product.
+Paths start at the repository root. Sizes are in bytes. Paired values follow the order of the paths or languages shown. Run the commands above in order after changing the artwork or product. The phone shots and everything made from them (`3-plan-b.png`, the README animation, the promos) still show the app before its simpler results page.
 
 | File | Pixels | Bytes | Generator |
 | --- | --- | ---: | --- |
@@ -32,7 +32,6 @@ Paths start at the repository root. Sizes are in bytes. Paired values follow the
 | `frontend/public/icon-maskable-512.png` | 512² | 19631 | `icons.mjs` |
 | `extension/icons/{16,32,48,128}.png` | 16², 32², 48², 128² | 668, 1522, 2454, 6981 | `icons.mjs` |
 | `frontend/public/og.png`, `og-en.png` | 1200×630 | 81619, 78525 | `og.mjs` |
-| `marketing/phone/{de,en}/welcome.png` | 1170×2532 | 290227, 254026 | `capture.mjs` |
 | `marketing/phone/{de,en}/search.png` | 1170×2532 | 171752, 155027 | `capture.mjs` |
 | `marketing/phone/{de,en}/pick.png` | 1170×2532 | 231870, 213833 | `capture.mjs` |
 | `marketing/phone/{de,en}/details.png` | 1170×2532 | 290656, 261205 | `capture.mjs` |
