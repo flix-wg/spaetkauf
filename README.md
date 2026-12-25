@@ -4,7 +4,7 @@ Buy the cheap ticket for a train that is often late; if it is, ride another one.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="marketing/video/kurt-readme-still.webp">
-  <img src="marketing/video/kurt-readme.webp" width="830" alt="Example in the Kurt app: search Hamburg to Köln. Kurt picks the 11:45 train, with a 47% chance of arriving 20 or more minutes late, from past runs of similar trains. Buy the saver ticket for it. If it is expected 20 or more minutes late in Köln, take an eligible DB train instead, here the one at 12:09.">
+  <img src="marketing/video/kurt-readme.webp" width="830" alt="Example in the Kurt app: search Hamburg to Köln. Kurt picks the 11:45 train, with a 47% chance of arriving 20 or more minutes late, from past runs of similar trains. Buy the saver ticket for it. Once DB shows it 20 or more minutes late in Köln, take another eligible DB train instead, here the one at 12:09.">
 </picture>
 
 [Open Kurt](https://kurtfaehrt.de) · [Chrome extension](https://chromewebstore.google.com/detail/hkoaajnnlmdnbnmkllghpnbidcjffppd) · [![CI](https://github.com/flix-wg/spaetkauf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/flix-wg/spaetkauf/actions/workflows/ci.yml)

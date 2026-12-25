@@ -83,12 +83,12 @@ def text(value: str, lang: str) -> str:
         (r"Under 60 minutes late \((-?\d+) min\): no compensation is due\.",
          lambda m: f"Unter 60 Minuten verspätet ({m[1]} Min.): keine Entschädigung."),
         (r"(\d+) % of the ticket price is usually owed\. Enter the price to see the amount\.",
-         lambda m: f"Du hast Anspruch auf {m[1]} % des Ticketpreises. Gib den Preis für den Betrag ein."),
+         lambda m: f"Meist hast du Anspruch auf {m[1]} % des Ticketpreises. Gib den Preis für den Betrag ein."),
         (r"(\d+) min late: (\d+) % of ([\d.]+) EUR, rounded up to 5 cents\.",
          lambda m: f"{m[1]} Min. verspätet: {m[2]} % von {money(m[3])}, auf 5 Cent aufgerundet."),
         (r"(\d+) % would be ([\d.]+) EUR; DB pays nothing under 4.00 EUR\. .*",
          lambda m: f"{m[1]} % wären {money(m[2])}; unter 4,00 € zahlt die DB nichts aus. "
-         "Die Zugbindung entfällt trotzdem, sobald die DB 20+ Minuten anzeigt, und bei "
+         "Die Zugbindung entfällt trotzdem, sobald die DB 20+ Minuten anzeigt (Ausland: 60+), und bei "
          "Reiseverzicht ab erwarteten 60 Minuten bekommst du den vollen Preis zurück."),
         (r"Replay of data recorded on (.*); observation times are playback times\.",
          lambda m: f"Wiedergabe aufgezeichneter Daten vom {m[1]}; Beobachtungszeiten sind Wiedergabezeiten."),

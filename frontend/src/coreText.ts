@@ -40,7 +40,7 @@ const PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) % of the ticket price is usually owed\. Enter the price to see the amount\.$/, m => `Meist hast du Anspruch auf ${m[1]} % des Ticketpreises. Gib den Preis für den Betrag ein.`],
   [/^(\d+) min late: (\d+) % of ([\d.]+) EUR, rounded up to 5 cents\.$/, m => `${m[1]} Min. verspätet: ${m[2]} % von ${money(m[3])}, auf 5 Cent aufgerundet.`],
   [/^(\d+) % would be ([\d.]+) EUR; DB pays nothing under 4.00 EUR\. .*$/, m => `${m[1]} % wären ${money(m[2])}; unter 4,00 € zahlt die DB nichts aus. ` +
-    'Die Zugbindung entfällt trotzdem, sobald die DB 20+ Minuten anzeigt, und bei Reiseverzicht ab erwarteten 60 Minuten bekommst du den vollen Preis zurück.'],
+    'Die Zugbindung entfällt trotzdem, sobald die DB 20+ Minuten anzeigt (Ausland: 60+), und bei Reiseverzicht ab erwarteten 60 Minuten bekommst du den vollen Preis zurück.'],
   [/^Unknown station: (.*)$/, m => `Unbekannter Bahnhof: ${m[1]}`],
   [/^No history for (.*)$/, m => `Keine vergangenen Fahrten für ${m[1]}`],
   [/^'(.*)' is not a train like 'ICE 1103'$/, m => `„${m[1]}“ ist keine Zugnummer wie „ICE 1103“`],

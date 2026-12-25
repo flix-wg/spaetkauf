@@ -44,6 +44,8 @@
     return send({ type: 'status', status: { ...status, at: new Date().toISOString() } }).catch(() => {});
   }
   async function run(token) {
+    // The page can change up to half a second before the interval below notices.
+    if (location.href !== lastURL) return navigated();
     const ctx = SpkParse.pageContext(location, document);
     const cards = SpkParse.assignDates(SpkParse.parseCards(document).cards, ctx.date);
     if (!enabled || token !== generation) return;

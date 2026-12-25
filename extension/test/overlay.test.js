@@ -110,7 +110,9 @@ test('content retries failed odds on its own and caches success', async () => {
   let reads = 0;
   context.SpkParse = { ...globalThis.SpkParse, parseCards(root) { reads++; return globalThis.SpkParse.parseCards(root); } };
   dom.window.history.pushState({}, '', '/konto#zo=Berlin');
+  const pending = scheduled;
   scheduled = undefined;
+  pending(); await flush(); // a change on the old page, before the interval sees the new address
   navigate(); await flush();
   assert.equal(scheduled, undefined);
   assert.equal(reads, 0);

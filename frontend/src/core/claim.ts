@@ -6,7 +6,7 @@ export function computeClaim(price: number | null, delayMin: number | null, swit
   const pct = delayMin >= 120 ? 50 : 25
   if (price === null) return { due: true, pct, amount_eur: null, reason: `${pct} % of the ticket price is usually owed. Enter the price to see the amount.` }
   const cents = Math.ceil(Math.round(price * 100) * pct / 500) * 5
-  if (cents < 400) return { due: false, pct, amount_eur: null, reason: `${pct} % would be ${(cents / 100).toFixed(2)} EUR; DB pays nothing under 4.00 EUR. The Zugbindung is still lifted once DB shows 20+ minutes, and you still get a full refund if you give up the trip at an expected 60+ minutes.` }
+  if (cents < 400) return { due: false, pct, amount_eur: null, reason: `${pct} % would be ${(cents / 100).toFixed(2)} EUR; DB pays nothing under 4.00 EUR. The Zugbindung is still lifted once DB shows 20+ minutes (international trips: 60+), and you still get a full refund if you give up the trip at an expected 60+ minutes.` }
   return { due: true, pct, amount_eur: cents / 100, reason: `${delayMin} min late: ${pct} % of ${price.toFixed(2)} EUR, rounded up to 5 cents.` }
 }
 interface Snapshot { at: string; delay_min: number | null; cancelled: boolean }

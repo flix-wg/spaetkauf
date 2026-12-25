@@ -14,7 +14,7 @@ const scenes = [
     html: `<h1>Buy the cheap ticket for it.</h1>
       <div class="ticket"><div>Saver ticket<b>11:45</b></div><div>only valid on<br>ICE 611</div></div>` },
   { seconds: 3.4, screen: 'pick', light: [26, 397, 338, 121],
-    html: '<h1>If it’s late, ride another.</h1><p>Expected 20+ min late in Köln? Take any eligible DB train.</p>' },
+    html: '<h1>If it’s late, ride another.</h1><p>DB shows 20+ min late in Köln? Take another eligible DB train.</p>' },
 ]
 const total = scenes.reduce((sum, s) => sum + s.seconds, 0)
 const screens = Object.fromEntries(['search', 'pick'].map(name => [name, image(readFileSync(file(`phone/en/${name}.png`)))]))

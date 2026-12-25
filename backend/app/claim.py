@@ -80,8 +80,8 @@ def compute_claim(price: Decimal | None, delay_min: int | None, switched: bool) 
             "amount_eur": None,
             "reason": (
                 f"{pct} % would be {amount:.2f} EUR; DB pays nothing under 4.00 EUR. "
-                "The Zugbindung is still lifted once DB shows 20+ minutes, and you still get a full refund "
-                "if you give up the trip at an expected 60+ minutes."
+                "The Zugbindung is still lifted once DB shows 20+ minutes (international trips: 60+), and you "
+                "still get a full refund if you give up the trip at an expected 60+ minutes."
             ),
         }
     return {

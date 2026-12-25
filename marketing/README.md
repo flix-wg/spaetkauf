@@ -46,7 +46,7 @@ Paths start at the repository root. Sizes are in bytes. Paired values follow the
 | `marketing/video/kurt-loop.{mp4,webm}` | 960×540, 6 s | 304726, 376175 | `render.mjs loop` |
 | `marketing/video/kurt-landscape.mp4` | 1920×1080, 40 s | 5533773 | `render.mjs landscape` |
 | `marketing/video/kurt-portrait.mp4` | 1080×1920, 40 s | 7590218 | `render.mjs portrait` |
-| `marketing/video/kurt-readme.webp` | 1660×960, 12 s | 1835834 | `readme.mjs` |
+| `marketing/video/kurt-readme.webp` | 1660×960, 12 s | 1840788 | `readme.mjs` |
 | `marketing/video/kurt-readme-still.webp` | 1660×960 | 73140 | `readme.mjs` |
 
 Both promos use German on-screen captions. The MP4 and WebM videos run at 24 fps without audio. Use a generator argument to render just one format.

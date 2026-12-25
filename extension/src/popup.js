@@ -16,6 +16,7 @@ for (const element of document.querySelectorAll('[data-i18n]')) element.textCont
   document.getElementById('server').textContent = msg("server", "Kurt server: $1", config.server);
   async function checkHealth() {
     if (!toggle.checked) { health.textContent = msg('disabled', 'Extension disabled'); return; }
+    health.textContent = '';
     const reply = await chrome.runtime.sendMessage({ type: 'health' }).catch(() => ({ ok: false }));
     if (!toggle.checked) return;
     if (reply.fallback) document.getElementById('server').textContent = msg('serverFallback', 'Saved server needs permission. Using the default Kurt site; save your server in settings to grant access.');

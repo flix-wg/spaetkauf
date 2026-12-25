@@ -30,7 +30,7 @@
     "message": "Auf Standard zurücksetzen"
   },
   "privacy": {
-    "message": "Kurt (oder dein eigener Server) sieht deine IP-Adresse und welche Züge und Bahnhöfe du nachschlägst. Transitous erhält deine IP-Adresse, deine Suche und eine für alle gleiche Kennung der Erweiterung. Google gleicht Einstellungen ab, wenn Sync aktiv ist."
+    "message": "Kurt (oder dein eigener Server) sieht deine IP-Adresse und welche Züge und Bahnhöfe du nachschlägst. Transitous erhält deine IP-Adresse, deine Suche und eine Kennung der Erweiterung, die bei allen gleich ist. Google gleicht Einstellungen ab, wenn Sync aktiv ist."
   },
   "unreachable": {
     "message": "Nicht erreichbar: keine Chancen, bis der Server wieder da ist"
@@ -523,7 +523,7 @@
     "message": "Kurt liest die Verbindungen auf den Ergebnisseiten von bahn.de."
   },
   "welcomeTransitous": {
-    "message": "Transitous, ein unabhängiger Fahrplandienst, erhält Start, Ziel, Datum, Uhrzeit und deine IP-Adresse, dazu eine für alle gleiche Kennung der Erweiterung."
+    "message": "Transitous, ein unabhängiger Fahrplandienst, erhält Start, Ziel, Datum, Uhrzeit und deine IP-Adresse, dazu eine Kennung der Erweiterung, die bei allen gleich ist."
   },
   "welcomeServer": {
     "message": "Kurts Server sieht deine IP-Adresse und welche Züge und Bahnhöfe du nachschlägst."
