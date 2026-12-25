@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createTransitous, BudgetSpent, SourceUnavailable, OutsideTimetable, stationsSearch } from '../../src/core/transitous.ts'
-import { getPicks, BadRequest, NotFound, partners, resolve, rideInstead } from '../../src/core/picks.ts'
+import { getPicks, BadRequest, NotFound, partners, rank, resolve, rideInstead } from '../../src/core/picks.ts'
 import { excludedOperator } from '../../src/core/matching.ts'
 import { computeClaim, timeline } from '../../src/core/claim.ts'
 
@@ -28,9 +28,69 @@ const odds = {
 const golden = JSON.parse(await readFile(new URL('./golden/picks.json', import.meta.url), 'utf8'))
 for (const c of golden.claims) test(`claim ${JSON.stringify(c.args)}`, () => assert.deepEqual(computeClaim(...c.args), c.expected))
 test('timeline preserves crossings and cancellations', () => assert.deepEqual(timeline(golden.timeline.args), golden.timeline.expected))
+// The old server's notes and arrive-by groups are gone here, and so is its arrive-by pick: compare the trips themselves.
+const trips = ({ note, picks, ...rest }) => ({ ...rest, picks: picks
+  .map(({ p_miss, late_ok, group, is_kurts_pick, ...p }) => rest.mode ? p : { ...p, is_kurts_pick })
+  .sort((a, b) => rest.mode ? (a.id < b.id ? -1 : 1) : 0) })
 for (const c of golden.picks) test(`picks golden ${c.query.mode}`, async () => {
   const tr = createTransitous({ storage: null, cacheStorage: null, fetch: async () => Response.json(golden.plan) })
-  assert.deepEqual(await getPicks({ tr, odds, now: new Date(golden.now) }, c.query), c.expected)
+  const query = c.query.mode === 'arrive' ? { ...c.query, before: 0 } : c.query
+  assert.deepEqual(trips(await getPicks({ tr, odds, now: new Date(golden.now) }, query)), trips(c.expected))
+})
+
+const trip = (id: string, p20: number | null, o: object = {}) =>
+  ({ id, dep: id, arr: id, legs: [], ride_instead: null, already_posted: false, is_kurts_pick: false, odds: { p20, basis: 'similar' }, ...o }) as never
+const picked = (...trips: never[]) => rank(trips).filter(p => p.is_kurts_pick).map(p => p.id).join()
+const backup = { ride_instead: {} }
+
+test('Kurt names a train whenever one has a number: the likeliest with a backup, else the likeliest', () => {
+  assert.equal(picked(trip('a', 0.7), trip('b', 0.4, backup), trip('c', 0.5, backup)), 'c')
+  assert.equal(picked(trip('a', 0.7), trip('b', 0.1, backup)), 'b')
+  assert.equal(picked(trip('a', 0.2), trip('b', 0.7)), 'b')
+  assert.equal(picked(trip('a', 0.9, { ...backup, already_posted: true }), trip('b', 0.1)), 'b')
+  assert.equal(picked(trip('a', null, backup), trip('b', 0.9, { already_posted: true })), '')
+  const [first] = rank([trip('a', 0.4, backup), trip('b', 0.4)])
+  assert.deepEqual([first.is_kurts_pick, first.odds_tie], [true, true])
+  assert.equal(rank([trip('a', 0.4, backup), trip('b', 0.3)])[0].odds_tie, undefined)
+  assert.equal(picked(trip('b', 0.4), trip('a', 0.4)), 'a')
+})
+
+test('arrive by: 60 minutes to spare first, then 20, then no tip', () => {
+  const spare = (spare_min: number, o = {}) => ({ spare_min, ...o })
+  assert.equal(picked(trip('a', 0.7, spare(59, backup)), trip('b', 0.2, spare(60)), trip('c', 0.1, spare(90, backup))), 'c')
+  assert.equal(picked(trip('a', 0.7, spare(19, backup)), trip('b', 0.2, spare(20)), trip('c', null, spare(90))), 'b')
+  assert.equal(picked(trip('a', 0.7, spare(19, backup))), '')
+  assert.equal(rank([trip('a', 0.4, spare(60)), trip('b', 0.4, spare(19))])[0].odds_tie, undefined)
+})
+
+test('trains that have left are neither listed nor a backup', async () => {
+  const tr = createTransitous({ storage: null, cacheStorage: null, fetch: async () => Response.json(golden.plan) })
+  for (const { query } of golden.picks) {
+    const search = (now: string) => getPicks({ tr, odds, now: new Date(now) }, { ...query, before: 60 })
+    const all = (await search(golden.now)).picks.toSorted((a, b) => a.dep < b.dep ? -1 : 1)
+    const now = all[1].dep, left = (await search(now)).picks
+    assert.deepEqual(left.map(p => p.id).sort(), all.filter(p => p.dep >= now).map(p => p.id).sort())
+    assert.ok(left.every(p => !p.ride_instead || p.ride_instead.dep >= now))
+  }
+})
+
+test('settings: direct trains only drops changes from trips and backups, an earlier backup works for arrive by too', async () => {
+  const plan = structuredClone(golden.plan)
+  const [leg] = plan.itineraries[4].legs
+  const mid = { name: 'Erfurt Hbf' }
+  plan.itineraries[4].legs = [
+    { ...leg, tripId: 'a', routeShortName: 'ICE 1', to: mid, scheduledEndTime: '2026-11-14T07:00:00Z' },
+    { ...leg, tripId: 'b', routeShortName: 'ICE 2', from: mid, scheduledStartTime: '2026-11-14T07:20:00Z' },
+  ]
+  const tr = createTransitous({ storage: null, cacheStorage: null, fetch: async () => Response.json(plan) })
+  const search = (q: object) => getPicks({ tr, odds, now: new Date(golden.now) }, { ...golden.picks[0].query, before: 0, ...q })
+  const [all, direct] = [await search({}), await search({ direct: true })]
+  assert.ok(all.picks.some(p => p.changes) && all.picks.some(p => p.ride_instead?.changes))
+  assert.ok(direct.picks.length && direct.picks.every(p => !p.changes && !p.ride_instead?.changes))
+  assert.equal(direct.indirect, all.picks.length - direct.picks.length)
+  const earlier = (res: typeof all) => res.picks.some(p => p.ride_instead && p.ride_instead.dep < p.dep)
+  const arrive = golden.picks[1].query
+  assert.deepEqual([earlier(await search({ ...arrive, before: 0 })), earlier(await search({ ...arrive, before: 60 }))], [false, true])
 })
 test('429 retries spend once, cache hits spend nothing and User-Agent is absent', async () => {
   let calls = 0

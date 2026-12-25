@@ -59,15 +59,12 @@ export interface Pick {
   legs: Leg[]
   odds: Odds | null
   already_posted: boolean
+  cancelled?: boolean
   is_kurts_pick: boolean
   odds_tie?: boolean // another train has the same similar-train odds as this pick
   ride_instead: RideInstead | null
   bahn_url: string
-  // mode=arrive only: minutes before the arrive-by time, an upper bound on missing it, and which delays still make it.
-  spare_min?: number
-  p_miss?: number | null
-  late_ok?: { unlock: boolean; refund25: boolean; refund50: boolean }
-  group?: 'on_time' | 'late_ok'
+  spare_min?: number // mode=arrive only: minutes before the arrive-by time
 }
 // A Context.dev change that announces a strike (D11). dates null: the dates could not be read.
 export interface Strike {
@@ -88,10 +85,10 @@ export interface PicksResponse {
   date: string
   tz: string
   picks: Pick[]
-  note: string
   kurt_call: KurtCall
   strike: Strike | null
   hidden?: number // matching trips left out because of an excluded operator
+  indirect?: number // ... and because of a change, in a search for direct trains only
   mode?: 'arrive'
   arrive_by?: string
 }
@@ -152,7 +149,7 @@ export interface SignalsResponse {
   items: SignalItem[]
   banners: Banner[]
   strike: Strike | null
-  // The static build has no news search; the screens show Interested instead.
+  // The static build has no news search.
   blocked?: boolean
 }
 export interface Banner {
@@ -352,9 +349,9 @@ export const api = {
     stats: !!env.VITE_ANALYTICS_TOKEN,
   })),
   stations: (q: string) => run<Station[]>(['GET', `/api/stations${qs({ q })}`], () => stationsSearch(transitous(), q)),
-  picks: (p: { from: string; to: string; date: string; time: string; mode?: 'arrive'; before?: string }) =>
+  picks: (p: { from: string; to: string; date: string; time: string; mode?: 'arrive'; before?: string; direct?: string }) =>
     run<PicksResponse>(['GET', `/api/picks${qs(p)}`], async () => localize(await getPicks({ tr: transitous(), odds }, {
-      from: p.from, to: p.to, date: p.date, time: p.time || undefined, mode: p.mode, before: p.before ? Number(p.before) : undefined,
+      from: p.from, to: p.to, date: p.date, time: p.time || undefined, mode: p.mode, before: p.before ? Number(p.before) : undefined, direct: !!p.direct,
     })), `${text('Odds table unavailable')}.`),
   history: (h: HistoryQuery) =>
     run<HistoryRuns>(['GET', `/api/history${qs({ train: h.train, stop: h.stop, weekday: h.weekday?.toString() })}`],

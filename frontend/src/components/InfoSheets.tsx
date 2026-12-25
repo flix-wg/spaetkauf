@@ -3,7 +3,6 @@ import { tx, tr, useT } from '../i18n'
 import { api, type Backtest } from '../api'
 import { dateOnly } from '../format'
 import { useAsync } from '../hooks'
-import { useSheet } from '../sheets'
 import { ErrorState, Loading } from './States'
 import { HowItWorks } from './HowItWorks'
 
@@ -15,7 +14,6 @@ const SOURCES = () => [
 
 export function SourcesSheet() {
   useT()
-  const { open } = useSheet()
   const [dr] = useAsync(() => api.dataRange(), [])
   const range = dr.status === 'ok' && dr.data ? tx('dateRange', dateOnly(dr.data.from), dateOnly(dr.data.to)) : null
   return (
@@ -36,8 +34,6 @@ export function SourcesSheet() {
         </p>
       )}
       <p className="text-muted">{tr('oddsCountHowOftenTheSameTrain')} </p>
-      <button type="button" className="btn-ghost" onClick={() => open('backtest')}>{tr('howGoodIsKurt')} </button>
-      <button type="button" className="btn-ghost" onClick={() => open('addon')}>{tr('chromeAddOnForBahnDe')} </button>
     </div>
   )
 }

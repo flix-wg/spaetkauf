@@ -1,6 +1,6 @@
 import { tr, tx } from '../i18n-core'
 import { ApiError, type HistoryRuns, type Pick, type RouteTrains, type TrainStops } from '../api'
-import { hhmm, WEEKDAYS, weekdayIndex } from '../format'
+import { WEEKDAYS } from '../format'
 import { at } from './fixtures'
 
 const SOURCE = () => tr('historySource')
@@ -18,12 +18,12 @@ function rng(key: string) {
 const weekdayOf = (date: string) => WEEKDAYS[(new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7]
 const shift = (date: string, days: number) => new Date(Date.parse(`${date}T12:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
 
-// mode=arrive: two late-ok picks within the cap (one is Kurt's), one over the cap, one already posted, two on time.
+// mode=arrive: 60+ min to spare, 20+ and less, one already posted.
 export function arrivePicksFor(date: string, from: string, to: string, by: string): Pick[] {
   const weekday = weekdayOf(date)
   const mk = (
     id: string, spare: number, dur: number, trains: string[], p20: number, late: number, n: number,
-    p_miss: number | null, o: Partial<Pick> = {},
+    o: Partial<Pick> = {},
   ): Pick => {
     const dep = at(date, by, 0, -spare - dur)
     const arr = at(date, by, 0, -spare)
@@ -36,22 +36,20 @@ export function arrivePicksFor(date: string, from: string, to: string, by: strin
         ]
     return {
       id, dep, arr, duration_min: dur, changes: trains.length - 1, legs,
-      odds: { p20, p60: Math.round(p20 * 30) / 100, late, n, weekday, basis: trains.length > 1 ? 'estimate' : 'history' },
+      odds: { p20, p60: Math.round(p20 * 30) / 100, late, n, weekday, basis: 'similar', ...(trains.length > 1 ? { change: { at: 'Kassel-Wilhelmshöhe', minutes: 12, p_miss: 0.21 } } : {}) },
       already_posted: false, is_kurts_pick: false, ride_instead: null,
       bahn_url: `https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=${encodeURIComponent(from)}&zo=${encodeURIComponent(to)}&hd=${date}&n=${id}`,
-      spare_min: spare, p_miss,
-      late_ok: { unlock: spare >= 20, refund25: spare >= 60, refund50: spare >= 120 },
-      group: spare >= 20 ? 'late_ok' : 'on_time',
+      spare_min: spare,
       ...o,
     }
   }
   return [
-    mk('a2', 67, 362, ['ICE 1105'], 0.52, 16, 31, 0.04, { is_kurts_pick: true }),
-    mk('a1', 128, 364, ['ICE 1103'], 0.44, 13, 30, 0.02),
-    mk('a6', 26, 371, ['ICE 1581'], 0.4, 12, 30, 0.09, { already_posted: true }),
-    mk('a3', 34, 377, ['ICE 1583', 'ICE 879'], 0.58, 17, 29, 0.14),
-    mk('a5', 3, 360, ['ICE 1109'], 0.35, 11, 31, 1),
-    mk('a4', 12, 366, ['ICE 1107'], 0.29, 9, 31, 0.21),
+    mk('a1', 128, 364, ['ICE 1103'], 0.44, 13, 30),
+    mk('a2', 67, 362, ['ICE 1105'], 0.52, 16, 31),
+    mk('a3', 34, 377, ['ICE 1583', 'ICE 879'], 0.58, 17, 29),
+    mk('a6', 26, 371, ['ICE 1581'], 0.4, 12, 30, { already_posted: true }),
+    mk('a4', 12, 366, ['ICE 1107'], 0.29, 9, 31),
+    mk('a5', 3, 360, ['ICE 1109'], 0.35, 11, 31),
   ]
 }
 
@@ -66,28 +64,20 @@ function trainName(train: string) {
   return `${m[1].toUpperCase()} ${m[2]}`
 }
 
-export function historyRuns(q: URLSearchParams, mode: string, picks: Pick[] = []): HistoryRuns {
+export function historyRuns(q: URLSearchParams, mode: string): HistoryRuns {
   const train = trainName(q.get('train') ?? '')
   gate(mode, train)
   const stop = q.get('stop') ?? ''
   const wd = q.get('weekday')
-  const pick = picks.find((p) => {
-    const last = p.legs.at(-1)
-    return last?.train === train && last.to === stop && p.odds?.n != null && p.odds.late != null
-      && wd !== null && weekdayIndex(p.odds.weekday) === Number(wd)
-  })
   const r = rng(`${train}|${stop}|${wd}`)
-  const hm = pick ? hhmm(pick.legs.at(-1)!.arr) : `${String(10 + Math.floor(r() * 12)).padStart(2, '0')}:${String(Math.floor(r() * 12) * 5).padStart(2, '0')}`
+  const hm = `${String(10 + Math.floor(r() * 12)).padStart(2, '0')}:${String(Math.floor(r() * 12) * 5).padStart(2, '0')}`
   const lateShare = 0.3 + r() * 0.25
   let last = LAST_DAY
   if (wd !== null) while (weekdayOf(last) !== WEEKDAYS[Number(wd)]) last = shift(last, -1)
-  const n = pick?.odds?.n ?? (wd === null ? 140 : 46)
-  const lateCount = pick?.odds?.late ?? 0
+  const n = wd === null ? 140 : 46
   const runs = Array.from({ length: n }, (_, i) => {
     const date = shift(last, -(wd === null ? i : i * 7))
-    // Distribute exactly the card's late count across its runs, including cancellations.
-    const isLate = Math.floor((i + 1) * lateCount / n) > Math.floor(i * lateCount / n)
-    const x = pick ? (isLate ? r() * lateShare : lateShare + r() * (1 - lateShare)) : r()
+    const x = r()
     const cancelled = x < 0.03
     const delay = cancelled ? null : x < lateShare ? 20 + Math.floor(r() * (r() < 0.35 ? 110 : 40)) : Math.floor(r() * 19) - 2
     return { date, planned: at(date, hm), delay_min: delay, cancelled }

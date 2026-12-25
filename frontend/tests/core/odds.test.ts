@@ -15,10 +15,10 @@ const fileSource = {
   },
 }
 const cases = JSON.parse(await readFile(new URL('./golden/odds.json', import.meta.url), 'utf8'))
-for (const c of cases) {
+for (const c of cases.filter(c => c.fn !== 'missOdds')) { // only the old server uses those
   test(`${c.fn}: ${c.label || JSON.stringify(c.args)}`, async () => {
     const fn = { ...matching, ...odds, ...berlin }[c.fn]
-    const args = ['findStats', 'connectionOdds', 'missOdds', 'legOdds'].includes(c.fn) ? [fileSource, ...c.args] : c.args
+    const args = ['findStats', 'connectionOdds', 'legOdds'].includes(c.fn) ? [fileSource, ...c.args] : c.args
     let actual = await fn(...args)
     if (actual instanceof Date) actual = actual.toISOString()
     assert.deepStrictEqual(actual, c.expected)

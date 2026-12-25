@@ -16,7 +16,6 @@ const STRINGS: Record<string, string> = {
   'Actual arrival': 'Tatsächliche Ankunft',
   'Delay': 'Verspätung',
   'No delay recorded yet.': 'Noch keine Verspätung erfasst.',
-  'No long-distance connections found; try another date or station.': 'Keine Fernverbindungen gefunden. Probier ein anderes Datum oder einen anderen Bahnhof.',
   'The delay was already posted when you booked; no compensation is due.': 'Die Verspätung war beim Buchen schon bekannt. Du hast keinen Entschädigungsanspruch.',
   'Real-time data from Transitous, not DB\'s own record.': 'Echtzeitdaten von Transitous, keine eigene Aufzeichnung der DB.',
   'File it yourself with DB: online at bahn.de (Fahrgastrechte), in the DB Navigator app or at a DB travel centre. This app never submits a claim.':
@@ -34,8 +33,6 @@ const STRINGS: Record<string, string> = {
 const money = (value: string) => `${Number(value).toFixed(2).replace('.', ',')} €`
 const PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Timetables only cover (.*) to (.*)\. Pick a date in that range$/, m => `Fahrpläne reichen nur von ${m[1]} bis ${m[2]}. Wähle ein Datum in diesem Zeitraum`],
-  [/^(\d+) of (\d+) connections have too little history for odds\.$/, m =>
-    `${m[1]} von ${m[2]} Verbindungen haben zu wenige vergangene Fahrten für eine Chance.`],
   [/^Under 60 minutes late \((-?\d+) min\): no compensation is due\.$/, m => `Unter 60 Minuten verspätet (${m[1]} Min.): keine Entschädigung.`],
   [/^(\d+) % of the ticket price is usually owed\. Enter the price to see the amount\.$/, m => `Meist hast du Anspruch auf ${m[1]} % des Ticketpreises. Gib den Preis für den Betrag ein.`],
   [/^(\d+) min late: (\d+) % of ([\d.]+) EUR, rounded up to 5 cents\.$/, m => `${m[1]} Min. verspätet: ${m[2]} % von ${money(m[3])}, auf 5 Cent aufgerundet.`],

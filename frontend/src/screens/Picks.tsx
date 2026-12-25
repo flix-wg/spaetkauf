@@ -1,44 +1,28 @@
 import { tx, tr, useT } from '../i18n'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
-import { api, ApiError, type HistoryQuery, type Pick } from '../api'
-import { AddonCard } from '../components/Addon'
-import { ArriveKurtsPick, ArrivePick } from '../components/ArriveCard'
-import { HistorySheet } from '../components/HistorySheet'
+import { api, ApiError, type Pick, type PicksResponse } from '../api'
 import { BookSheet } from '../components/BookSheet'
-import { IconChevron } from '../components/Icons'
 import { Kurt } from '../components/Kurt'
-import { CompactPick, KurtsPick, StrikeCall } from '../components/PickCard'
-import { ScreenHeader } from '../components/Shell'
-import { disruptions, SignalsArea, StrikeLine } from '../components/Signals'
-import { PICK_MIN_P20 } from '../core/rules'
-import { mixedOdds, newTimetable } from '../core/similar'
-import { onPick } from '../onroute'
+import { KurtsPick, noNumber, TrainRow } from '../components/PickCard'
+import { CornerSettings } from '../components/Shell'
+import { disruptions, StrikeLine } from '../components/Signals'
 import { Empty, ErrorState, Loading } from '../components/States'
 import { dayLabel, hhmm, shortStation } from '../format'
 import { useAsync } from '../hooks'
+import { onPick } from '../onroute'
+import { useSetting } from '../settings'
 import { useSheet } from '../sheets'
 
+const SHOWN = 5
 
-const BEFORE_KEY = 'spaetkauf.rideBefore'
-
-function useEarlier() {
-  const [on, setOn] = useState(() => {
-    try {
-      return localStorage.getItem(BEFORE_KEY) === '60'
-    } catch {
-      return false
-    }
-  })
-  const set = (v: boolean) => {
-    setOn(v)
-    try {
-      localStorage.setItem(BEFORE_KEY, v ? '60' : '0')
-    } catch {
-      /* ignore */
-    }
-  }
-  return [on, set] as const
+function noTip({ picks, strike }: PicksResponse, by: string) {
+  if (strike?.covers_date) return tr('noStrikeRuns')
+  const known = picks.filter((p) => p.odds?.p20 != null)
+  if (known.some((p) => !p.already_posted)) return tx('noneInTime', by)
+  if (known.length) return tr('allLate')
+  const reasons = new Set(picks.map(noNumber))
+  return reasons.size === 1 ? [...reasons][0] : tr('noNumbers')
 }
 
 export function Picks() {
@@ -52,190 +36,92 @@ export function Picks() {
   const time = sp.get('time') ?? ''
   const arrive = sp.get('mode') === 'arrive'
   const [booking, setBooking] = useState<Pick | null>(null)
-  const [hist, setHist] = useState<HistoryQuery | null>(null)
-  const [earlier, setEarlier] = useEarlier()
+  const [allFor, setAllFor] = useState('')
+  const direct = useSetting('direct')
+  const before = useSetting('before')
 
   const [picks, retry] = useAsync(
-    () => api.picks({ from, to, date, time, mode: arrive ? 'arrive' : undefined, before: !arrive && earlier ? '60' : undefined }),
-    [from, to, date, time, arrive, earlier],
+    () => api.picks({ from, to, date, time, mode: arrive ? 'arrive' : undefined, before: before ? '60' : undefined, direct: direct ? '1' : undefined }),
+    [from, to, date, time, arrive, before, direct],
   )
   // Signals search by city name; ids would make a useless news query.
   const fn = sp.get('fn') || from
   const tn = sp.get('tn') || to
   const [signals] = useAsync(() => api.signals({ from: fn, to: tn, date }), [fn, tn, date])
 
+  const route = search.replace(/[?&]sheet=\w+/, '')
   useEffect(() => {
     try {
-      sessionStorage.setItem('spaetkauf.lastSearch', `/picks${search.replace(/[?&]sheet=\w+/, '')}`)
+      sessionStorage.setItem('spaetkauf.lastSearch', `/picks${route}`)
     } catch {
       /* ignore */
     }
-  }, [search])
+  }, [route])
 
   if (!from || !to) return <Navigate to="/" replace />
 
-  const sig = signals.status === 'ok' ? signals.data : null
-  const news = disruptions(sig)
   const res = picks.status === 'ok' ? picks.data : null
-  const strike = res?.strike ?? null
-  const call = res?.kurt_call
-  const strikeDay = call === 'strike'
-  const hasKurts = !!res && res.picks.some((p) => p.is_kurts_pick)
-  // Depart mode also needs a train to switch to.
-  const lateNoSwitch = !!res && res.picks.some((p) => !p.already_posted && !p.ride_instead && (p.odds?.p20 ?? 0) >= PICK_MIN_P20)
-  const mixed = !!res && mixedOdds(res.picks.map((p) => p.odds))
-  const similar = !!res && res.picks.some((p) => p.odds?.basis === 'similar')
-  const allNew = !!res && res.picks.every((p) => newTimetable(p.arr))
-  const tryQ = new URLSearchParams(sp)
-  tryQ.delete('sheet')
-  if (strike?.try_date) tryQ.set('date', strike.try_date)
-  const tryHref = strike?.try_date ? `/picks?${tryQ}` : null
-  const back = `/?${new URLSearchParams({ fn: sp.get('fn') ?? '', tn: sp.get('tn') ?? '', date, time, ...(arrive ? { mode: 'arrive' } : {}) })}`
+  const pick = res?.picks.find((p) => p.is_kurts_pick)
+  const others = res?.picks.filter((p) => p !== pick).toSorted((a, b) => Number(a.already_posted) - Number(b.already_posted)) ?? []
+  const all = allFor === route || others.length <= SHOWN
   const by = res?.arrive_by ? hhmm(res.arrive_by, res.tz) : time
-  const late = res?.picks.filter((p) => p.group === 'late_ok' && !p.is_kurts_pick) ?? []
-  const onTime = res?.picks.filter((p) => p.group === 'on_time' && !p.is_kurts_pick) ?? []
+  const strike = res?.strike
+  const day = date ? dayLabel(`${date}T12:00:00Z`) : ''
+  const title = tx('fromTo', shortStation(fn), shortStation(tn))
+  const when = arrive ? tx('dayBy', day, time) : day
+  const back = `/?${new URLSearchParams({ fn: sp.get('fn') ?? '', tn: sp.get('tn') ?? '', date, time, ...(arrive ? { mode: 'arrive' } : {}) })}`
 
   return (
     <>
-      <ScreenHeader title={tr('kurtSPicks')} />
-      {/* Phone: one column. Desktop: route and Kurt's pick on the left, all trains on the right. */}
-      <div className="flex flex-col gap-3 px-4 pb-8 lg:grid lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:px-10 lg:pb-12 2xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
-        <div className="contents lg:flex lg:flex-col lg:gap-4">
-          <Link
-            to={back}
-            className="flex min-h-[48px] items-center justify-between rounded-xl bg-surface px-3.5 text-[15px] font-semibold no-underline lg:min-h-[60px] lg:px-5 lg:text-[19px]"
-          >
-            <span className="min-w-0 py-2 leading-snug">
-              {shortStation(sp.get('fn'))} → {shortStation(sp.get('tn'))}{' '}
-              <span className="whitespace-nowrap">· {date ? dayLabel(`${date}T12:00:00Z`) : ''}</span>
-              {arrive && <span className="whitespace-nowrap"> {tr('by')} {time}</span>}
-            </span>
-            <span className="shrink-0 pl-2 text-[13px] font-normal text-muted lg:text-[15px]">{tr('change')}</span>
+      <CornerSettings />
+      {/* Phone: one column. Desktop: the route and Kurt's tip on the left, the other trains on the right. */}
+      <div className="flex flex-col gap-3.5 px-4 pb-8 pt-1.5 lg:pt-6 lg:grid lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:px-10 lg:pb-12">
+        <div className="flex flex-col gap-3.5">
+          <Link to={back} className="flex min-h-[44px] items-center justify-between gap-3 no-underline lg:text-[18px]">
+            <h1 className="min-w-0 font-semibold leading-snug">{title}, <span className="whitespace-nowrap">{when}</span></h1>
+            <span className="shrink-0 text-[14px] text-muted underline underline-offset-[3px]">{tr('change')}</span>
           </Link>
-          {picks.status === 'ok' && strikeDay && strike && (
-            <StrikeCall s={strike} day={date ? dayLabel(`${date}T12:00:00Z`) : tr('thisDay')} tryHref={tryHref} />
-          )}
-          {picks.status === 'ok' && picks.data.picks.length > 0 && (
-            <>
-              {picks.data.picks.map((p) =>
-                !p.is_kurts_pick ? null : arrive ? (
-                  <ArriveKurtsPick key={p.id} pick={p} tz={picks.data.tz} by={by} strike={call === 'strike_unclear' ? strike : null} news={onPick(news, p)} onBook={setBooking} onHistory={setHist} />
-                ) : (
-                  <KurtsPick key={p.id} pick={p} tz={picks.data.tz} strike={call === 'strike_unclear' ? strike : null} news={onPick(news, p)} onBook={setBooking} onHistory={setHist} />
-                ),
-              )}
-              {strike && !strikeDay && call !== 'strike_unclear' && <StrikeLine s={strike} tone="plain" />}
-              {!hasKurts && !strikeDay && (
-                <section className="flex items-start gap-3 rounded-[22px] bg-surface p-4 lg:gap-4 lg:p-6" aria-label={tr('noPick')}>
-                  <Kurt width={56} className="mt-0.5 shrink-0" />
-                  <span className="flex flex-col gap-1">
-                    <span className="font-display text-[18px] font-bold leading-tight lg:text-[24px]">{tr('noPickHere')}</span>
-                    <span className="text-[13px] leading-snug text-muted lg:text-[16px]">
-                      {mixed
-                        ? tr('noPickMixed')
-                        : allNew && arrive
-                        ? tr('noPickArriveNew')
-                        : allNew && !similar
-                        ? tr('noPickNoOdds')
-                        : similar
-                        ? tr('noPickSimilar')
-                        : arrive
-                        ? tx('noArrivalPick', by)
-                        : lateNoSwitch
-                          ? tr('theLikelyLateOnesHaveNoQuicker')
-                          : tr('noneIsLateOftenEnoughTryAnother')}
-                    </span>
-                  </span>
-                </section>
-              )}
-              {picks.data.picks.some((p) => p.odds?.no_odds) && (
-                <p className="px-1 text-[13px] leading-snug lg:text-[15px]">{tr('noOddsChanges')}</p>
-              )}
-              <p className="px-1 text-[12px] leading-snug text-muted lg:text-[14px]">{tr('aDelayAlreadyPostedWhenYouBuy')}{' '}
-                <button type="button" onClick={() => open('backtest')} className="-my-3 inline-flex min-h-[44px] items-center font-semibold text-accent-text underline">{tr('howGoodIsKurt')} </button>
-              </p>
-              {!arrive && (
-                <label className="flex min-h-[44px] items-center gap-2 px-1 text-[13px] lg:text-[15px]">
-                  <input type="checkbox" checked={earlier} onChange={(e) => setEarlier(e.target.checked)} className="size-4 accent-[#FD4F00]" />{tr('rideInsteadAlsoUpTo1H')} </label>
-              )}
-              <AddonCard />
-            </>
+          {strike && (strike.covers_date || !strike.dates) && <StrikeLine s={strike} />}
+          {res && pick && <KurtsPick key={pick.id} pick={pick} tz={res.tz} by={by} news={onPick(disruptions(signals.status === 'ok' ? signals.data : null), pick)} onBook={setBooking} />}
+          {res && !pick && res.picks.length > 0 && (
+            <section className="relative rounded-[22px] bg-surface p-4 lg:p-6">
+              <Kurt width={54} className="absolute right-4 top-3.5 lg:right-6 lg:top-5" />
+              <h2 className="pr-[70px] font-display text-[22px] font-bold leading-[1.15] lg:text-[26px]">{tr('noTipHere')}</h2>
+              <p className="mt-1.5 pr-[70px] text-[14px] leading-snug lg:text-[16px]">{noTip(res, by)}</p>
+            </section>
           )}
         </div>
-        <div className="contents lg:flex lg:flex-col lg:gap-3">
+        <div className="flex flex-col">
           {picks.status === 'loading' && <Loading label={tr('kurtIsLookingUpLateTrains')} />}
           {picks.status === 'error' &&
             (picks.error instanceof ApiError && picks.error.status === 429 ? (
               <Empty
                 title={tr('kurtIsOutOfSearchesToday')}
-                action={
-                  <div className="flex flex-col gap-2">
-                    <Link to="/late" className="btn-primary">{tr('seeWhatSLateNow')}</Link>
-                    <Link to="/trips" className="btn-ghost">{tr('myTrips')}</Link>
-                  </div>
-                }
+                action={<Link to="/trips" className="btn-primary">{tr('myTrips')}</Link>}
               >{tr('todaySSearchesAreUsedUpSaved')} </Empty>
             ) : (
               <ErrorState error={picks.error} retry={retry} />
             ))}
-          {picks.status === 'ok' && picks.data.picks.length === 0 && (
-            <Empty
-              title={tr(picks.data.hidden ? 'noTripsToShow' : 'noLongDistanceTrainsFound')}
-              action={<Link to={back} className="btn-ghost">{tr('tryAnotherDateOrStation')}</Link>}
-            >{picks.data.hidden ? tx('hiddenTrips', picks.data.hidden) : tr('noIceIcOrEcAtThis')} </Empty>
+          {res && res.picks.length === 0 && (
+            res.indirect ? (
+              <Empty title={tr('noDirectTrains')} action={<button type="button" onClick={() => open('settings')} className="btn-ghost">{tr('settings')}</button>}>{tx('changesHidden', res.indirect)}</Empty>
+            ) : (
+              <Empty title={tr('noLongDistanceTrainsFound')} action={<Link to={back} className="btn-ghost">{tr('changeSearch')}</Link>}>{res.hidden ? tx('hiddenTrips', res.hidden) : undefined}</Empty>
+            )
           )}
-          {picks.status === 'ok' && picks.data.picks.length > 0 && arrive && (
-            <>
-              {(
-                [
-                  [tr('lateStillWorks'), tx('arriveEvenLate', by), late],
-                  [tr('onlyOnTime'), tx('arriveOnlyOnTime', by), onTime],
-                ] as const
-              ).map(([title, sub, list]) =>
-                list.length === 0 ? null : (
-                  <section key={title} className="flex flex-col gap-3" aria-label={title}>
-                    <h2 className="mt-1 flex flex-col font-display text-[18px] font-bold lg:mt-0 lg:text-[26px]">
-                      {title}
-                      <span className="font-sans text-[13px] font-normal text-muted lg:text-[15px]">{sub}</span>
-                    </h2>
-                    {list.map((p) => (
-                      <ArrivePick key={p.id} pick={p} tz={picks.data.tz} by={by} onBook={setBooking} onHistory={setHist} />
-                    ))}
-                  </section>
-                ),
-              )}
-              {picks.data.note && <p className="px-1 text-[12px] text-muted lg:text-[14px]">{picks.data.note}</p>}
-            </>
-          )}
-          {picks.status === 'ok' && picks.data.picks.length > 0 && !arrive && (
-            <>
-              {picks.data.picks.some((p) => !p.is_kurts_pick) && (
-                <h2 className="mt-1 flex items-center gap-1 font-display text-[18px] font-bold lg:mt-0 lg:min-h-[60px] lg:text-[26px]">
-                  {hasKurts ? tr('morePicks') : tr('allTrains')} <IconChevron size={16} className="rotate-90 text-muted lg:hidden" />
-                </h2>
-              )}
-              {picks.data.picks.some((p) => !p.is_kurts_pick) && (
-                <p className="-mt-2 text-[13px] text-muted lg:text-[15px]">{tr(mixed ? 'sortedByDeparture' : similar ? 'moreSnailsSimilar' : 'moreSnailsMoreOften20MinLate')}</p>
-              )}
-              {picks.data.picks
-                .filter((p) => !p.is_kurts_pick)
-                .map((p) => (
-                  <CompactPick key={p.id} pick={p} tz={picks.data.tz} onBook={setBooking} onHistory={setHist} />
-                ))}
-              {picks.data.note && <p className="px-1 text-[12px] text-muted lg:text-[14px]">{picks.data.note}</p>}
-            </>
-          )}
-          {!!res?.hidden && res.picks.length > 0 && <p className="px-1 text-[12px] text-muted lg:text-[14px]">{tx('hiddenTrips', res.hidden)}</p>}
-          {/* Below the picks only once they are in, so nothing above jumps. */}
-          {picks.status === 'ok' && (
-            <div className="contents lg:mt-6 lg:block">
-              <SignalsArea s={sig} loading={signals.status === 'loading'} date={date} shown={res && (res.picks.length > 0 || strikeDay) ? strike : null} />
-            </div>
+          {res && others.length > 0 && (
+            <section aria-labelledby="others">
+              <h2 id="others" className="font-display text-[18px] font-bold lg:flex lg:min-h-[44px] lg:items-center lg:text-[20px]">{tr(pick ? 'otherTrains' : 'trains')}</h2>
+              <p className="text-[13px] text-muted lg:text-[14px]">{tr('chanceOfLate')}</p>
+              <ul>{(all ? others : others.slice(0, SHOWN)).map((p) => <TrainRow key={p.id} pick={p} tip={pick} tz={res.tz} onBook={setBooking} />)}</ul>
+              {!all && <button type="button" onClick={() => setAllFor(route)} className="min-h-[48px] text-[15px] font-semibold underline underline-offset-[3px]">{tr('showAll')}</button>}
+              {all && !!res.hidden && <p className="pt-3 text-[13px] text-muted">{tx('hiddenTrips', res.hidden)}</p>}
+              {!!res.indirect && <p className="pt-3 text-[13px] text-muted">{tx('changesHidden', res.indirect)}</p>}
+            </section>
           )}
         </div>
       </div>
-      {hist && <HistorySheet q={hist} onClose={() => setHist(null)} />}
-      {booking && picks.status === 'ok' && <BookSheet pick={booking} tz={picks.data.tz} onClose={() => setBooking(null)} />}
+      {booking && res && <BookSheet pick={booking} tz={res.tz} onClose={() => setBooking(null)} />}
     </>
   )
 }

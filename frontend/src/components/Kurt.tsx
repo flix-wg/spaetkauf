@@ -1,4 +1,3 @@
-import { tx } from '../i18n-core'
 import mark from '../brand/kurt.svg?raw'
 import compact from '../brand/compact.svg?raw'
 import wordmark from '../brand/wordmark.svg?raw'
@@ -34,21 +33,5 @@ export function Kurt({
       className={['kurt', motion && `kurt-${motion}`, className].filter(Boolean).join(' ')}
       dangerouslySetInnerHTML={{ __html: width < 30 ? compact : mark }}
     />
-  )
-}
-
-export function Snails({ p20 }: { p20: number }) {
-  const share = p20 <= 1 ? p20 : p20 / 100
-  const filled = Math.min(5, Math.ceil(share * 5))
-  return (
-    <span className="flex gap-px" role="img" aria-label={tx('snailCount', filled)}>
-      {[0, 1, 2, 3, 4].map((i) =>
-        i < filled ? (
-          <Kurt key={i} width={18} />
-        ) : (
-          <Kurt key={i} width={18} shell="#FFFFFF" body="#C9CDD4" />
-        ),
-      )}
-    </span>
   )
 }

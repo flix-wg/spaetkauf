@@ -1,6 +1,6 @@
 # Browser extension
 
-The extension in `extension/` adds Kurt's odds to a bahn.de results page you already have open. Each long-distance connection gets a badge, and one can get Kurt's mark: the highest odds of at least 30 % that has a backup on the same page leaving within 2 hours and arriving at most 20 minutes later. That is the rule the app uses. A card that already shows a delay or cancellation shows no odds and no mark, only that the posted delay won't count.
+The extension in `extension/` adds Kurt's odds to a bahn.de results page you already have open. Each long-distance connection gets a badge, and one can get Kurt's mark: the highest odds of at least 30 % that has a backup on the same page leaving within 2 hours and arriving at most 20 minutes later. The app looks for the same train first, but when there is none it still names the best remaining one and says so. A card that already shows a delay or cancellation shows no odds and no mark, only that the posted delay won't count.
 
 A card whose text names FlixTrain, WESTbahn, European Sleeper or Eurostar, or one of their train labels, gets a badge saying so. It has no odds and can't be the pick or a backup. The app hides these trips.
 

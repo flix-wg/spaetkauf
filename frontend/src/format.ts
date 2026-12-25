@@ -1,4 +1,6 @@
+import type { Leg } from './api'
 import { getLang, locale, tr, tx } from './i18n-core'
+
 const TZ = 'Europe/Berlin'
 
 export const hhmm = (iso: string, tz = TZ) =>
@@ -18,20 +20,11 @@ export const longDate = (iso: string, tz = TZ) =>
 
 export const dateOnly = (d: string) => longDate(`${d}T12:00:00Z`)
 
-export function duration(min: number) {
-  const h = Math.floor(min / 60)
-  const m = min % 60
-  return h ? tx('durationHours', h, String(m).padStart(2, '0')) : tx('durationMinutes', m)
-}
-
 export const changesLabel = (n: number) => (n === 0 ? tr('direct211') : n === 1 ? tr('1Change') : tx('changes', n))
 
 export const eur = (n: number) => new Intl.NumberFormat(locale(), { style: 'currency', currency: 'EUR' }).format(n)
 
-export function pct(p: number | null) {
-  if (p === null) return null
-  return `${Math.round(p <= 1 ? p * 100 : p)} %`
-}
+export const percent = (p: number) => new Intl.NumberFormat(locale(), { style: 'percent' }).format(p)
 export const pctNum = (p: number) => Math.round(p <= 1 ? p * 100 : p)
 
 const DAYS: Record<string, string> = {
@@ -71,7 +64,15 @@ export function stopName(n: string | null | undefined) {
 }
 
 export const shortStation = (n: string | null | undefined) =>
-  stopName(n).replace(/ Hbf$/, '').replace(/\(Main\)Hbf$/, '')
+  stopName(n).replace(/,? Hbf$/, '').replace(/\(Main\)Hbf$/, '')
+
+export const list = (items: string[]) => new Intl.ListFormat(locale(), { type: 'conjunction' }).format(items)
+
+// "ICE 575 and ICE 2093, change in Frankfurt" or "ICE 1585, direct".
+export function legsLine(legs: Leg[]) {
+  const at = legs.slice(0, -1).map((l) => shortStation(l.to))
+  return `${list(legs.map((l) => l.train))}, ${at.length && at.every(Boolean) ? tx('changeIn', list(at)) : changesLabel(at.length)}`
+}
 
 // Delay for display: early arrivals (past runs) are negative.
 export const signedMin = (d: number) => (d < 0 ? `−${-d}` : `+${d}`)

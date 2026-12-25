@@ -1,6 +1,7 @@
 import { locale, tr, tx } from '../i18n-core'
-import { ApiError, type Banner, type Created, type KurtCall, type Pick, type Recording, type Strike } from '../api'
+import { ApiError, type Banner, type Created, type KurtCall, type Recording, type Strike } from '../api'
 import { BACKTEST, STATIONS, at, claimFor, lateNow, picksFor, tripAt } from './fixtures'
+import { rank } from '../core/picks'
 import { arrivePicksFor, historyRuns, routeTrains, trainStops } from './history'
 
 const flag = (k: string) => {
@@ -40,7 +41,6 @@ function mockStrike(date: string): Strike | null {
 // Fixed, so picks and signals name the same change.
 const STRIKE_AT = new Date(Date.now() - 50 * 60000).toISOString()
 const started = new Map<string, number>()
-let historyPicks: Pick[] = []
 let seq = 0
 
 function replayTrip(id: string) {
@@ -124,19 +124,20 @@ export async function mockCall<T>(method: string, path: string, body?: unknown):
     const by = q.get('time') ?? ''
     if (arrive && !by) throw new ApiError(400, tr('arrivalTimeRequired'))
     if (flag('picks') === 'budget') throw new ApiError(429, tr('mockBudgetSpent'))
-    if (flag('picks') === 'none') return out({ from: fn, to: tn, date, tz: 'Europe/Berlin', picks: [], note: '', hidden: 2 })
-    // mock.picks=nopick: the backend flags no Kurt's pick (none at 30 %+ with a ride-instead).
+    if (flag('picks') === 'none') return out({ from: fn, to: tn, date, tz: 'Europe/Berlin', picks: [], hidden: 2 })
+    // mock.picks=nopick: no train has a number.
     const strike = mockStrike(date)
-    const list = (arrive ? arrivePicksFor(date, fn, tn, by) : picksFor(date, fn, tn)).map((x) => (flag('picks') !== 'nopick' && !strike?.covers_date ? x : {
-      ...x, is_kurts_pick: false, odds: flag('picks') !== 'nopick' ? x.odds : x.odds && { ...x.odds, p20: x.odds.p20 === null ? null : Math.min(x.odds.p20, 0.24) },
-    }))
+    const none = flag('picks') === 'nopick' || strike?.covers_date
+    const found = (arrive ? arrivePicksFor(date, fn, tn, by) : picksFor(date, fn, tn))
+      .filter((x) => !q.get('direct') || !x.changes)
+      .map((x) => ({ ...x, is_kurts_pick: false, odds: none && x.odds ? { ...x.odds, p20: null, p60: null, n: null, basis: 'none' as const, change: undefined } : x.odds }))
+    const list = rank(found)
     const kurt_call: KurtCall = strike?.covers_date
       ? 'strike'
       : !list.some((x) => x.is_kurts_pick) ? 'none' : strike?.dates === null ? 'strike_unclear' : 'pick'
-    historyPicks = list
     return out({
       from: fn, to: tn, date, tz: 'Europe/Berlin', picks: list,
-      note: tr('mockPosted'), kurt_call, strike, hidden: 2,
+      kurt_call, strike, hidden: 2,
       ...(arrive ? { mode: 'arrive', arrive_by: at(date, by) } : {}),
     })
   }
@@ -184,7 +185,7 @@ export async function mockCall<T>(method: string, path: string, body?: unknown):
     if (method === 'GET') return out(trip(id))
     return out(undefined)
   }
-  if (p === '/api/history') return out(historyRuns(q, flag('history'), historyPicks))
+  if (p === '/api/history') return out(historyRuns(q, flag('history')))
   if (p === '/api/history/train') return out(trainStops(q, flag('history')))
   if (p === '/api/history/route') return out(routeTrains(q, flag('history')))
   if (p === '/api/late-now') return out(lateNow(flag('late')))

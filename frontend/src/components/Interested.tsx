@@ -2,16 +2,13 @@ import { tr, useT } from '../i18n'
 
 const LINKEDIN = import.meta.env.VITE_OPERATOR_LINKEDIN
 
-// A feature that needs an always-on server, which the static Kurt doesn't have.
-export function Interested({ feature }: { feature: 'push' | 'signals' | 'background' }) {
+// Alerts with the app closed need an always-on server, which the static Kurt doesn't have.
+export function Interested() {
   useT()
-  const what = { push: tr('interestedPush'), signals: tr('interestedSignals'), background: tr('interestedBackground') }[feature]
   return (
-    <p className="rounded-2xl bg-surface p-3.5 text-[13px] leading-snug text-muted lg:text-[15px]" data-interested={feature}>
-      <b className="text-ink">{what}.</b> {tr('needsAServer')}{' '}
-      {LINKEDIN && (
-        <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline">{tr('interestedMessageMe')}</a>
-      )}
+    <p className="text-[12px] leading-snug text-muted">
+      {tr('interestedPush')}{' '}
+      {LINKEDIN && <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline">{tr('interestedMessageMe')}</a>}
     </p>
   )
 }

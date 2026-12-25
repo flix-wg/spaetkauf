@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { httpOddsSource, type OddsSource, type SimilarRow } from '../../src/core/oddsSource.ts'
 import { STATION_ALIASES, stationKey } from '../../src/core/matching.ts'
-import { bahnUrl, rank } from '../../src/core/picks.ts'
-import { missRate, mixedOdds, namesOneStation, similarRate, tripMissOdds, tripOdds, tripOnTimeOdds } from '../../src/core/similar.ts'
+import { bahnUrl } from '../../src/core/picks.ts'
+import { missRate, mixedOdds, namesOneStation, similarRate, tripOdds, tripOnTimeOdds } from '../../src/core/similar.ts'
 
 const row = (minute: number, n: number[], late: number[]): SimilarRow => [minute, ...n, ...late]
 const monday = (minute: number, n: number, late: number) => row(minute, [n, 0, 0, 0, 0, 0, 0], [late, 0, 0, 0, 0, 0, 0])
@@ -116,27 +116,21 @@ test('one change: the first train misses it, or the second is late', async () =>
   assert.equal(src.numberReads, 0)
 })
 
-test('new-timetable trips never fall back to numbers: missing files, changes, missed changes, on-time odds', async () => {
+test('new-timetable trips never fall back to numbers: missing files, changes, on-time odds', async () => {
   const src = source(false)
   assert.equal((await tripOdds(src, [after])).basis, 'none')
   const failing = { ...source(), similar: async () => { throw new Error('offline') } }
   assert.equal((await tripOdds(failing, [after])).basis, 'none')
   const change = await tripOdds(src, [{ ...before, to: 'Fulda' }, after])
   assert.deepEqual([change.basis, change.p20, change.no_odds], ['none', null, 'changes'])
-  assert.equal(await tripMissOdds(src, [after], 3), null)
   for (const scope of ['all', 'weekday', 'route'] as const) assert.equal(await tripOnTimeOdds(src, [after], scope), null)
   assert.equal(src.numberReads, 0)
 })
 
-test('a list with both kinds of odds is ordered by departure without a pick; exact ties are marked', () => {
-  const pick = (dep: string, p20: number, basis: string) => ({ id: dep, dep, arr: dep, legs: [], ride_instead: {}, odds: { p20, basis }, is_kurts_pick: false }) as never
-  const mixed = rank([pick('2', 0.9, 'similar'), pick('1', 0.4, 'history')])
-  assert.ok(mixedOdds(mixed.map(p => p.odds)))
-  assert.deepEqual(mixed.map(p => [p.dep, p.is_kurts_pick]), [['1', false], ['2', false]])
-  const [tied] = rank([pick('1', 0.4, 'similar'), pick('2', 0.4, 'similar')])
-  assert.deepEqual([tied.is_kurts_pick, tied.odds_tie], [true, true])
-  assert.equal(rank([pick('1', 0.4, 'similar'), pick('2', 0.3, 'similar')])[0].odds_tie, undefined)
-  assert.equal(rank([pick('1', 0.29, 'similar')])[0].is_kurts_pick, false)
+test('number odds and similar-train odds count as mixed', () => {
+  const [similar, history, none] = [{ p20: 0.9, basis: 'similar' }, { p20: 0.4, basis: 'history' }, { p20: null, basis: 'none' }]
+  assert.ok(mixedOdds([similar, history]))
+  assert.ok(!mixedOdds([similar, none, null]))
 })
 
 test('only names that mean one station count', async () => {
