@@ -133,8 +133,19 @@ export function createTransitous(opts: { fetch?: typeof fetch; storage?: Storage
     stoptimes: (stopId, n = 40, radius = 200) => load('stoptimes', '/api/v1/stoptimes', { stopId, n, radius, mode: modes }) as Promise<Record<string, unknown>>,
   }
 }
-export async function stationsSearch(tr: Transitous, q: string): Promise<Station[]> {
-  if (q.trim().length < 2) return []
-  return (await tr.geocode(q.trim())).filter(r => r.type === 'STOP' && r.modes?.some(m => ['HIGHSPEED_RAIL', 'LONG_DISTANCE', 'NIGHT_RAIL', 'REGIONAL_RAIL'].includes(m)))
-    .map(({ id, name, lat, lon }) => ({ id, name, lat, lon }))
+const stopWith = (...modes: string[]) => (r: GeocodeHit) => r.type === 'STOP' && !!r.modes?.some(m => modes.includes(m))
+const longDistance = stopWith('HIGHSPEED_RAIL', 'LONG_DISTANCE')
+const rail = stopWith('HIGHSPEED_RAIL', 'LONG_DISTANCE', 'NIGHT_RAIL', 'REGIONAL_RAIL')
+
+// Long-distance stations first. "Halle" alone only finds the one in Belgium, so without any, known names that start with it are looked up too.
+export async function stationsSearch(tr: Transitous, q: string, known?: () => Promise<string[]>): Promise<Station[]> {
+  q = q.trim()
+  if (q.length < 2) return []
+  let hits = (await tr.geocode(q)).filter(rail)
+  if (known && q.length > 2 && !hits.some(longDistance)) {
+    const names = (await known().catch(() => [])).filter(name => name.toLowerCase().startsWith(q.toLowerCase())).slice(0, 3)
+    const more = await Promise.all(names.map(name => tr.geocode(name).then(found => found.slice(0, 1), () => [])))
+    hits = [...new Map([...more.flat().filter(longDistance), ...hits].map(r => [r.id, r])).values()]
+  }
+  return hits.sort((a, b) => Number(longDistance(b)) - Number(longDistance(a))).map(({ id, name, lat, lon }) => ({ id, name, lat, lon }))
 }

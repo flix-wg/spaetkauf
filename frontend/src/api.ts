@@ -349,7 +349,8 @@ export const api = {
     adapter: false,
     stats: !!env.VITE_ANALYTICS_TOKEN,
   })),
-  stations: (q: string) => run<Station[]>(['GET', `/api/stations${qs({ q })}`], () => stationsSearch(transitous(), q)),
+  stations: (q: string) => run<Station[]>(['GET', `/api/stations${qs({ q })}`], 
+      () => stationsSearch(transitous(), q, async () => Object.values((await odds.index()).stations).map(station => station.name))),
   warm: (from: string) => { if (!MOCK) warmOdds(odds, from).catch(() => undefined) },
   picks: (p: { from: string; to: string; date: string; time: string; mode?: 'arrive'; before?: string; direct?: string }) =>
     run<PicksResponse>(['GET', `/api/picks${qs(p)}`], async () => localize(await getPicks({ tr: transitous(), odds }, {
