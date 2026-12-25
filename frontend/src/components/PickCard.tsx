@@ -1,8 +1,8 @@
 import { tx, tr, useT } from '../i18n'
 import { useId, useState, type ReactNode } from 'react'
-import type { Odds, Pick, SignalItem } from '../api'
+import type { Odds, Partner, Pick, SignalItem } from '../api'
 import { partners } from '../core/picks'
-import { PICK_MIN_P20 } from '../core/rules'
+import { ARRIVE_SPARE_MIN, PICK_MIN_P20 } from '../core/rules'
 import { changesLabel, hhmm, legsLine, list, percent, shortStation } from '../format'
 import { useSetting } from '../settings'
 import { useSheet } from '../sheets'
@@ -18,13 +18,23 @@ export const noNumber = (p: Pick) =>
   tr(!p.odds?.no_odds ? 'tooFewRuns' : p.changes > 1 ? 'onlyOneChange' : 'onlyLongDistanceChange')
 
 // What to know before relying on another operator's train or on a backup that leaves first.
-function cautions(p: Pick) {
-  const backup = p.ride_instead
-  return [
-    backup && backup.dep < p.dep && tr('backupLeavesFirst'),
-    ...[...partners(p.legs), ...(backup?.partners ?? [])].map(({ train, operator }) => tx('partnerTrain', train, operator)),
-  ].filter((s) => typeof s === 'string')
+const partnerNotes = (list: Partner[]) => list.map(({ train, operator }) => <p key={train}>{tx('partnerTrain', train, operator)}</p>)
+
+function Backup({ pick, tz }: { pick: Pick; tz: string }) {
+  const ride = pick.ride_instead
+  return ride && (
+    <div className="text-[14px] leading-snug">
+      <p className="text-[16px] font-semibold">{tr('ifLateTake')}</p>
+      <p className="mono whitespace-nowrap text-[21px] font-bold leading-snug lg:text-[24px]">{times(ride, tz)}</p>
+      <p>{list(ride.trains)}, {changesLabel(ride.changes)}</p>
+      {ride.dep < pick.dep && <p>{tr('backupLeavesFirst')}</p>}
+      {partnerNotes(ride.partners ?? [])}
+    </div>
+  )
 }
+
+const missNote = (o: Odds | null) => o?.change && tx('missRisk', percent(o.change.p_miss), shortStation(o.change.at))
+const basis = (o: Odds | null) => o?.n != null && tx('basedOn', o.change ? `${o.n}+` : o.n)
 
 function BookLink({ pick }: { pick: Pick }) {
   return (
@@ -47,12 +57,10 @@ function Why({ pick, news, id }: { pick: Pick; news: SignalItem[]; id: string })
         <a href={first.url} target="_blank" rel="noopener noreferrer" className="-my-3 inline-flex min-h-[44px] items-center font-semibold underline">{first.source}</a>
       </>
     ),
-    o?.change && tx('missRisk', percent(o.change.p_miss), shortStation(o.change.at)),
-    o?.n != null && tx('basedOn', o.change ? `${o.n}+` : o.n),
+    missNote(o),
+    basis(o),
     pick.odds_tie && tr('sameChance'),
     !pick.ride_instead && tr('noQuickerTrain'),
-    ...cautions(pick),
-    tr('onlyDelayAfterBuying'),
     <button type="button" onClick={() => open('backtest')} className="-my-2 min-h-[44px] font-semibold underline underline-offset-[3px]">{tr('howGoodIsKurt')}</button>,
   ]
   return (
@@ -76,19 +84,14 @@ export function KurtsPick({ pick, tz, by, news, onBook }: {
     <section className="on-accent relative rounded-[22px] bg-accent px-4 pb-1.5 pt-[18px] lg:rounded-[28px] lg:px-6 lg:pb-3 lg:pt-6" aria-labelledby={`${id}-title`}>
       <Kurt width={54} shell="#FFFFFF" body="#14161A" glint="#FFFFFF" className="absolute right-4 top-3.5 lg:right-6 lg:top-5" />
       <h2 id={`${id}-title`} className="pr-[70px] font-display text-[22px] font-bold leading-[1.15] lg:text-[26px]">
-        {tr(p20 < PICK_MIN_P20 ? 'bestBetOnTime' : ride ? 'bookThisOne' : 'bestBetNoBackup')}
+        {tr(Math.round(p20 * 100) < PICK_MIN_P20 * 100 ? 'bestBetOnTime' : ride ? 'bookThisOne' : 'bestBetNoBackup')}
       </h2>
       <p className="mono mt-3.5 whitespace-nowrap text-[27px] font-bold leading-[1.15] tracking-[-0.02em] lg:text-[34px]">{times(pick, tz)}</p>
       <p className="mt-0.5 text-[14px] lg:text-[16px]">{legsLine(pick.legs)}</p>
       <p className="mb-3.5 mt-2.5 font-semibold lg:text-[18px]">{tx('aboutChance', percent(p20))}</p>
       {pick.spare_min !== undefined && <p className="-mt-2.5 mb-3.5 text-[14px] lg:text-[16px]">{tx('evenLate', pick.spare_min >= 60 ? 60 : 20, by)}</p>}
-      {ride && (
-        <div className="mb-3 rounded-[14px] bg-white px-3.5 py-3">
-          <p className="font-semibold">{tr('ifLateTake')}</p>
-          <p className="mono whitespace-nowrap text-[21px] font-bold leading-snug lg:text-[24px]">{times(ride, tz)}</p>
-          <p className="text-[14px]">{list(ride.trains)}, {changesLabel(ride.changes)}</p>
-        </div>
-      )}
+      {ride && <div className="mb-3 rounded-[14px] bg-white px-3.5 py-3"><Backup pick={pick} tz={tz} /></div>}
+      <div className="mb-3 flex flex-col gap-1 text-[14px] leading-snug">{partnerNotes(partners(pick.legs))}<p>{tr('onlyDelayAfterBuying')}</p></div>
       <BookLink pick={pick} />
       <div className="flex flex-wrap justify-between gap-x-4">
         <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setTapped(!open)} className={TEXT_BUTTON}>{tr('whyThisTrain')}</button>
@@ -99,19 +102,27 @@ export function KurtsPick({ pick, tz, by, news, onBook }: {
   )
 }
 
-// `tip` is Kurt's pick: a likelier train that lost to it only for want of a backup says so.
+// Why this train isn't Kurt's tip, if its number alone doesn't say so.
+function whyNot(p: Pick, tip?: Pick) {
+  if (p.already_posted) return tr(p.cancelled ? 'isCancelled' : 'alreadyLate')
+  if (!hasOdds(p.odds)) return
+  const need = ARRIVE_SPARE_MIN.find((min) => (tip?.spare_min ?? 0) >= min) ?? ARRIVE_SPARE_MIN.at(-1)!
+  if (p.spare_min !== undefined && p.spare_min < need) return tx('onlySpare', p.spare_min)
+  if (tip?.ride_instead && !p.ride_instead && p.odds.p20 > (tip.odds?.p20 ?? 0)) return tr('noBackup')
+}
+
 export function TrainRow({ pick, tip, tz, onBook }: { pick: Pick; tip?: Pick; tz: string; onBook: (p: Pick) => void }) {
   useT()
   const id = useId()
   const [open, setOpen] = useState(false)
   const ride = pick.ride_instead
   const late = pick.already_posted
-  const passedOver = tip?.ride_instead && !ride && (pick.odds?.p20 ?? 0) > (tip.odds?.p20 ?? 0)
+  const reason = whyNot(pick, tip)
   const row = (
     <>
       <span className="min-w-0">
         <span className="mono block whitespace-nowrap text-[17px] font-bold lg:text-[19px]">{times(pick, tz)}</span>
-        <span className="block text-[13px] leading-snug text-muted lg:text-[14px]">{late ? tr('alreadyLate') : legsLine(pick.legs)}{!late && passedOver && <>, <b className="whitespace-nowrap">{tr('noBackup')}</b></>}</span>
+        <span className="block text-[13px] leading-snug text-muted lg:text-[14px]">{legsLine(pick.legs)}{reason && <>, <b className="whitespace-nowrap">{reason}</b></>}</span>
       </span>
       {!late && (hasOdds(pick.odds)
         ? <span className="mono shrink-0 text-[17px] font-bold lg:text-[19px]">{percent(pick.odds.p20)}</span>
@@ -126,8 +137,9 @@ export function TrainRow({ pick, tip, tz, onBook }: { pick: Pick; tip?: Pick; tz
       {open && (
         <div id={id} className="flex flex-col gap-2 pb-3 text-[14px] leading-snug [overflow-wrap:anywhere] lg:text-[15px]">
           {!hasOdds(pick.odds) && <p>{noNumber(pick)}</p>}
-          <p>{ride ? <>{tr('ifLateTake')} <b className="whitespace-nowrap">{times(ride, tz)}</b>, {list(ride.trains)}, {changesLabel(ride.changes)}.</> : tr('noQuickerTrain')}</p>
-          {cautions(pick).map((s) => <p key={s}>{s}</p>)}
+          {ride ? <Backup pick={pick} tz={tz} /> : <p>{tr('noQuickerTrain')}</p>}
+          {partnerNotes(partners(pick.legs))}
+          {[missNote(pick.odds), basis(pick.odds), tr('onlyDelayAfterBuying')].map((s) => s && <p key={s}>{s}</p>)}
           <BookLink pick={pick} />
           <button type="button" onClick={() => onBook(pick)} className={`self-start ${TEXT_BUTTON}`}>{tr('iBookedIt')}</button>
         </div>

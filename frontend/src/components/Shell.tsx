@@ -68,8 +68,9 @@ function TopBar() {
   )
 }
 
+// From another tab it returns to the last results, from the results to the search form.
 const navItems = (pathname: string) => [
-  { to: lastSearchPath(), label: tr('findATrain'), icon: IconTrain, on: !!pathLang(pathname) || pathname === '/picks' },
+  { to: pathname.startsWith('/trip') ? lastSearchPath() : '/', label: tr('findATrain'), icon: IconTrain, on: !!pathLang(pathname) || pathname === '/picks' },
   { to: '/trips', label: tr('myTrips'), icon: IconTicket, on: pathname.startsWith('/trip') },
 ]
 

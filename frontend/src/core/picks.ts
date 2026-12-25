@@ -169,7 +169,7 @@ export async function getPicks(deps: { tr: Transitous; odds: OddsSource; now?: D
     p.bahn_url = await bahnUrl(from, to, p.dep, odds)
     if (arrive) p.spare_min = minutes(p.arr, iso(start))
   }))
-  const asked = (p: Pick) => arrive || Date.parse(p.dep) >= +start
+  const asked = (p: Pick) => Date.parse(p.dep) >= (arrive ? +now : Math.max(+start, +now))
   const picks = rank(candidates.filter(asked)), indirect = found.filter(asked).length - picks.length
   return { from, to, date: q.date, tz: 'Europe/Berlin', picks,
     kurt_call: picks.some(p => p.is_kurts_pick) ? 'pick' : 'none', strike: null,

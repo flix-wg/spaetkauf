@@ -59,6 +59,7 @@ export interface Pick {
   legs: Leg[]
   odds: Odds | null
   already_posted: boolean
+  cancelled?: boolean
   is_kurts_pick: boolean
   odds_tie?: boolean // another train has the same similar-train odds as this pick
   ride_instead: RideInstead | null

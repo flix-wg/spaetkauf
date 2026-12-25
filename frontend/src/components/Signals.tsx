@@ -61,7 +61,7 @@ export function tidy(r: string) {
   return t.charAt(0).toUpperCase() + t.slice(1)
 }
 // News for this route and day that names long-distance trains. The odds come from past runs, which
-// may not include a closure or detour like this, so "Why this train?" says so.
+// may not include a closure or detour like this.
 const longDistance = /\b(long[- ]distance|fernverkehr|fernzüge|ICEs?|intercity|high[- ]speed)\b/i
 export const disruptions = (s: SignalsResponse | null): SignalItem[] =>
   s?.status === 'ok' ? s.items.filter((it) => longDistance.test(it.reason) && !weak(it.reason)) : []
