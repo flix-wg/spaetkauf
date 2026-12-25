@@ -2,8 +2,8 @@ import type { Leg, Partner, Pick, PicksResponse, RideInstead } from '../api'
 import { berlinDate, berlinLocal, zonedToUtc } from './berlin.ts'
 import { excludedOperator, parseTrain, sameWords, stationKey, stationTokens } from './matching.ts'
 import type { OddsSource } from './oddsSource'
-import { PICK_MIN_P20, SWITCH_LATER_MIN, SWITCH_WINDOW_MIN } from './rules.ts'
-import { mixedOdds, tiedOdds, tripMissOdds, tripOdds } from './similar.ts'
+import { ARRIVE_SPARE_MIN, SWITCH_LATER_MIN, SWITCH_WINDOW_MIN } from './rules.ts'
+import { tiedOdds, tripOdds } from './similar.ts'
 import { stationsSearch } from './transitous.ts'
 import type { Transitous } from './transitous'
 
@@ -104,25 +104,20 @@ export async function bahnUrl(from: string, to: string, dep: string, src?: OddsS
   return `https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=${quote(from)}&zo=${quote(to)}${ids}&hd=${berlinLocal(dep)}&hza=D&ar=false&s=true&d=false&fm=false&bp=false`
 }
 
-function mark(picks: Pick[], eligible: (p: Pick) => boolean): Pick[] {
-  const best = picks.filter(eligible).reduce<Pick | null>((best, p) => !best || (p.odds?.p20 ?? 0) > (best.odds?.p20 ?? 0) ? p : best, null)
+const probabilityOrder = (a: Pick, b: Pick) => Number(a.odds?.p20 == null) - Number(b.odds?.p20 == null) || (b.odds?.p20 ?? 0) - (a.odds?.p20 ?? 0) || cmp(a.dep, b.dep)
+
+// Orders the trips by chance and names one whenever a train that isn't late yet has a number: the likeliest with a backup, else the likeliest.
+export function rank(picks: Pick[]): Pick[] {
+  picks.sort(probabilityOrder)
+  const open = picks.filter(p => !p.already_posted && p.odds?.p20 != null)
+  const inTime = open[0]?.spare_min === undefined ? open :
+    ARRIVE_SPARE_MIN.map(min => open.filter(p => p.spare_min! >= min)).find(trips => trips.length) ?? []
+  const best = inTime.find(p => p.ride_instead) ?? inTime[0]
   if (best) {
     best.is_kurts_pick = true
-    if (tiedOdds(best.odds, picks.filter(p => !p.already_posted).map(p => p.odds))) best.odds_tie = true
+    if (tiedOdds(best.odds, inTime.map(p => p.odds))) best.odds_tie = true
   }
   return picks
-}
-const probabilityOrder = (a: Pick, b: Pick) => Number(a.odds?.p20 == null) - Number(b.odds?.p20 == null) || (b.odds?.p20 ?? 0) - (a.odds?.p20 ?? 0) || cmp(a.dep, b.dep)
-export function rank(picks: Pick[]): Pick[] {
-  if (mixedOdds(picks.map(p => p.odds))) return picks.sort((a, b) => cmp(a.dep, b.dep))
-  picks.sort(probabilityOrder)
-  return mark(picks, p => !!p.ride_instead && !p.already_posted && (p.odds?.p20 ?? 0) >= PICK_MIN_P20)
-}
-export function rankArrive(picks: Pick[]): Pick[] {
-  const safe = (p: Pick) => p.p_miss != null && p.p_miss <= 0.10
-  picks.sort((a, b) => Number(a.group === 'on_time') - Number(b.group === 'on_time') ||
-    (a.group === 'on_time' ? cmp(b.arr, a.arr) : Number(!safe(a)) - Number(!safe(b)) || probabilityOrder(a, b)))
-  return mark(picks, p => p.group === 'late_ok' && safe(p) && !p.already_posted && (p.odds?.p20 ?? 0) >= PICK_MIN_P20)
 }
 
 // One request for 15 trips: Transitous takes about as long for it as for a page of 5.
@@ -151,10 +146,10 @@ export function fillNames(legs: Leg[], srcName: string, dstName: string) {
 }
 
 export async function getPicks(deps: { tr: Transitous; odds: OddsSource; now?: Date }, q: {
-  from: string; to: string; date: string; time?: string; mode?: 'depart' | 'arrive'; before?: number
+  from: string; to: string; date: string; time?: string; mode?: 'depart' | 'arrive'; before?: number; direct?: boolean
 }): Promise<PicksResponse> {
   const { tr, odds } = deps, now = deps.now ?? new Date(), arrive = q.mode === 'arrive'
-  const before = arrive ? 0 : Math.max(0, Math.min(q.before ?? 0, 60))
+  const before = Math.max(0, Math.min(q.before ?? 0, 60))
   if (arrive && !q.time) throw new BadRequest('time (latest arrival, HH:MM) is required with mode=arrive')
   const today = berlinDate(now.toISOString())
   if (q.date < today) throw new BadRequest('Date is in the past')
@@ -163,7 +158,8 @@ export async function getPicks(deps: { tr: Transitous; odds: OddsSource; now?: D
   // Load the shared odds files while the timetable answers; tripOdds reads them again and handles failures.
   for (const load of [odds.index, odds.similarMeta, odds.similarMissMeta]) void load?.().catch(() => null)
   const [[src, srcLabel], [dst, dstLabel]] = await Promise.all([resolve(tr, q.from), resolve(tr, q.to)])
-  const [candidates, first, hidden] = await fetchTrips(tr, src, dst, start, q.date, arrive, before)
+  const [found, first, hidden] = await fetchTrips(tr, src, dst, start, q.date, arrive, arrive ? 0 : before)
+  const candidates = q.direct ? found.filter(p => !p.changes) : found
   const from = srcLabel || first.from?.name || q.from, to = dstLabel || first.to?.name || q.to
   const catchable = candidates.filter(p => Date.parse(p.dep) >= +now)
   await Promise.all(candidates.map(async p => {
@@ -171,18 +167,12 @@ export async function getPicks(deps: { tr: Transitous; odds: OddsSource; now?: D
     p.odds = await tripOdds(odds, p.legs, now)
     p.ride_instead = rideInstead(p, catchable, before)
     p.bahn_url = await bahnUrl(from, to, p.dep, odds)
-    if (arrive) {
-      const spare = minutes(p.arr, iso(start))
-      Object.assign(p, { spare_min: spare, p_miss: await tripMissOdds(odds, p.legs, spare),
-        late_ok: { unlock: spare >= 20, refund25: spare >= 60, refund50: spare >= 120 }, group: spare >= 20 ? 'late_ok' : 'on_time' })
-    }
+    if (arrive) p.spare_min = minutes(p.arr, iso(start))
   }))
-  const picks = arrive ? rankArrive(candidates) : rank(candidates.filter(p => Date.parse(p.dep) >= +start))
-  const without = picks.filter(p => p.odds?.basis === 'none' && !p.odds.no_odds)
-  const note = !picks.length ? 'No long-distance connections found; try another date or station.' : without.length ?
-    `${without.length} of ${picks.length} connections have too little history for odds.` : ''
-  return { from, to, date: q.date, tz: 'Europe/Berlin', picks, note,
+  const asked = (p: Pick) => arrive || Date.parse(p.dep) >= +start
+  const picks = rank(candidates.filter(asked)), indirect = found.filter(asked).length - picks.length
+  return { from, to, date: q.date, tz: 'Europe/Berlin', picks,
     kurt_call: picks.some(p => p.is_kurts_pick) ? 'pick' : 'none', strike: null,
-    ...(hidden ? { hidden } : {}),
+    ...(hidden ? { hidden } : {}), ...(indirect ? { indirect } : {}),
     ...(arrive ? { mode: 'arrive', arrive_by: iso(start) } : {}) }
 }

@@ -1,18 +1,11 @@
 import { tx, tr, useT } from '../i18n'
-import { api, ApiError, type HistoryQuery, type Pick } from '../api'
-import { dayLabel, hhmm, signedMin, stopName, WEEKDAYS, weekdayPlural, weekdayIndex } from '../format'
+import { api, ApiError, type HistoryQuery } from '../api'
+import { dayLabel, hhmm, signedMin, stopName, WEEKDAYS, weekdayPlural } from '../format'
 import { useAsync } from '../hooks'
 import { Sheet } from './Sheet'
 import { Loading } from './States'
 
 const SHOWN = 150
-
-// The runs behind a pick's odds: its last train at the destination, on the same weekday.
-export function historyOf(p: Pick): HistoryQuery | null {
-  const last = p.legs[p.legs.length - 1]
-  if (!last || !p.odds || p.odds.basis === 'none' || p.odds.basis === 'similar') return null
-  return { train: last.train, stop: last.to, weekday: weekdayIndex(p.odds.weekday) }
-}
 
 export function HistorySheet({ q, onClose }: { q: HistoryQuery; onClose: () => void }) {
   useT()

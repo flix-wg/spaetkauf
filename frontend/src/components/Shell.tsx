@@ -4,12 +4,13 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { Settings, SettingsButton } from './Settings'
 import { Kurt, Wordmark } from './Kurt'
-import { IconClock, IconHistory, IconInfo, IconTicket, IconTrain } from './Icons'
+import { IconTicket, IconTrain } from './Icons'
 import { Sheet } from './Sheet'
 import { SourcesSheet, BacktestSheet } from './InfoSheets'
 import { AddonSheet } from './Addon'
 import { useSheet } from '../sheets'
 import { MOCK } from '../api'
+import { pathLang } from '../site'
 import { statsOffered, useStatsChoice } from '../stats'
 import { StatsBar } from './StatsBar'
 
@@ -32,39 +33,26 @@ export function lastSearchPath() {
   }
 }
 
-function InfoButton() {
-  useT()
-  const { open } = useSheet()
-  return (
-    <button
-      type="button"
-      onClick={() => open('sources')}
-      aria-label={tr('howKurtWorks')}
-      className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface"
-    >
-      <IconInfo />
-    </button>
-  )
-}
-
 // Phone: the title scrolls with the page under the fixed top bar. Desktop: it sticks, since the logo is in the side bar.
-// `deskOnly` hides it on a phone where it would repeat the top bar.
-export function ScreenHeader({ title, back, deskOnly }: { title: string; back?: React.ReactNode; deskOnly?: boolean }) {
+export function ScreenHeader({ title, back }: { title: string; back?: React.ReactNode }) {
   useT()
   return (
     <header
-      className={`${deskOnly ? 'hidden lg:flex' : 'flex'} items-center justify-between gap-2 bg-page px-5 pb-1 pt-4 lg:sticky lg:top-0 lg:z-10 lg:min-h-[96px] lg:px-10 lg:pb-3 lg:pt-6`}
+      className="flex items-center justify-between gap-2 bg-page px-5 pb-1 pt-4 lg:sticky lg:top-0 lg:z-10 lg:min-h-[96px] lg:px-10 lg:pb-3 lg:pt-6"
     >
       <div className="flex min-w-0 items-center gap-1">
         {back}
         <h1 className="truncate font-display text-[26px] font-bold leading-tight lg:text-[38px]">{title}</h1>
       </div>
       <div className="hidden lg:block">
-        <div className="flex items-center"><SettingsButton /><InfoButton /></div>
+        <SettingsButton />
       </div>
     </header>
   )
 }
+
+// For screens whose heading is part of the page: only the button, and only on desktop.
+export const CornerSettings = () => <div className="relative hidden lg:block"><div className="absolute right-10 top-6"><SettingsButton /></div></div>
 
 // Phone only. It sits outside the scrolling area, so neither scrolling nor a pull at the top can move it.
 function TopBar() {
@@ -75,16 +63,14 @@ function TopBar() {
         <Kurt width={48} motion="blink" />
         <Wordmark width={72} />
       </NavLink>
-      <div className="flex items-center"><SettingsButton /><InfoButton /></div>
+      <SettingsButton />
     </header>
   )
 }
 
 const navItems = (pathname: string) => [
-  { to: lastSearchPath(), label: tr('picks'), icon: IconTrain, on: pathname === '/' || pathname === '/picks' },
+  { to: lastSearchPath(), label: tr('findATrain'), icon: IconTrain, on: !!pathLang(pathname) || pathname === '/picks' },
   { to: '/trips', label: tr('myTrips'), icon: IconTicket, on: pathname.startsWith('/trip') },
-  { to: '/late', label: tr('lateNow'), icon: IconClock, on: pathname === '/late' },
-  { to: '/lookup', label: tr('lookup'), icon: IconHistory, on: pathname === '/lookup' },
 ]
 
 function Nav() {
@@ -92,16 +78,14 @@ function Nav() {
   const { pathname } = useLocation()
   const items = navItems(pathname)
   return (
-    <nav aria-label={tr('main')} className="grid shrink-0 grid-cols-4 border-t border-line bg-page pb-[env(safe-area-inset-bottom)]">
-      {items.map(({ to, label, icon: Icon, on }) => (
+    <nav aria-label={tr('main')} className="grid shrink-0 grid-cols-2 border-t border-line bg-page pb-[env(safe-area-inset-bottom)]">
+      {items.map(({ to, label, on }) => (
         <NavLink
           key={label}
           to={to}
           aria-current={on ? 'page' : undefined}
-          className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[12px] no-underline ${on ? 'font-bold text-ink' : 'font-medium text-muted'}`}
+          className={`flex min-h-[50px] items-center justify-center text-[14px] font-semibold no-underline ${on ? 'text-ink shadow-[inset_0_3px_0_var(--color-accent)]' : 'text-muted'}`}
         >
-          {on && <span className="absolute inset-x-0 top-0 mx-auto h-1 w-8 rounded-b bg-accent" />}
-          <Icon size={22} />
           {label}
         </NavLink>
       ))}
@@ -136,7 +120,6 @@ function SideNav() {
             {label}
           </NavLink>
         ))}
-        <SettingsButton label />
       </nav>
       <div className="mt-auto flex flex-col gap-3 px-2">
         <div
@@ -145,9 +128,7 @@ function SideNav() {
           aria-label={tr('qrCodeThatOpensThisSiteOn')}
           dangerouslySetInnerHTML={{ __html: qr }}
         />
-        <p className="text-[14px] leading-snug text-muted">{tr('scanToOpenOnYourPhone')} <br />
-          <span className="mono break-all text-ink">{window.location.host}</span>
-        </p>
+        <span className="mono break-all text-[14px]">{window.location.host}</span>
         {MOCK && <span className="tag w-fit rounded-md bg-tint px-2 py-1 text-accent-text">{tr('mockData')}</span>}
       </div>
     </aside>
@@ -156,14 +137,10 @@ function SideNav() {
 
 function Footer() {
   useT()
-  const { open } = useSheet()
-  const link = 'underline-offset-2 hover:text-ink hover:underline'
+  const link = 'flex min-h-[44px] items-center underline-offset-2 hover:text-ink hover:underline'
   return (
-    <footer className="px-5 pb-8 pt-12 text-[13px] text-muted">
-      <nav className="mx-auto flex max-w-[640px] flex-wrap justify-center gap-x-5 gap-y-2">
-        <a className={link} href="https://github.com/flix-wg/spaetkauf/issues" target="_blank" rel="noopener noreferrer">{tr('reportProblem')}</a>
-        <button type="button" className={link} onClick={() => open('sources')}>{tr('dataAndSources')}</button>
-        <a className={link} href="https://github.com/flix-wg/spaetkauf" target="_blank" rel="noopener noreferrer">{tr('quellcode')}</a>
+    <footer className="px-5 pb-5 pt-9 text-[13px] text-muted">
+      <nav className="mx-auto flex max-w-[640px] flex-wrap justify-center gap-x-5">
         <Link className={link} to="/impressum">{tr('impressum')}</Link>
         <Link className={link} to="/datenschutz">{tr('datenschutz')}</Link>
       </nav>
@@ -180,7 +157,7 @@ export function Shell() {
     <>
       {current === 'settings' && <Sheet title={tr('settings')} onClose={close}><Settings /></Sheet>}
       {current === 'sources' && (
-        <Sheet title={tr('howKurtWorks')} onClose={close}>
+        <Sheet title={tr('howItWorks')} onClose={close}>
           <SourcesSheet />
         </Sheet>
       )}

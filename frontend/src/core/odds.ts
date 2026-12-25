@@ -58,10 +58,6 @@ export async function legOdds(src: OddsSource, train: string, stop: string, arr:
   return { ...stats, parent, type_rates: (await src.index()).type_rates[stats.train_type] }
 }
 
-function upper(stats: HistoryStats, threshold: number, m: number): number {
-  return Math.max(rate(stats, threshold, m), rate(stats, threshold, 0))
-}
-
 async function reach(src: OddsSource, legs: Leg[], m: number, rateFn = rate): Promise<[number, HistoryStats] | null> {
   const stats = await Promise.all(legs.map(leg => legOdds(src, leg.train, leg.to, leg.arr)))
   if (stats.some(s => s.status !== 'ok')) return null
@@ -72,14 +68,6 @@ async function reach(src: OddsSource, legs: Leg[], m: number, rateFn = rate): Pr
     share *= 1 - rateFn(history[i], bucketAtOrBelow(change - CHANGE_MARGIN_MIN), m)
   }
   return [share, history[history.length - 1]]
-}
-
-export async function missOdds(src: OddsSource, legs: Leg[], spareMin: number, m = SHRINK_M): Promise<number | null> {
-  const parts = await reach(src, legs, m, upper)
-  if (!parts) return null
-  if (spareMin < BUCKETS[0]) return 1
-  const [share, end] = parts
-  return round4(1 - share * (1 - upper(end, bucketAtOrBelow(spareMin), m)))
 }
 
 export async function connectionOdds(src: OddsSource, legs: Leg[], m = SHRINK_M): Promise<Odds> {

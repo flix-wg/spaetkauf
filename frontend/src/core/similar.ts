@@ -1,6 +1,6 @@
 import { berlinDate, berlinLocal, weekdayBerlin } from './berlin.ts'
 import { LONG_DISTANCE_TYPES, parseTrain, sameWords, STATION_ALIASES, stationKey, stationTokens, typeFamily } from './matching.ts'
-import { BUCKETS, connectionOdds, missOdds, onTimeOdds, round4, shrink, WEEKDAYS } from './odds.ts'
+import { BUCKETS, connectionOdds, onTimeOdds, round4, shrink, WEEKDAYS } from './odds.ts'
 import type { Leg, Odds, OnTime, Scope } from './odds'
 import type { OddsIndex, OddsSource, SimilarRow, SimilarShard } from './oddsSource'
 import { CHANGE_MARGIN_MIN, CHANGE_MAX, CHANGE_MIN, MIN_RUNS, NEAR_MIN, SHRINK_M } from './rules.ts'
@@ -99,9 +99,6 @@ export async function tripOdds(src: OddsSource, legs: Leg[], now = new Date(), c
   if (changes === 0) return similarOdds(src, legs[0], none, now).catch(() => none)
   if (changes === 1 && oneChange(legs)) return changeOdds(src, legs, none, now).catch(() => none)
   return { ...none, no_odds: 'changes' }
-}
-export async function tripMissOdds(src: OddsSource, legs: Leg[], spareMin: number): Promise<number | null> {
-  return newTimetable(legs[legs.length - 1].arr) ? null : missOdds(src, legs, spareMin)
 }
 export async function tripOnTimeOdds(src: OddsSource, legs: Leg[], scope?: Scope): Promise<OnTime | null> {
   return newTimetable(legs[legs.length - 1].arr) ? null : onTimeOdds(src, legs, scope)

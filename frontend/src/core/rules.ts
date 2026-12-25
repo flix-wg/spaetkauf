@@ -9,8 +9,10 @@ export const CHANGE_MARGIN_MIN = 2
 // Shortest and longest change that gets similar-train odds. Below 10 minutes they were often far too high (docs/odds.md).
 export const CHANGE_MIN = 10
 export const CHANGE_MAX = 60
-// Kurt's pick needs at least this chance of 20+ min late.
+// From this chance of 20+ min late on, Kurt says to book a train; below it he only calls it the best bet.
 export const PICK_MIN_P20 = 0.30
+// Arrive by: Kurt first names a train that is in time even this late, then settles for the second.
+export const ARRIVE_SPARE_MIN = [60, 20]
 // The train to ride instead leaves at most this long after the booked one.
 export const SWITCH_WINDOW_MIN = 120
 // ... and arrives at most this much later.
