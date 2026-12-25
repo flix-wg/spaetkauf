@@ -3,7 +3,14 @@ import type { OddsSource, Rates } from './oddsSource'
 import { MIN_RUNS } from './rules.ts'
 
 export const LONG_DISTANCE_TYPES = ['ICE', 'IC', 'EC', 'ECE', 'EN', 'NJ', 'RJ', 'RJX', 'FLX', 'TGV', 'WB', 'ES', 'EST', 'EUR', 'D']
-export const STATION_ALIASES: Record<string, string> = { frankfurt: 'frankfurt main', 'an brandenburg der havel': 'brandenburg' }
+// Keys of names in searches and on Transitous that differ from the history's.
+export const STATION_ALIASES: Record<string, string> = {
+  frankfurt: 'frankfurt main', 'frankfurt main suedbahnhof': 'frankfurt main sued', 'an brandenburg der havel': 'brandenburg',
+  freiburg: 'breisgau freiburg', muenster: 'muenster westf', celle: 'celle pbf', pasing: 'muenchen pasing', siegburg: 'bonn siegburg',
+  weinheim: 'bergstr weinheim', warburg: 'warburg westf', minden: 'minden westf', 'potsdam s': 'potsdam', 'bhf oranienburg s': 'oranienburg',
+  'berlin bhf s suedkreuz': 'berlin suedkreuz', 'berlin bhf gesundbrunnen': 'berlin gesundbrunnen', 'berlin bhf s spandau': 'berlin spandau',
+  'berlin bhf s wannsee': 'berlin wannsee', 'berlin bhf garten zoologischer': 'berlin garten zoologischer',
+}
 const DROP = new Set(['hbf', 'hauptbahnhof', 'bahnhof', 'bf', 'am', 'tief'])
 const SPELL: Record<string, string> = { m: 'main', fernbf: 'fernbahnhof' }
 const FAMILIES = [['ICE', 'IC'], ['EC', 'ECE'], ['RJ', 'RJX'], ['EN', 'NJ']]

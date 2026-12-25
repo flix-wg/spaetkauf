@@ -10,7 +10,7 @@ import type { Transitous } from './transitous'
 export class BadRequest extends Error {}
 export class NotFound extends Error {}
 type Connection = Pick & { cancelled: boolean }
-interface Stop { name: string; cancelled?: boolean; arrival?: string; scheduledArrival?: string }
+interface Stop { name: string; stopId?: string; cancelled?: boolean; arrival?: string; scheduledArrival?: string }
 interface RawLeg {
   agencyName?: string; tripId?: string; routeShortName?: string; displayName?: string; from: Stop; to: Stop;
   scheduledStartTime: string; scheduledEndTime: string; cancelled?: boolean; realTime?: boolean;
@@ -41,12 +41,15 @@ const DB_AGENCY = /^(?:DB|Deutsche Bahn)(?!\p{L})/iu
 export const partners = (legs: Leg[]): Partner[] => legs.flatMap(({ train, operator }) => operator ? [{ train, operator }] : [])
 const excluded = (p: Pick) => p.legs.some(leg => excludedOperator(leg.train, leg.operator))
 
+// Transitous calls Stuttgart Hbf just "Hauptbahnhof".
+const stopName = (stop: Stop) => !stationTokens(stop.name).length && /de:08111:6115(?!\d)/.test(stop.stopId ?? '') ? 'Stuttgart Hbf' : stop.name
+
 async function connection(it: NonNullable<Page['itineraries']>[number]): Promise<Connection | null> {
   const raw = (it.legs ?? []).filter(leg => leg.tripId)
   if (!raw.length) return null
   const legs: Leg[] = raw.map(leg => ({
     train: [leg.routeShortName, leg.displayName].find(name => excludedOperator(name ?? null)) || leg.routeShortName || leg.displayName || '',
-    from: leg.from.name, to: leg.to.name,
+    from: stopName(leg.from), to: stopName(leg.to),
     dep: iso(leg.scheduledStartTime), arr: iso(leg.scheduledEndTime), trip_id: leg.tripId!,
     ...(leg.agencyName && !DB_AGENCY.test(leg.agencyName) ? { operator: leg.agencyName } : {}),
     ...(Array.isArray(leg.intermediateStops) ? { via: leg.intermediateStops.map(stop => stop.name) } : {}),
