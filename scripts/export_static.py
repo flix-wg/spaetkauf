@@ -4,7 +4,7 @@ uv run --project backend python scripts/export_static.py --odds data/odds.sqlite
     --history data/history.duckdb --out /tmp/kurt-static
 Copy /tmp/kurt-static/history/ to data/static/history/ for the committed history.
 Either input may be omitted; --history also writes the per-route counts to odds/routes/ and the similar-train
-counts to odds/similar-v1/. Backtest and replay JSON are copied from data/.
+counts to odds/similar-v1/ and odds/similar-miss-v1/. Backtest and replay JSON are copied from data/.
 From the timetable change on (build date in Berlin, or --build-date), odds/index.json lists no train numbers, so old
 installed extensions stop showing number odds. Current clients read the full odds/index-v2.json.
 """
@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 GE = ("ge5", "ge10", "ge15", "ge20", "ge30", "ge45", "ge60", "ge90", "ge120")
+MISS_GE = GE[:6]
 LIMIT = 20 * 1024 * 1024
 CUTOFF = date.fromisoformat(json.loads((ROOT / "frontend/src/core/timetable.json").read_text())["cutoff"])
 # excludedOperator() in frontend/src/core/matching.ts
@@ -171,61 +172,70 @@ def export_routes(source, out):
         write_json(out / route_file(origin), routes)
 
 
-def export_similar(source, out):
+def export_similar(source, out, miss_out):
     """from/<boarding station>.json: {stop: {type family: [[planned departure minute, 7x runs, 7x 20+ min late]]}},
-    both Monday to Sunday of the planned arrival. meta.json: 20+ min late rates and the dates covered."""
+    both Monday to Sunday of the planned arrival. meta.json: 20+ min late rates and the dates covered.
+    miss_out has the same files for missed changes, with [planned departure minute, runs, ge5..ge45] rows and rates."""
     import duckdb
 
     sys.path.insert(0, str(ROOT / "backend"))
     from app.matching import type_family
 
     shutil.rmtree(out, ignore_errors=True)
+    shutil.rmtree(miss_out, ignore_errors=True)
     counts = ", ".join(
-        f"count(*) FILTER (wd = {w}{late})" for late in ("", " AND late") for w in range(7)
+        f"count(*) FILTER (wd = {w}{late})" for late in ("", " AND ge20") for w in range(7)
     )
+    late = ", ".join(f"coalesce(e.arr_cancelled OR e.arr_delay >= {c[2:]}, false) AS {c}" for c in MISS_GE)
+    late_counts = ", ".join(f"count(*) FILTER ({c})" for c in MISS_GE)
     with duckdb.connect(str(source), read_only=True) as db:
         meta = dict(db.execute("SELECT key, value FROM meta").fetchall())
         types = [t for t, in db.execute("SELECT DISTINCT train_type::VARCHAR FROM trains").fetchall() if t not in EXCLUDED_TYPES]
         db.execute("CREATE TEMP TABLE families (type VARCHAR, fam VARCHAR)")
         db.executemany("INSERT INTO families VALUES (?, ?)", [(t, min(type_family(t))) for t in types])
-        db.execute("""
+        db.execute(f"""
             CREATE TEMP TABLE e AS
-            SELECT f.type, f.fam, s.station_key AS k, e.run_id, e.seq, e.dep_planned, e.arr_planned,
-                   coalesce(e.arr_cancelled OR e.arr_delay >= 20, false) AS late
+            SELECT f.type, f.fam, s.station_key AS k, e.run_id, e.seq, e.dep_planned, e.arr_planned, {late}
             FROM events e JOIN stops s ON s.id = e.stop_id JOIN trains t ON t.id = e.train_id
             JOIN families f ON f.type = t.train_type::VARCHAR
             WHERE e.run_id IS NOT NULL AND s.station_key <> ''
         """)
         rates = db.execute(
-            "SELECT type, count(*) FILTER (late), count(*) FROM e WHERE arr_planned IS NOT NULL GROUP BY 1 ORDER BY 1"
+            f"SELECT type, count(*), {late_counts} FROM e WHERE arr_planned IS NOT NULL GROUP BY 1 ORDER BY 1"
         ).fetchall()
         # A repeated stop uses its closest pair. Coupled trains (same family, pair and times) count once.
         rows = db.execute(f"""
             WITH pairs AS (
-                SELECT d.fam, o.k AS ok, d.k AS dk, d.run_id, o.dep_planned AS dep, d.arr_planned AS arr, d.late
+                SELECT d.fam, o.k AS ok, d.k AS dk, d.run_id, o.dep_planned AS dep, d.arr_planned AS arr,
+                       {', '.join(f'd.{c}' for c in MISS_GE)}
                 FROM e o JOIN e d ON o.run_id = d.run_id AND o.seq < d.seq AND o.k <> d.k
                 WHERE o.dep_planned IS NOT NULL AND d.arr_planned >= o.dep_planned
                 QUALIFY row_number() OVER (PARTITION BY d.run_id, ok, dk ORDER BY d.seq - o.seq, o.seq) = 1),
             runs AS (
                 SELECT ok, dk, fam, hour(dep) * 60 + minute(dep) AS dep_min, isodow(arr) - 1 AS wd,
-                       arg_min(late, run_id) AS late
+                       {', '.join(f'arg_min({c}, run_id) AS {c}' for c in MISS_GE)}
                 FROM pairs GROUP BY ok, dk, fam, dep, arr),
-            cells AS (SELECT ok, dk, fam, dep_min, {counts}, count(*) AS n FROM runs GROUP BY ok, dk, fam, dep_min)
-            SELECT * EXCLUDE (n) FROM cells
+            cells AS (SELECT ok, dk, fam, dep_min, {counts}, count(*) AS n, {late_counts}
+                      FROM runs GROUP BY ok, dk, fam, dep_min)
+            SELECT * FROM cells
             QUALIFY sum(n) OVER (PARTITION BY ok, dk, fam) >= {MIN_RUNS}
             ORDER BY ok, dk, fam, dep_min
         """).fetchall()
+    dates = {**{k: meta[k] for k in ("date_from", "date_to")}, "source": CREDIT}
+    ge20 = 2 + MISS_GE.index("ge20")
     write_json(out / "meta.json", {
-        **{k: meta[k] for k in ("date_from", "date_to")},
-        "source": CREDIT,
-        "rate": sum(k for _, k, _ in rates) / sum(n for _, _, n in rates),
-        "type_rates": {kind: k / n for kind, k, n in rates},
+        **dates,
+        "rate": sum(r[ge20] for r in rates) / sum(r[1] for r in rates),
+        "type_rates": {r[0]: r[ge20] / r[1] for r in rates},
     })
+    write_json(miss_out / "meta.json", {**dates, "type_rates": {r[0]: [k / r[1] for k in r[2:]] for r in rates}})
     for origin, group in groupby(rows, key=lambda r: r[0]):
-        stops = {}
+        stops, miss_stops = {}, {}
         for row in group:
-            stops.setdefault(row[1], {}).setdefault(row[2], []).append(row[3:])
+            stops.setdefault(row[1], {}).setdefault(row[2], []).append(row[3:18])
+            miss_stops.setdefault(row[1], {}).setdefault(row[2], []).append((row[3], *row[18:]))
         write_json(out / "from" / route_file(origin), stops)
+        write_json(miss_out / "from" / route_file(origin), miss_stops)
 
 
 def main():
@@ -242,7 +252,7 @@ def main():
     if args.history:
         export_history(args.history, args.out / "history")
         export_routes(args.history, args.out / "odds" / "routes")
-        export_similar(args.history, args.out / "odds" / "similar-v1")
+        export_similar(args.history, args.out / "odds" / "similar-v1", args.out / "odds" / "similar-miss-v1")
     args.out.mkdir(parents=True, exist_ok=True)
     for name in ("backtest.json", "replays.json"):
         shutil.copyfile(ROOT / "data" / name, args.out / name)

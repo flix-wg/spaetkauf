@@ -181,9 +181,10 @@ def test_similar_counts_coupled_trains_once_and_skips_excluded_operators(tmp_pat
                 SELECT run_id, train_id, 1 AS stop_id, 1 AS seq, dep AS dep_planned, NULL::TIMESTAMP AS arr_planned,
                        NULL::INT AS arr_delay, false AS arr_cancelled FROM runs
                 UNION ALL
-                SELECT run_id, train_id, 2, 2, NULL, dep + INTERVAL 1 HOUR, delay, false FROM runs
+                SELECT run_id, train_id, 2, 2, NULL, dep + INTERVAL 1 HOUR, delay, false FROM runs;
+            UPDATE events SET arr_delay = NULL, arr_cancelled = true WHERE run_id = 1 AND seq = 2;
         """)
-    export_similar(source, tmp_path / "similar")
+    export_similar(source, tmp_path / "similar", tmp_path / "miss")
     # Arrivals run from Friday 2 January 00:50 to Sunday 11 January; the ICE has the lower run ID.
     days = [1, 1, 1, 1, 2, 2, 2]
     assert json.loads((tmp_path / "similar/from/ulm.json").read_text()) == {"berlin": {"IC": [[1430, *days, *days]]}}
@@ -191,6 +192,12 @@ def test_similar_counts_coupled_trains_once_and_skips_excluded_operators(tmp_pat
     assert meta["type_rates"] == {"IC": 0, "ICE": 1}  # not deduplicated
     assert meta["rate"] == 0.5
     assert meta["source"] == CREDIT
+    # The same 10 runs, all 25 min late but one cancelled, which counts as late at every threshold.
+    assert json.loads((tmp_path / "miss/from/ulm.json").read_text()) == {
+        "berlin": {"IC": [[1430, sum(days), 10, 10, 10, 10, 1, 1]]}}  # fmt: skip
+    miss_meta = json.loads((tmp_path / "miss/meta.json").read_text())
+    assert miss_meta["type_rates"] == {"IC": [0] * 6, "ICE": [1, 1, 1, 1, 0.1, 0.1]}
+    assert miss_meta["date_to"] == meta["date_to"]
 
 
 def test_typescript_estimator_matches_history(tmp_path):
@@ -200,7 +207,7 @@ def test_typescript_estimator_matches_history(tmp_path):
     sys.path.insert(0, str(ROOT / "scripts"))
     from export_static import export_similar
 
-    export_similar(HISTORY, tmp_path / "odds/similar-v1")
+    export_similar(HISTORY, tmp_path / "odds/similar-v1", tmp_path / "odds/similar-miss-v1")
     families = {"ICE": ("ICE", "IC"), "IC": ("ICE", "IC"), "EC": ("EC", "ECE"), "ECE": ("EC", "ECE"),
                 "RJ": ("RJ", "RJX"), "RJX": ("RJ", "RJX"), "EN": ("EN", "NJ"), "NJ": ("EN", "NJ")}  # fmt: skip
     trips, expected = [], []
