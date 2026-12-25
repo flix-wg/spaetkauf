@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import type { HistoryQuery, Odds, Partner, Pick, SignalItem, Strike } from '../api'
 import { partners } from '../core/picks'
 import { historyOf } from './HistorySheet'
-import { changesLabel, dateOnly, dayLabel, duration, hhmm, pct, pctNum, weekdayPlural } from '../format'
+import { changesLabel, dateOnly, dayLabel, duration, hhmm, pct, pctNum, shortStation, weekdayPlural } from '../format'
 import { Kurt, Snails } from './Kurt'
 import { IconChevron, IconExternal } from './Icons'
 import { NewsLine, StrikeLine, StrikeSource, TestTag } from './Signals'
@@ -32,13 +32,14 @@ function SimilarOdds({ odds: o, className }: { odds: Odds; className: string }) 
       <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
         <span className="flex flex-col">
           <span>{tr('similarLabel')}</span>
-          <span className="font-normal">{tx('similarRuns', o.n)}</span>
+          <span className="font-normal">{o.change ? tr('countsAMissedChangeAsLate') : tx('similarRuns', o.n)}</span>
         </span>
         <IconChevron size={16} className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
       </summary>
       {s && (
         <p className="pb-1 pt-1.5 font-normal">
-          {tr(s.started ? 'similarSince' : 'similarFrom')} {tx('similarDetail', o.n)}{' '}
+          {tr(s.started ? 'similarSince' : 'similarFrom')} {tx(o.change ? 'similarChangeDetail' : 'similarDetail', o.n)}{' '}
+          {o.change && `${tx('similarChangeMiss', o.change.minutes, shortStation(o.change.at), pct(o.change.p_miss))} `}
           {s.mixed ? tx('similarMixed', dateOnly(s.from), dateOnly(s.to)) : tx('similarData', dateOnly(s.to))}
         </p>
       )}
