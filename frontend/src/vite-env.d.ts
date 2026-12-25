@@ -5,4 +5,5 @@ interface ImportMetaEnv {
   readonly VITE_OPERATOR_ADDRESS?: string
   readonly VITE_OPERATOR_EMAIL?: string
   readonly VITE_OPERATOR_LINKEDIN?: string
+  readonly VITE_ANALYTICS_TOKEN?: string
 }

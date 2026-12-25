@@ -4,7 +4,7 @@ import type { HistoryRuns, TrainStops, RouteTrains } from '../api'
 type Cell = string | number | bigint | boolean | null
 type Query = (sql: string, args?: Cell[]) => Promise<Cell[][]>
 interface Meta { date_from: string; date_to: string; source: string; files?: string[] }
-const SOURCE = 'Deutsche Bahn arrival data via piebro/deutsche-bahn-data, CC BY 4.0'
+const SOURCE = 'Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, aggregated by Kurt. https://kurtfaehrt.de/impressum'
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 export class NotFound extends Error {}
 

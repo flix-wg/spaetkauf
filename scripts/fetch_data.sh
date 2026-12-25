@@ -13,11 +13,11 @@ trap '[[ -z "$tmp" ]] || rm -f -- "$tmp"' EXIT
 for name in "${names[@]}"; do
   sha=$(field assets "$name")
   target="$root/data/$name"
-  if [[ -f "$target" ]] && printf '%s  %s\n' "$sha" "$target" | sha256sum --check --status; then continue; fi
+  if [[ -f "$target" ]] && printf '%s  %s\n' "$sha" "$target" | shasum -a 256 --check --status; then continue; fi
   tmp=$(mktemp "$target.XXXXXX")
   curl --fail --location --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 600 --retry 3 \
     "https://github.com/flix-wg/spaetkauf/releases/download/$tag/$name" -o "$tmp"
-  printf '%s  %s\n' "$sha" "$tmp" | sha256sum --check --status || { echo "$name: checksum mismatch in release $tag" >&2; exit 1; }
+  printf '%s  %s\n' "$sha" "$tmp" | shasum -a 256 --check --status || { echo "$name: checksum mismatch in release $tag" >&2; exit 1; }
   chmod 644 "$tmp"
   mv -- "$tmp" "$target"
   tmp=

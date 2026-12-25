@@ -8,6 +8,8 @@ Optionally (settings, off by default), each badge also shows how often the trip 
 
 The extension only reads the page. It never clicks, fills in or loads anything on bahn.de.
 
+After installing or updating, a page says what Kurt reads and sends. Until you agree there, the extension reads nothing on bahn.de and sends no requests. The switch in the popup turns it off again.
+
 ## Install
 
 Run `npm ci && npm run build` in `extension/` (this bundles the app's odds code from `frontend/src/core/` into `extension/dist/odds.js`). Then open `chrome://extensions`, turn on Developer mode, choose Load unpacked and select `extension/`. The default site is `https://kurtfaehrt.de`. In the settings, you can change the Kurt site that serves `/data/odds/` (HTTPS, or HTTP on localhost).
@@ -18,7 +20,7 @@ The service worker computes the odds with the same code as the app. It fetches `
 
 ## What it sends
 
-The extension computes odds from Kurt files. The Kurt site (or your own server) sees your IP address and which files you load. Transitous receives start, destination, date, departure time, IP address and a technical extension identifier. Page structure, prices and account data are not sent. Chrome stores settings; Google syncs them if sync is on. Search counters and status data stay local. The extension loads no analytics. Nothing goes to bahn.de beyond the page you loaded.
+The extension computes odds from Kurt files. The Kurt site (or your own server) sees your IP address and which files you load, so which trains and stations you look up. Transitous receives start, destination, date, departure time, IP address and a technical extension identifier. "Open in Kurt" passes start, destination, date and time to the Kurt site. Page structure, prices and account data are not sent. Chrome stores settings; Google syncs them if sync is on. Search counters and status data stay local. The extension loads no analytics. Nothing goes to bahn.de beyond the page you loaded.
 
 ## Tests
 
@@ -27,3 +29,7 @@ From `extension/`: `npm test` (builds the bundle; golden cases in `test/golden.j
 ## Limits
 
 The static version has not been tried on live bahn.de yet. The pick only sees backups shown on the page, so it can miss one the app would find. A bahn.de layout change can break the built-in parser. An excluded operator is only found by its name or train label on the card; a notice that names one flags the card too. For trips arriving before 13 December 2026: when Transitous fails, takes over 4 seconds or the start station is unknown, only the last train's history counts. From 13 December, such trips get no odds.
+
+## Data
+
+Delay data: Deutsche Bahn (DB InfraGO Timetables API) via [piebro/deutsche-bahn-data](https://github.com/piebro/deutsche-bahn-data), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), aggregated by Kurt. Stations and routes: [Transitous](https://transitous.org/sources/), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The popup and settings show the same credits.

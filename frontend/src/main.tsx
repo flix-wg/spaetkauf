@@ -4,6 +4,7 @@ import { registerSW } from 'virtual:pwa-register'
 import { App } from './App'
 import './index.css'
 import { I18nProvider } from './i18n'
+import { startStats } from './stats'
 
 if (import.meta.env.PROD) registerSW({ immediate: true })
 
@@ -25,6 +26,8 @@ if (splash) {
     skip ? 0 : Math.max(0, (still ? 700 : 2000) - performance.now()),
   )
 }
+
+startStats()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

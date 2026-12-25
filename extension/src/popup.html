@@ -1,8 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kurt</title><link rel="stylesheet" href="ui.css"></head>
 <body class="popup">
 <header class="brand"><img src="../icons/32.png" alt=""><h1>Kurt</h1></header>
+<section id="consent" class="panel" hidden><p data-i18n="consentNeeded">Kurt is waiting for your OK</p><a class="settings" href="welcome.html" target="_blank" rel="noopener" data-i18n="consentOpen">See what Kurt needs</a></section>
+<div id="main">
 <label class="row panel"><strong data-i18n="showOdds">Show odds on bahn.de</strong><input id="enabled" type="checkbox" class="switch"></label>
 <section class="status"><p id="server" data-i18n="checkingServer">Checking Kurt server…</p><p id="health" class="muted"></p></section>
 <section class="page"><p id="tab" data-i18n="openSearch">Open a bahn.de search to see odds here.</p><ul id="sample"></ul><p class="muted small"><span id="checked"></span> <span id="path"></span></p><p id="error" role="status"></p></section>
 <a class="settings" href="options.html" target="_blank" rel="noopener" data-i18n="serverSettings">Settings</a>
+</div>
+<p class="muted small"><span data-i18n="dataLabel">Data:</span> <a href="https://kurtfaehrt.de/impressum" target="_blank" rel="noopener">Deutsche Bahn</a>, <a href="https://github.com/piebro/deutsche-bahn-data" target="_blank" rel="noopener">piebro/deutsche-bahn-data</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span data-i18n="dataChanged">aggregated by Kurt</span>), <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
 <script src="popup.js"></script></body></html>

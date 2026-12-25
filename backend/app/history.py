@@ -19,7 +19,10 @@ from .matching import _pick_station, parse_train, type_family
 from .odds import BERLIN, WEEKDAYS
 
 router = APIRouter(prefix="/api/history")
-SOURCE = "Deutsche Bahn arrival data via piebro/deutsche-bahn-data, CC BY 4.0"
+SOURCE = (
+    "Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, "
+    "aggregated by Kurt. https://kurtfaehrt.de/impressum"
+)
 MAX_STOP_ROWS = 1000
 MAX_ROUTE_TRAINS = 100
 LATE = "coalesce({0}.arr_cancelled OR {0}.arr_delay >= {1}, false)"  # a cancelled arrival counts as late

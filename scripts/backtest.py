@@ -22,6 +22,7 @@ import duckdb
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).resolve().parent.parent / "backend")]
 from app.odds import shrunk_rate
 from build_odds import ROOT, download, load_events
+from export_static import CREDIT
 
 MONTHS = ["2025-12"] + [f"2026-{m:02d}" for m in range(1, 11)]  # the backtest keeps its fixed periods
 
@@ -130,7 +131,7 @@ def main() -> None:
         "m_selection": selection_info,
         "plain": plain_info,
         "note": "Late = arrival 20+ min after plan or cancelled at that stop. Odds are base rates, not a forecast.",
-        "source": "piebro/deutsche-bahn-data (Hugging Face), CC BY 4.0",
+        "source": CREDIT,
         "built_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     print(json.dumps(result, indent=1, ensure_ascii=False))

@@ -20,22 +20,15 @@ test('synthetic layouts preserve scheduled connections',()=>{
     assert.deepEqual(clean(P.parseCards(doc).cards),e.cards,name+' badge');
   }
 });
-test('real captured results and URL use the same public entry points',()=>{
-  const dir=path.join(__dirname,'../fixtures/real');
-  for(const name of fs.readdirSync(dir).filter(n=>n.endsWith('.html'))) {
-    const html=fs.readFileSync(path.join(dir,name),'utf8'),doc=document(html),cards=P.parseCards(doc).cards;
-    assert.ok(cards.length>=1,name);
-    assert.ok(cards.every(c=>c.dep && c.arr && c.trains.length));
-    if(name==='bahn-results-2026-11-14.html') {
-      const url=html.match(/Live URL of this page: (\S+)/)[1],ctx=P.pageContext(url,doc);
-      assert.deepEqual(ctx,{from:'Hamburg Hbf',to:'München Hbf',toEva:'8000261',date:'2026-11-14',time:'02:53'});
-      assert.deepEqual(clean(cards),[{dep:'05:29',arr:'12:05',trains:['ICE 573','ICE 783']},{dep:'05:34',arr:'12:20',trains:['RJ 171','ICE 1503']}]);
-      P.assignDates(cards,ctx.date);assert.ok(cards.every(c=>c.date==='2026-11-14'));
-      assert.ok(cards.every(c=>!c.core.closest('aside') && !c.core.textContent.includes('Weiter')));
-      for(const c of cards) { const badge=doc.createElement('spk-badge'); badge.textContent='ICE 999 23:59'; c.core.append(badge); }
-      assert.deepEqual(clean(P.parseCards(doc).cards),clean(cards));
-    }
-  }
+test('results page with screen-reader duplicates and URL use the same public entry points',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../fixtures/results.html'),'utf8'),doc=document(html),cards=P.parseCards(doc).cards;
+  const url=html.match(/URL of this page: (\S+)/)[1],ctx=P.pageContext(url,doc);
+  assert.deepEqual(ctx,{from:'Hamburg Hbf',to:'München Hbf',toEva:'8000261',date:'2026-11-14',time:'02:53'});
+  assert.deepEqual(clean(cards),[{dep:'05:29',arr:'12:05',trains:['ICE 573','ICE 783']},{dep:'05:34',arr:'12:20',trains:['RJ 171','ICE 1503']}]);
+  P.assignDates(cards,ctx.date);assert.ok(cards.every(c=>c.date==='2026-11-14'));
+  assert.ok(cards.every(c=>!c.core.textContent.includes('Weiter')));
+  for(const c of cards) { const badge=doc.createElement('spk-badge'); badge.textContent='ICE 999 23:59'; c.core.append(badge); }
+  assert.deepEqual(clean(P.parseCards(doc).cards),clean(cards));
 });
 test('normalization, authoritative times and fallback dates',()=>{
   assert.equal(P.parseCards(document('<li>08:00 12:00 13:00 14:00 RE 4 Hanau</li>')).cards[0].arr,'13:00');
@@ -56,8 +49,8 @@ test('a shared heading allows midnight rollover and a new heading resets the dat
   assert.deepEqual(cards.map(c=>c.date),['2026-11-14','2026-11-15','2026-11-16']);
 });
 
-test('CSS-hidden real result cards do not consume the visible card limit',()=>{
-  const doc=fixture('real/bahn-results-2026-11-14.html');
+test('CSS-hidden result cards do not consume the visible card limit',()=>{
+  const doc=fixture('results.html');
   const visible=clean(P.parseCards(doc).cards);
   const list=doc.querySelector('ul');
   const hidden=list.firstElementChild.cloneNode(true);

@@ -1,0 +1,38 @@
+<!doctype html>
+<!--
+Made-up results page. It repeats text for screen readers and keeps the buy column inside the card, as results pages do.
+URL of this page: https://www.example.org/search#sts=true&so=Hamburg%20Hbf&zo=M%C3%BCnchen%20Hbf&soid=A%3D1%40O%3DHamburg%20Hbf%40L%3D8002549%40&zoid=A%3D1%40O%3DM%C3%BCnchen%20Hbf%40L%3D8000261%40&soei=8002549&zoei=8000261&hd=2026-11-14T02:53:51&hza=D
+-->
+<html lang="de"><head><meta charset="utf-8"><title>Hinfahrt</title><style>
+body{font:15px/1.4 system-ui,sans-serif;max-width:900px;margin:24px auto}ul{list-style:none;padding:0}.card{display:flex;justify-content:space-between;gap:24px;border:1px solid #ccc;border-radius:8px;padding:16px;margin:0 0 12px}
+h2{margin:0;font-size:20px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.narrow{display:none}.chip{display:inline-block;margin:6px 6px 6px 0;padding:2px 8px;border-radius:4px;background:#eee}.buy{display:flex;align-items:center;gap:8px}
+</style></head><body>
+<ul class="results">
+  <li class="result">
+    <div class="card">
+      <div class="summary">
+        <h2 aria-label="Abfahrt 05:29. Ankunft 12:05."><span aria-hidden="true"><time datetime="05:29">05:29</time></span><span aria-hidden="true">–</span><span aria-hidden="true"><time datetime="12:05">12:05</time></span></h2>
+        <div><span class="sr">Dauer:</span><span class="sr">6 Stunden 36 Minuten</span><span aria-hidden="true">6h 36min</span><span class="wide">1 Umstieg</span><span class="narrow">1 Umst.</span></div>
+        <div class="sr"><p>ab 99,99&nbsp;€</p></div>
+        <div class="route"><div class="sr"><p>Verkehrsmittel</p>Von: Hamburg Hbf</div><div><span class="chip"><span>ICE 573</span></span><span class="chip"><span>ICE 783</span></span></div><div class="sr">Nach: München Hbf</div></div>
+        <div aria-hidden="true"><span class="sr">Von:</span><span>Hamburg Hbf</span><span class="sr">Nach:</span><span>München Hbf</span></div>
+        <button aria-label="öffne Details" aria-expanded="false">Details</button>
+      </div>
+      <div class="buy"><span aria-hidden="true">ab</span><span>99,99&nbsp;€</span><button aria-label="Auswahl: Hamburg Hbf nach München Hbf, Abfahrt 05:29, Ankunft 12:05, Preis ab 99,99&nbsp;€"><span>Weiter</span></button></div>
+    </div>
+  </li>
+  <li class="result">
+    <div class="card">
+      <div class="summary">
+        <h2 aria-label="Abfahrt 05:34. Ankunft 12:20."><span aria-hidden="true"><time datetime="05:34">05:34</time></span><span aria-hidden="true">–</span><span aria-hidden="true"><time datetime="12:20">12:20</time></span></h2>
+        <div><span class="sr">Dauer:</span><span class="sr">6 Stunden 46 Minuten</span><span aria-hidden="true">6h 46min</span><span class="wide">1 Umstieg</span><span class="narrow">1 Umst.</span></div>
+        <div class="sr"><p>ab 89,99&nbsp;€</p></div>
+        <div class="route"><div class="sr"><p>Verkehrsmittel</p>Von: Hamburg Hbf</div><div><span class="chip"><span>RJ 171</span></span><span class="chip"><span>ICE 1503</span></span></div><div class="sr">Nach: München Hbf</div></div>
+        <div aria-hidden="true"><span class="sr">Von:</span><span>Hamburg Hbf</span><span class="sr">Nach:</span><span>München Hbf</span></div>
+        <button aria-label="öffne Details" aria-expanded="false">Details</button>
+      </div>
+      <div class="buy"><span aria-hidden="true">ab</span><span>89,99&nbsp;€</span><button aria-label="Auswahl: Hamburg Hbf nach München Hbf, Abfahrt 05:34, Ankunft 12:20, Preis ab 89,99&nbsp;€"><span>Weiter</span></button></div>
+    </div>
+  </li>
+</ul>
+</body></html>

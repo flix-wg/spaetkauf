@@ -15,6 +15,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 HISTORY = ROOT / "data/history.duckdb"
+CREDIT = "Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, aggregated by Kurt. https://kurtfaehrt.de/impressum"
 COUNTS = ("n", "n_cancel", "ge5", "ge10", "ge15", "ge20", "ge30", "ge45", "ge60", "ge90", "ge120")
 
 
@@ -83,6 +84,7 @@ def test_parquet_parts_under_limit(tmp_path):
     assert parts
     meta = json.loads((tmp_path / "history/meta.json").read_text())
     assert meta["files"] == [p.name for p in parts]
+    assert meta["source"] == CREDIT
     assert all(p.stat().st_size < 20 * 1024 * 1024 for p in parts)
     events = sorted((tmp_path / "history").glob("events-*.parquet"))
     assert events
@@ -157,6 +159,7 @@ def test_legacy_index_lists_no_trains_from_the_timetable_change(tmp_path):
         export_odds(ROOT / "data/odds.sqlite", tmp_path, day)
         full = json.loads((tmp_path / "index-v2.json").read_text())
         assert full["numbers"]
+        assert full["meta"]["source"] == CREDIT
         assert json.loads((tmp_path / "index.json").read_text()) == ({**full, "numbers": {}} if emptied else full)
 
 
@@ -187,6 +190,7 @@ def test_similar_counts_coupled_trains_once_and_skips_excluded_operators(tmp_pat
     meta = json.loads((tmp_path / "similar/meta.json").read_text())
     assert meta["type_rates"] == {"IC": 0, "ICE": 1}  # not deduplicated
     assert meta["rate"] == 0.5
+    assert meta["source"] == CREDIT
 
 
 def test_typescript_estimator_matches_history(tmp_path):

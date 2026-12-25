@@ -216,6 +216,6 @@ export const BACKTEST: Backtest = {
   method: 'shrunk: (k + m * p_parent) / (n + m), m = 50',
   shrinkage_m: 50,
   note: tr('mockLateNote'),
-  source: 'piebro/deutsche-bahn-data (Hugging Face), CC BY 4.0',
+  source: 'Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, aggregated by Kurt. https://kurtfaehrt.de/impressum',
   built_at: '2026-11-13T22:37:24Z',
 }

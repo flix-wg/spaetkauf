@@ -5,7 +5,7 @@
   const badges = new Map();
   const note = {
     lead: msg("lead", "The % is the chance you reach your stop 20+ min late, based on past runs."),
-    rules: [msg("rule20", "20+ min late at your destination (within Germany; 60+ min international): your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."), msg("rule60", "60+ min late: 25 % of the fare back. 120+ min: 50 %. Not under 4 € or for causes outside the railway.")],
+    rules: [msg("rule20", "Once DB shows 20+ min late at your destination (within Germany; 60+ min international), your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."), msg("rule60", "60+ min late: 25 % of the fare back. 120+ min: 50 %. Not under 4 €, and usually not for causes outside the railway.")],
     fineSimilar: msg("fineSimilar", "Kurt’s pick needs a chance of 30 % or more and another train on this page to switch to. Old and new timetable odds can’t be compared, so a page with both gets no pick. A delay already posted when you buy does not count."),
     fine: msg("fine", "The count is the raw runs on that weekday. With few runs, Kurt pulls the % toward this train’s other days, so the two can differ. Kurt’s pick is the likeliest late train (30 % or more) with another train on this page to switch to. A delay already posted when you buy does not count."),
   };

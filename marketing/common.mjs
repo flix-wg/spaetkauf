@@ -1,3 +1,5 @@
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -27,4 +29,20 @@ export async function layout(page, width, height, content) {
   await page.setViewportSize({ width, height })
   await page.setContent(`<!doctype html><meta charset="utf-8"><style>${styles}</style>${content}`)
   await page.evaluate(() => document.fonts.ready)
+}
+
+// Pipes PNG frames to FFmpeg. `draw` gets a function that takes one screenshot and sends it.
+export async function encode(page, fps, args, draw, screenshot) {
+  const ff = spawn(process.env.FFMPEG || 'ffmpeg',
+    ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', ...args], { stdio: ['pipe', 'ignore', 'inherit'] })
+  await once(ff, 'spawn')
+  const done = once(ff, 'close')
+  try {
+    await draw(async () => {
+      if (!ff.stdin.write(await page.screenshot(screenshot))) await once(ff.stdin, 'drain')
+    })
+  } finally {
+    ff.stdin.end()
+  }
+  if ((await done)[0]) throw Error('FFmpeg failed')
 }

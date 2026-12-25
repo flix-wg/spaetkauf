@@ -32,6 +32,7 @@ label[for=server]{display:block;margin-bottom:6px}
 input[type=url]{box-sizing:border-box;width:100%;padding:9px;border:1px solid var(--calm-line);border-radius:8px;font:inherit;background:var(--field);color:var(--ink)}
 .buttons{margin-top:12px}button{background:var(--orange);color:#14161A;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}button.secondary{background:var(--orange-soft);color:var(--orange-text)}
 #error,#message{overflow-wrap:anywhere}#error{color:var(--orange-text)}#error:empty,#message:empty{display:none}
+.welcome .intro{font-size:16px}.facts{margin:16px 0;padding-left:38px}.facts li{margin:8px 0}#done{font-size:16px}#done:focus{outline:none}#consent p{margin:0}
 .status{padding:0 2px;margin-bottom:12px}.status p{margin:2px 0;font-size:13px}
 .page{border-top:1px solid var(--line);padding-top:12px}.page #tab{margin:0 0 8px}
 #sample{list-style:none;padding:0;margin:0 0 8px;font:13px/1.8 ui-monospace,'JetBrains Mono',monospace}#sample:empty{display:none}

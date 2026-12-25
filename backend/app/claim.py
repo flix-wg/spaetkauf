@@ -70,7 +70,7 @@ def compute_claim(price: Decimal | None, delay_min: int | None, switched: bool) 
             "due": True,
             "pct": pct,
             "amount_eur": None,
-            "reason": f"{pct} % of the ticket price is owed. Enter the price to see the amount.",
+            "reason": f"{pct} % of the ticket price is usually owed. Enter the price to see the amount.",
         }
     amount = claim_amount(price, pct)
     if amount < MINIMUM:
@@ -80,8 +80,8 @@ def compute_claim(price: Decimal | None, delay_min: int | None, switched: bool) 
             "amount_eur": None,
             "reason": (
                 f"{pct} % would be {amount:.2f} EUR; DB pays nothing under 4.00 EUR. "
-                "Still yours: the lifted Zugbindung from 20 minutes late, and a full refund "
-                "if you give up the trip at an expected 60+ minutes."
+                "The Zugbindung is still lifted once DB shows 20+ minutes (international trips: 60+), and you "
+                "still get a full refund if you give up the trip at an expected 60+ minutes."
             ),
         }
     return {

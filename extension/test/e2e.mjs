@@ -17,7 +17,7 @@ const data = path.resolve(extension, '../frontend/public/data');
 const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    const [root, local] = pathname.startsWith('/data/') ? [data, pathname.slice(5)] : [fixtures, pathname];
+    const [root, local] = pathname.startsWith('/data/') ? [data, pathname.slice(5)] : [fixtures, pathname.replace('/buchung/fahrplan', '')];
     const file = path.resolve(root, '.' + local);
     if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
     const body = await readFile(file);
@@ -51,6 +51,22 @@ try {
     return { version, matched: outcome.matchedRules.length, fromTab: fromTab.matchedRules.length, value: rules[0]?.action.requestHeaders[0].value };
   });
   assert.deepEqual(match, { version: match.version, matched: 1, fromTab: 0, value: `kurt-extension/${match.version} (+https://github.com/flix-wg/spaetkauf)` });
+  // Nothing is read or requested until the user agrees on the page that opens after install.
+  const welcome = context.pages().find(p => p.url().endsWith('/welcome.html')) || await context.waitForEvent('page', p => p.url().endsWith('/welcome.html'));
+  const requests = [];
+  context.on('request', request => { if (/\/data\/|transitous/.test(request.url())) requests.push(request.url()); });
+  const before = await context.newPage();
+  const search = '/buchung/fahrplan/e2e.html#sts=true&so=Frankfurt(Main)Hbf&zo=M%C3%BCnchen%20Hbf&hd=2026-11-21T05:00:00';
+  await before.goto(base + search);
+  await before.waitForTimeout(3000);
+  assert.equal(await before.locator('spk-badge').count(), 0);
+  assert.deepEqual(requests, []);
+  assert.deepEqual(await worker.evaluate(async () => Object.keys(await chrome.storage.session.get())), []);
+  await before.close();
+  await welcome.setViewportSize({ width: 720, height: 560 });
+  await welcome.screenshot({ path: path.join(shots, 'x-welcome.png') });
+  await welcome.getByRole('button', { name: 'Agree and turn on Kurt' }).click();
+  await welcome.getByText('Kurt is on.').waitFor();
   const options = await context.newPage();
   await options.goto(`chrome-extension://${id}/src/options.html`);
   await options.locator('#advanced summary').click();
@@ -58,7 +74,7 @@ try {
   await options.getByRole('button', { name: 'Save', exact: true }).click();
   await options.getByText('Saved', { exact: true }).waitFor();
   const page = await context.newPage();
-  await page.goto(base + '/e2e.html#sts=true&so=Frankfurt(Main)Hbf&zo=M%C3%BCnchen%20Hbf&hd=2026-11-21T05:00:00');
+  await page.goto(base + search);
   await page.waitForFunction(() => document.querySelectorAll('spk-badge').length === 5);
   assert.equal(await page.locator('spk-badge').count(), 5);
   // No card has a backup arriving within 20 minutes of it, so there is no pick yet.
@@ -122,16 +138,27 @@ try {
   await options.screenshot({ path: path.join(shots, 'x-options.png') });
   await options.locator('#onTime').uncheck();
   await page.waitForFunction(selector => !document.querySelector('spk-badge' + selector) && document.querySelectorAll('spk-badge').length === 6, onTime);
-  const realFile = 'real/bahn-results-2026-11-14.html';
-  const html = await readFile(path.join(fixtures, realFile), 'utf8');
+  // Off: the odds disappear and neither the page nor the popup sends a request.
+  await popup.locator('#enabled').uncheck();
+  await page.waitForFunction(() => !document.querySelector('spk-badge'));
+  assert.equal(await popup.locator('#health').innerText(), 'Extension disabled');
+  requests.length = 0;
+  await page.reload();
+  await page.waitForTimeout(2000);
+  assert.equal(await page.locator('spk-badge').count(), 0);
+  assert.deepEqual(requests, []);
+  await popup.locator('#enabled').check();
+  await page.locator('spk-badge').first().waitFor();
+  const resultsFile = 'results.html';
+  const html = await readFile(path.join(fixtures, resultsFile), 'utf8');
   const header = html.match(/<!--[\s\S]*?-->/)?.[0] || '';
   const hash = header.match(/#[^\s<>"']+/)?.[0];
-  assert(hash, 'Saved real fixture header must contain search hash');
-  await page.goto(base + '/' + realFile + hash);
+  assert(hash, 'Fixture header must contain the search hash');
+  await page.goto(base + '/buchung/fahrplan/' + resultsFile + hash);
   await page.locator('spk-badge').first().waitFor({ timeout: 30000 });
   assert(await page.locator('spk-badge').count() >= 1);
-  await page.screenshot({ path: path.join(shots, 'x-real.png'), fullPage: true });
-  console.log(`Passed: Transitous User-Agent rule, 6 badges from static odds after appending and replacing cards, on-time pill on and off, no duplicate badges, Kurt once a backup appears, booking controls, popup, options, real fixture and service-worker server access. Screenshots: ${shots}`);
+  await page.screenshot({ path: path.join(shots, 'x-duplicates.png'), fullPage: true });
+  console.log(`Passed: Transitous User-Agent rule, 6 badges from static odds after appending and replacing cards, on-time pill on and off, no duplicate badges, Kurt once a backup appears, booking controls, popup, options, consent first, screen-reader duplicates and service-worker server access. Screenshots: ${shots}`);
 } finally {
   await context?.close();
   await new Promise(resolve => server.close(resolve));

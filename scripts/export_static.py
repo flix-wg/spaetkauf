@@ -26,6 +26,10 @@ CUTOFF = date.fromisoformat(json.loads((ROOT / "frontend/src/core/timetable.json
 # excludedOperator() in frontend/src/core/matching.ts
 EXCLUDED_TYPES = ("FLX", "WB", "ES", "EST", "EUR")
 MIN_RUNS = 10
+CREDIT = (
+    "Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, "
+    "aggregated by Kurt. https://kurtfaehrt.de/impressum"
+)
 
 
 def write_json(path, value):
@@ -67,7 +71,7 @@ def export_odds(source, out, build_date):
         ):
             stations.setdefault(key, {"eva": eva.lstrip("0"), "name": names[key]})
         index = {
-            "meta": dict(db.execute("SELECT key, value FROM meta")),
+            "meta": {**dict(db.execute("SELECT key, value FROM meta")), "source": CREDIT},
             "numbers": numbers,
             "type_rates": type_rates,
             "stations": stations,
@@ -123,7 +127,8 @@ def export_history(source, out):
             )
             export_part(db, query, out / f"events-{month}.parquet", count)
         write_json(out / "meta.json", {
-            **{k: meta[k] for k in ("date_from", "date_to", "source")},
+            **{k: meta[k] for k in ("date_from", "date_to")},
+            "source": CREDIT,
             "files": sorted(p.name for p in out.glob("*.parquet")),
         })
 
@@ -212,6 +217,7 @@ def export_similar(source, out):
         """).fetchall()
     write_json(out / "meta.json", {
         **{k: meta[k] for k in ("date_from", "date_to")},
+        "source": CREDIT,
         "rate": sum(k for _, k, _ in rates) / sum(n for _, _, n in rates),
         "type_rates": {kind: k / n for kind, k, n in rates},
     })

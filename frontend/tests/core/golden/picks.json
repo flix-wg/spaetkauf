@@ -1222,7 +1222,7 @@
         "due": true,
         "pct": 25,
         "amount_eur": null,
-        "reason": "25 % of the ticket price is owed. Enter the price to see the amount."
+        "reason": "25 % of the ticket price is usually owed. Enter the price to see the amount."
       }
     },
     {
@@ -1248,7 +1248,7 @@
         "due": false,
         "pct": 25,
         "amount_eur": null,
-        "reason": "25 % would be 2.50 EUR; DB pays nothing under 4.00 EUR. Still yours: the lifted Zugbindung from 20 minutes late, and a full refund if you give up the trip at an expected 60+ minutes."
+        "reason": "25 % would be 2.50 EUR; DB pays nothing under 4.00 EUR. The Zugbindung is still lifted once DB shows 20+ minutes (international trips: 60+), and you still get a full refund if you give up the trip at an expected 60+ minutes."
       }
     },
     {
@@ -1313,7 +1313,7 @@
         "due": false,
         "pct": 25,
         "amount_eur": null,
-        "reason": "25 % would be 3.25 EUR; DB pays nothing under 4.00 EUR. Still yours: the lifted Zugbindung from 20 minutes late, and a full refund if you give up the trip at an expected 60+ minutes."
+        "reason": "25 % would be 3.25 EUR; DB pays nothing under 4.00 EUR. The Zugbindung is still lifted once DB shows 20+ minutes (international trips: 60+), and you still get a full refund if you give up the trip at an expected 60+ minutes."
       }
     },
     {

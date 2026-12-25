@@ -32,7 +32,8 @@ export function httpOddsSource(base: string, init: RequestInit = {}, timeoutMs =
   function read<T>(path: string, missing = false): Promise<T> {
     const cached = memo.get(path)
     if (cached) return cached as Promise<T>
-    const request = fetch(`${base}/odds/${path}`, { ...init, signal: AbortSignal.timeout(timeoutMs) }).then(async response => {
+    const timeout = AbortSignal.timeout(timeoutMs)
+    const request = fetch(`${base}/odds/${path}`, { ...init, signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout }).then(async response => {
       if (missing && !response.ok) {
         if (response.status !== 404) memo.delete(path)
         return null as T

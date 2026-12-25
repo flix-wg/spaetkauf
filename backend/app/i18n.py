@@ -18,8 +18,10 @@ def lang_from(request: Request) -> str:
 
 
 STRINGS = {
-    "Deutsche Bahn arrival data via piebro/deutsche-bahn-data, CC BY 4.0":
-        "Ankunftsdaten der Deutschen Bahn über piebro/deutsche-bahn-data, CC BY 4.0",
+    "Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, "
+    "aggregated by Kurt. https://kurtfaehrt.de/impressum":
+        "Deutsche Bahn (DB InfraGO, Timetables-API) über piebro/deutsche-bahn-data, CC BY 4.0, "
+        "zusammengefasst von Kurt. https://kurtfaehrt.de/impressum",
     "Ticket unlocked": "Zugbindung aufgehoben",
     "25 % back": "25 % zurück",
     "50 % back": "50 % zurück",
@@ -80,14 +82,14 @@ def text(value: str, lang: str) -> str:
          + (" (keine Daten für FlixTrain-Abschnitte)" if m[3] else "") + "."),
         (r"Under 60 minutes late \((-?\d+) min\): no compensation is due\.",
          lambda m: f"Unter 60 Minuten verspätet ({m[1]} Min.): keine Entschädigung."),
-        (r"(\d+) % of the ticket price is owed\. Enter the price to see the amount\.",
-         lambda m: f"Du hast Anspruch auf {m[1]} % des Ticketpreises. Gib den Preis für den Betrag ein."),
+        (r"(\d+) % of the ticket price is usually owed\. Enter the price to see the amount\.",
+         lambda m: f"Meist hast du Anspruch auf {m[1]} % des Ticketpreises. Gib den Preis für den Betrag ein."),
         (r"(\d+) min late: (\d+) % of ([\d.]+) EUR, rounded up to 5 cents\.",
          lambda m: f"{m[1]} Min. verspätet: {m[2]} % von {money(m[3])}, auf 5 Cent aufgerundet."),
         (r"(\d+) % would be ([\d.]+) EUR; DB pays nothing under 4.00 EUR\. .*",
          lambda m: f"{m[1]} % wären {money(m[2])}; unter 4,00 € zahlt die DB nichts aus. "
-         "Die aufgehobene Zugbindung ab 20 Minuten und die volle Erstattung bei "
-         "Reiseverzicht ab erwarteten 60 Minuten gelten trotzdem."),
+         "Die Zugbindung entfällt trotzdem, sobald die DB 20+ Minuten anzeigt (Ausland: 60+), und bei "
+         "Reiseverzicht ab erwarteten 60 Minuten bekommst du den vollen Preis zurück."),
         (r"Replay of data recorded on (.*); observation times are playback times\.",
          lambda m: f"Wiedergabe aufgezeichneter Daten vom {m[1]}; Beobachtungszeiten sind Wiedergabezeiten."),
         (r"A strike is announced for this day;.*",

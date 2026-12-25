@@ -15,7 +15,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url)
   if (event.request.mode === 'navigate' && url.origin === self.location.origin
       && url.pathname !== '/' && !getCacheKeyForURL(url.origin + url.pathname)
-      && !/^\/(?:data|duckdb)\//.test(url.pathname) && url.pathname !== ADDON_ZIP) {
+      && !/^\/(?:data|duckdb)\//.test(url.pathname) && url.pathname !== '/licenses.txt' && url.pathname !== ADDON_ZIP) {
     event.respondWith(appShell({ event, request: event.request, url }))
   }
 })

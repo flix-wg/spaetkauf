@@ -75,7 +75,7 @@ jobs:
               assert "FAQPage" in (dist / page).read_text(), page
           for page in ("404.html", "app.html", "impressum.html", "datenschutz.html"):
               assert "noindex" in (dist / page).read_text(), page
-          for name in ("sitemap.xml", "llms.txt", "robots.txt", "_redirects", "og.png", "og-en.png", "favicon.ico"):
+          for name in ("sitemap.xml", "llms.txt", "licenses.txt", "robots.txt", "_redirects", "og.png", "og-en.png", "favicon.ico"):
               assert (dist / name).stat().st_size, name
           assert "impressum" not in (dist / "sitemap.xml").read_text()
           robots = (dist / "robots.txt").read_text()
@@ -138,6 +138,7 @@ jobs:
           VITE_OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
           VITE_OPERATOR_EMAIL: ${{ vars.OPERATOR_EMAIL }}
           VITE_OPERATOR_LINKEDIN: ${{ vars.OPERATOR_LINKEDIN }}
+          VITE_ANALYTICS_TOKEN: ${{ vars.ANALYTICS_TOKEN }}
         run: |
           python3 - <<'PYTHON'
           import os
@@ -170,6 +171,7 @@ jobs:
           VITE_OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
           VITE_OPERATOR_EMAIL: ${{ vars.OPERATOR_EMAIL }}
           VITE_OPERATOR_LINKEDIN: ${{ vars.OPERATOR_LINKEDIN }}
+          VITE_ANALYTICS_TOKEN: ${{ vars.ANALYTICS_TOKEN }}
       - run: npm ci
         working-directory: extension
       - run: bash scripts/build_extension_zip.sh

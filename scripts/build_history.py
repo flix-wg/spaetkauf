@@ -26,6 +26,7 @@ import duckdb
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_odds
 from build_odds import load_events
+from export_static import CREDIT
 
 from app.matching import LONG_DISTANCE_TYPES, station_key
 
@@ -98,7 +99,7 @@ def main() -> None:
     con.execute("CREATE TABLE out.events AS SELECT * FROM ev ORDER BY train_id, stop_id, day, arr_planned, "
                 "dep_planned")  # fmt: skip
     meta = {
-        "source": "piebro/deutsche-bahn-data (Hugging Face), CC BY 4.0",
+        "source": CREDIT,
         "files": ",".join(f.name for f in files),
         "date_from": str(date_range[0]), "date_to": str(date_range[1]),
         "train_types": ",".join(LONG_DISTANCE_TYPES),

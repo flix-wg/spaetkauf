@@ -2,7 +2,8 @@ import { getLang } from './i18n-core.ts'
 
 // German for the English text the core returns, ported from backend i18n.py (strings the static core can produce).
 const STRINGS: Record<string, string> = {
-  'Deutsche Bahn arrival data via piebro/deutsche-bahn-data, CC BY 4.0': 'Ankunftsdaten der Deutschen Bahn über piebro/deutsche-bahn-data, CC BY 4.0',
+  'Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, aggregated by Kurt. https://kurtfaehrt.de/impressum':
+    'Deutsche Bahn (DB InfraGO, Timetables-API) über piebro/deutsche-bahn-data, CC BY 4.0, zusammengefasst von Kurt. https://kurtfaehrt.de/impressum',
   'Ticket unlocked': 'Zugbindung aufgehoben',
   '25 % back': '25 % zurück',
   '50 % back': '50 % zurück',
@@ -36,10 +37,10 @@ const PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) of (\d+) connections have too little history for odds\.$/, m =>
     `${m[1]} von ${m[2]} Verbindungen haben zu wenige vergangene Fahrten für eine Chance.`],
   [/^Under 60 minutes late \((-?\d+) min\): no compensation is due\.$/, m => `Unter 60 Minuten verspätet (${m[1]} Min.): keine Entschädigung.`],
-  [/^(\d+) % of the ticket price is owed\. Enter the price to see the amount\.$/, m => `Du hast Anspruch auf ${m[1]} % des Ticketpreises. Gib den Preis für den Betrag ein.`],
+  [/^(\d+) % of the ticket price is usually owed\. Enter the price to see the amount\.$/, m => `Meist hast du Anspruch auf ${m[1]} % des Ticketpreises. Gib den Preis für den Betrag ein.`],
   [/^(\d+) min late: (\d+) % of ([\d.]+) EUR, rounded up to 5 cents\.$/, m => `${m[1]} Min. verspätet: ${m[2]} % von ${money(m[3])}, auf 5 Cent aufgerundet.`],
   [/^(\d+) % would be ([\d.]+) EUR; DB pays nothing under 4.00 EUR\. .*$/, m => `${m[1]} % wären ${money(m[2])}; unter 4,00 € zahlt die DB nichts aus. ` +
-    'Die aufgehobene Zugbindung ab 20 Minuten und die volle Erstattung bei Reiseverzicht ab erwarteten 60 Minuten gelten trotzdem.'],
+    'Die Zugbindung entfällt trotzdem, sobald die DB 20+ Minuten anzeigt (Ausland: 60+), und bei Reiseverzicht ab erwarteten 60 Minuten bekommst du den vollen Preis zurück.'],
   [/^Unknown station: (.*)$/, m => `Unbekannter Bahnhof: ${m[1]}`],
   [/^No history for (.*)$/, m => `Keine vergangenen Fahrten für ${m[1]}`],
   [/^'(.*)' is not a train like 'ICE 1103'$/, m => `„${m[1]}“ ist keine Zugnummer wie „ICE 1103“`],

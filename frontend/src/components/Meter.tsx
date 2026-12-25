@@ -1,4 +1,4 @@
-import { tx } from '../i18n-core'
+import { tr, tx } from '../i18n-core'
 import type { Threshold } from '../api'
 import { eur } from '../format'
 
@@ -26,7 +26,7 @@ export function Meter({ delay, thresholds }: { delay: number; thresholds: Thresh
             style={i === thresholds.length - 1 ? undefined : { left: POS(t.at) }}
           >
             <span className={`font-mono text-[13px] font-bold lg:text-[20px] ${t.reached ? '' : 'opacity-90'}`}>+{t.at}</span>
-            <span className="text-[11px] leading-tight lg:text-[16px] lg:font-semibold">{t.amount_eur !== null ? eur(t.amount_eur) : t.label}</span>
+            <span className="text-[11px] leading-tight lg:text-[16px] lg:font-semibold">{t.amount_eur !== null ? eur(t.amount_eur) : t.at === 20 ? tr('trainBinding') : t.label}</span>
           </div>
         ))}
       </div>

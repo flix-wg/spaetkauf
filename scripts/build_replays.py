@@ -14,12 +14,13 @@ from zoneinfo import ZoneInfo
 
 import duckdb
 
+from export_static import CREDIT
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "replays.json"
 MONTHS = ["2026-09", "2026-10"]
 BERLIN = ZoneInfo("Europe/Berlin")
-ATTRIBUTION = "Delay history: piebro/deutsche-bahn-data (CC BY 4.0)."
 
 # (type, number, date of boarding, boarding stop, alighting stop). Coupled trains (e.g. ICE 844 and
 # ICE 854 on 2026-10-30 share a run) are listed once.
@@ -96,7 +97,7 @@ def main() -> None:
         out.append(run)
         print(run["train"], day, board, "->", alight, [s["delay_min"] for s in stops])
     OUT.write_text(
-        json.dumps({"attribution": ATTRIBUTION, "runs": out}, ensure_ascii=False, indent=1) + "\n"
+        json.dumps({"attribution": CREDIT, "runs": out}, ensure_ascii=False, indent=1) + "\n"
     )
     print(f"wrote {OUT} ({OUT.stat().st_size} bytes)")
 

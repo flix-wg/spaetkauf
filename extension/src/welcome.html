@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-i18n="welcomeTitle">Turn on Kurt</title><link rel="stylesheet" href="ui.css"></head>
+<body class="options welcome">
+<header class="brand"><img src="../icons/48.png" alt=""><h1 data-i18n="welcomeTitle">Turn on Kurt</h1></header>
+<main id="ask">
+  <p class="intro" data-i18n="welcomeIntro">Kurt shows on bahn.de how likely a train is to arrive 20+ minutes late. For that, it needs the following:</p>
+  <ul class="panel facts">
+    <li data-i18n="welcomeReads">Kurt reads the connections on bahn.de results pages.</li>
+    <li data-i18n="welcomeTransitous">Transitous, an independent timetable service, gets your start, destination, date, time and IP address, plus a label for the extension that is the same for everyone.</li>
+    <li data-i18n="welcomeServer">Kurt’s server sees your IP address and which trains and stations you look up.</li>
+    <li data-i18n="welcomeSync">If Chrome sync is on, Google syncs your Kurt settings.</li>
+    <li data-i18n="welcomeNever">Kurt doesn’t sell any of it and shows no ads.</li>
+  </ul>
+  <p class="buttons"><button id="agree" type="button" data-i18n="welcomeAgree">Agree and turn on Kurt</button> <button id="later" class="secondary" type="button" data-i18n="welcomeLater">Not now</button></p>
+  <p class="muted small"><a href="https://kurtfaehrt.de/datenschutz" target="_blank" rel="noopener" data-i18n="privacyPolicy">Privacy policy (in German)</a></p>
+</main>
+<p id="done" role="status" tabindex="-1" hidden data-i18n="welcomeDone">Kurt is on. Search for a trip on bahn.de. If results are already open, reload the page.</p>
+<script src="welcome.js"></script></body></html>

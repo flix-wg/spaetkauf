@@ -30,7 +30,7 @@
     "message": "Auf Standard zurücksetzen"
   },
   "privacy": {
-    "message": "Kurt (oder dein eigener Server) sieht deine IP-Adresse und welche Dateien du lädst. Transitous erhält deine IP-Adresse, deine Suche und eine für alle gleiche Kennung der Erweiterung. Google gleicht Einstellungen ab, wenn Sync aktiv ist."
+    "message": "Kurt (oder dein eigener Server) sieht deine IP-Adresse und welche Züge und Bahnhöfe du nachschlägst. Transitous erhält deine IP-Adresse, deine Suche und eine Kennung der Erweiterung, die bei allen gleich ist. Google gleicht Einstellungen ab, wenn Sync aktiv ist."
   },
   "unreachable": {
     "message": "Nicht erreichbar: keine Chancen, bis der Server wieder da ist"
@@ -81,10 +81,10 @@
     "message": "Die Prozentzahl ist die Chance, dass du deinen Halt 20+ Min. zu spät erreichst, anhand vergangener Fahrten."
   },
   "rule20": {
-    "message": "20+ Min. Verspätung am Ziel (innerhalb Deutschlands; Ausland: 60+ Min.): Die Zugbindung ist aufgehoben. Nimm einen anderen zugelassenen DB-Zug. Bei Partnerzügen: erst prüfen, ob dein Ticket gilt."
+    "message": "Sobald die DB 20+ Min. Verspätung am Ziel anzeigt (innerhalb Deutschlands; Ausland: 60+ Min.), ist die Zugbindung aufgehoben. Nimm einen anderen zugelassenen DB-Zug. Bei Partnerzügen: erst prüfen, ob dein Ticket gilt."
   },
   "rule60": {
-    "message": "60+ Min. verspätet: 25 % des Fahrpreises zurück. Ab 120 Min.: 50 %. Nicht unter 4 € und nicht bei Ursachen außerhalb der Bahn."
+    "message": "60+ Min. verspätet: 25 % des Fahrpreises zurück. Ab 120 Min.: 50 %. Nicht unter 4 € und meist nicht bei Ursachen außerhalb der Bahn."
   },
   "fine": {
     "message": "Die Anzahl zählt vergangene Fahrten an diesem Wochentag. Bei wenigen Fahrten passt Kurt die Chance an die anderen Tage dieses Zugs an. Kurts Tipp ist der Zug mit der höchsten Verspätungschance (ab 30 %), für den es hier einen Ersatzzug gibt. Eine beim Kauf schon angekündigte Verspätung zählt nicht."
@@ -512,5 +512,50 @@
   },
   "fineSimilar": {
     "message": "Kurts Tipp braucht eine Chance ab 30 % und einen anderen Zug auf dieser Seite, auf den du wechseln kannst. Chancen aus altem und neuem Fahrplan lassen sich nicht vergleichen. Stehen beide auf einer Seite, gibt es keinen Tipp. Eine beim Kauf schon angezeigte Verspätung zählt nicht."
+  },
+  "welcomeTitle": {
+    "message": "Kurt einschalten"
+  },
+  "welcomeIntro": {
+    "message": "Kurt zeigt auf bahn.de, wie wahrscheinlich ein Zug 20+ Minuten zu spät ankommt. Dafür passiert Folgendes:"
+  },
+  "welcomeReads": {
+    "message": "Kurt liest die Verbindungen auf den Ergebnisseiten von bahn.de."
+  },
+  "welcomeTransitous": {
+    "message": "Transitous, ein unabhängiger Fahrplandienst, erhält Start, Ziel, Datum, Uhrzeit und deine IP-Adresse, dazu eine Kennung der Erweiterung, die bei allen gleich ist."
+  },
+  "welcomeServer": {
+    "message": "Kurts Server sieht deine IP-Adresse und welche Züge und Bahnhöfe du nachschlägst."
+  },
+  "welcomeSync": {
+    "message": "Ist in Chrome die Synchronisierung an, gleicht Google deine Kurt-Einstellungen ab."
+  },
+  "welcomeNever": {
+    "message": "Kurt verkauft nichts davon und zeigt keine Werbung."
+  },
+  "welcomeAgree": {
+    "message": "Einverstanden, Kurt einschalten"
+  },
+  "welcomeLater": {
+    "message": "Nicht jetzt"
+  },
+  "welcomeDone": {
+    "message": "Kurt ist an. Such auf bahn.de eine Verbindung. Sind dort schon Ergebnisse offen, lade die Seite neu."
+  },
+  "privacyPolicy": {
+    "message": "Datenschutzerklärung"
+  },
+  "consentNeeded": {
+    "message": "Kurt wartet auf dein OK"
+  },
+  "consentOpen": {
+    "message": "Ansehen, was Kurt braucht"
+  },
+  "dataLabel": {
+    "message": "Daten:"
+  },
+  "dataChanged": {
+    "message": "von Kurt zusammengefasst"
   }
 }

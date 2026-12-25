@@ -60,8 +60,8 @@ test('closed badge stays outside interactive controls and clears after removal',
 test('content retries failed odds on its own and caches success', async () => {
   const fs = require('node:fs');
   const vm = require('node:vm');
-  const dom = new JSDOM('<body><li>10:00 12:00 ICE 1 Delay</li></body>', { url: 'https://example.test/#zo=Munich&hd=2026-11-14T10:00' });
-  let scheduled, changed, navigate, finish, calls = 0, renders = 0, clears = 0;
+  const dom = new JSDOM('<body><li>10:00 12:00 ICE 1 Delay</li></body>', { url: 'https://example.test/buchung/fahrplan/suche#zo=Munich&hd=2026-11-14T10:00' });
+  let scheduled, changed, navigate, finish, stored, on = true, calls = 0, renders = 0, clears = 0;
   const messages = [];
   const context = {
     document: dom.window.document, location: dom.window.location,
@@ -81,7 +81,7 @@ test('content retries failed odds on its own and caches success', async () => {
         }
         return {};
       } },
-      storage: { local: { async get(defaults) { return defaults; } }, sync: { async get(defaults) { return defaults; } }, onChanged: { addListener() {} } }
+      storage: { local: { async get() { return { consent: true, enabled: on }; } }, sync: { async get(defaults) { return defaults; } }, onChanged: { addListener(fn) { stored = fn; } } }
     }
   };
   vm.runInNewContext(fs.readFileSync(require.resolve('../src/content.js'), 'utf8'), context);
@@ -106,7 +106,23 @@ test('content retries failed odds on its own and caches success', async () => {
   await flush();
   assert.equal(renders, 3);
   assert.equal(messages.filter(m => m.type === 'odds').at(-1).body.to, 'Berlin');
-
+  // Outside the timetable pages nothing is read; the odds come back with the next search.
+  let reads = 0;
+  context.SpkParse = { ...globalThis.SpkParse, parseCards(root) { reads++; return globalThis.SpkParse.parseCards(root); } };
+  dom.window.history.pushState({}, '', '/konto#zo=Berlin');
+  const pending = scheduled;
+  scheduled = undefined;
+  pending(); await flush(); // a change on the old page, before the interval sees the new address
+  navigate(); await flush();
+  assert.equal(scheduled, undefined);
+  assert.equal(reads, 0);
+  dom.window.history.pushState({}, '', '/buchung/fahrplan/suche#zo=Berlin&hd=2026-11-14T10:00');
+  navigate(); scheduled(); await flush();
+  assert.equal(reads, 1);
+  // Switched off in the popup.
+  on = false;
+  await stored({ enabled: { newValue: false } }, 'local'); await flush();
+  assert.equal(messages.at(-1).status.count, 0);
 });
 
 test('German runtime messages translate interpolated odds and missing-history states', () => {

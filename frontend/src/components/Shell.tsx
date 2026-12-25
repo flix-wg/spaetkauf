@@ -10,6 +10,8 @@ import { SourcesSheet, BacktestSheet } from './InfoSheets'
 import { AddonSheet } from './Addon'
 import { useSheet } from '../sheets'
 import { MOCK } from '../api'
+import { statsOffered, useStatsChoice } from '../stats'
+import { StatsBar } from './StatsBar'
 
 function useMedia(q: string) {
   const [m, setM] = useState(() => window.matchMedia(q).matches)
@@ -173,6 +175,7 @@ export function Shell() {
   useT()
   const desk = useMedia('(min-width: 1024px)')
   const { current, close } = useSheet()
+  const asking = useStatsChoice() === null && statsOffered()
   const sheets = (
     <>
       {current === 'settings' && <Sheet title={tr('settings')} onClose={close}><Settings /></Sheet>}
@@ -197,12 +200,13 @@ export function Shell() {
     return (
       <div className="desk-fit relative flex h-dvh w-full overflow-hidden bg-page">
         <SideNav />
-        <main className="scroll-y min-h-0 min-w-0 flex-1">
+        <main className={`scroll-y min-h-0 min-w-0 flex-1 ${asking ? 'pb-60' : ''}`}>
           <div className="mx-auto w-full max-w-[1680px]">
             <Outlet />
             <Footer />
           </div>
         </main>
+        {asking && <StatsBar className="absolute bottom-6 right-6 z-10 w-[340px] rounded-[22px] border border-line p-5 shadow-[0_10px_30px_var(--color-shadow)]" />}
         {sheets}
       </div>
     )
@@ -214,6 +218,7 @@ export function Shell() {
           <Outlet />
           <Footer />
         </main>
+        {asking && <StatsBar className="shrink-0 border-t border-line px-5 pb-4 pt-3.5" />}
         <Nav />
       </div>
       {sheets}
