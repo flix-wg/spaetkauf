@@ -18,6 +18,8 @@ const userAgent = chrome.declarativeNetRequest.updateSessionRules({
     condition: { requestDomains: ['api.transitous.org'], initiatorDomains: [chrome.runtime.id], tabIds: [chrome.tabs.TAB_ID_NONE], resourceTypes: ['xmlhttprequest'] }
   }]
 });
+// Nothing is read on bahn.de and no request is sent until the user agrees on the welcome page.
+const consented = async () => (await chrome.storage.local.get({ consent: false })).consent === true;
 async function settings() {
   const config = await chrome.storage.sync.get({ enabled: true, server: DEFAULT_SERVER });
   if (LEGACY_SERVERS.includes(config.server)) {
@@ -64,6 +66,7 @@ async function handle(message, sender) {
     }
     return { ok: true };
   }
+  if (!await consented()) return { ok: false, status: 0, consent: false, error: msg("consentNeeded", "Kurt is waiting for your OK") };
   const config = await settings();
   const savedServer = serverURL(config.server);
   const permitted = await chrome.permissions.contains({ origins: [savedServer + '/*'] });
@@ -100,5 +103,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   handle(message, sender).then(respond, error => respond({ ok: false, status: 0, error: error.message }));
   return true;
 });
-chrome.runtime.onInstalled.addListener(() => { chrome.storage.local.remove(['specs', 'failures']); settings(); });
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  chrome.storage.local.remove(['specs', 'failures']);
+  settings();
+  if (['install', 'update'].includes(reason) && !await consented()) chrome.tabs.create({ url: chrome.runtime.getURL('src/welcome.html') });
+});
 chrome.tabs.onRemoved.addListener(tabId => { chrome.storage.session.remove('tab:' + tabId); });

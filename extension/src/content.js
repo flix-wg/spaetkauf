@@ -2,7 +2,7 @@
   'use strict';
   const msg = (key, fallback, ...values) => globalThis.chrome?.i18n?.getMessage(key, values.map(String)) || fallback.replace(/\$(\d+)/g, (_, n) => String(values[Number(n) - 1] ?? ''));
 
-  let enabled = true;
+  let enabled = false;
   let timer;
   let retry;
   let pendingSince = null;
@@ -91,11 +91,23 @@
       return !nodes.length || nodes.some(node => node.nodeType !== 1 || node.localName !== 'spk-badge');
     })) schedule();
   });
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   addEventListener('hashchange', schedule);
+  // Off until the user agrees on the welcome page: the page is neither read nor watched.
+  async function allowed() {
+    const [{ consent }, config] = await Promise.all([chrome.storage.local.get({ consent: false }), chrome.storage.sync.get({ enabled: true })]);
+    return consent === true && config.enabled !== false;
+  }
+  async function start() {
+    enabled = await allowed();
+    if (!enabled) return;
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    schedule();
+  }
   chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.consent) return void start();
     if (area !== 'sync') return;
-    if (changes.enabled) enabled = changes.enabled.newValue !== false;
+    if (changes.enabled?.newValue === false) enabled = false;
+    else if (changes.enabled) return void start();
     if (changes.enabled || changes.server || changes.showOnTime || changes.onTimeScope) {
       generation++;
       lastKey = null;
@@ -109,5 +121,5 @@
       } else schedule();
     }
   });
-  chrome.storage.sync.get({ enabled: true }).then(config => { enabled = config.enabled; schedule(); });
+  start();
 })();

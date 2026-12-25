@@ -129,7 +129,7 @@ test('saved legacy default migrates once while custom origins stay unchanged',as
 });
 
 test('ungranted synced server falls back without changing the saved origin',async()=>{
-  let granted=false, requested, listener;
+  let agreed=false, granted=false, requested, listener;
   const saved='http://localhost:5710';
   const context=vm.createContext({URL, setTimeout, clearTimeout, importScripts(){},
     KurtOdds:{httpOddsSource:server=>{requested=server;return {index:async()=>({meta:{}})};}},
@@ -138,10 +138,13 @@ test('ungranted synced server falls back without changing the saved origin',asyn
       declarativeNetRequest:{updateSessionRules:async()=>{}},
       runtime:{id:'test',getManifest:()=>({version:'1'}),onMessage:{addListener(fn){listener=fn;}},onInstalled:{addListener(){}}},
       tabs:{TAB_ID_NONE:-1,onRemoved:{addListener(){}}},
-      storage:{sync:{get:async defaults=>({...defaults,server:saved}),set:async()=>assert.fail('must retain saved origin')}},
+      storage:{local:{get:async()=>({consent:agreed})},sync:{get:async defaults=>({...defaults,server:saved}),set:async()=>assert.fail('must retain saved origin')}},
     }});
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/sw.js'),'utf8'),context);
   const send=()=>new Promise(resolve=>listener({type:'health'},{},resolve));
+  assert.equal((await send()).consent,false);
+  assert.equal(requested,undefined,'no request before the user agrees');
+  agreed=true;
   assert.equal((await send()).fallback,true);
   assert.equal(requested,'https://kurtfaehrt.de/data');
   granted=true;

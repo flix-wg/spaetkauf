@@ -5,6 +5,10 @@ for (const element of document.querySelectorAll('[data-i18n]')) element.textCont
 
 (async () => {
   const config = await chrome.storage.sync.get({ enabled: true, server: 'https://kurtfaehrt.de' });
+  const { consent } = await chrome.storage.local.get({ consent: false });
+  document.getElementById('consent').hidden = consent;
+  document.getElementById('main').hidden = !consent;
+  if (!consent) return;
   const toggle = document.getElementById('enabled');
   toggle.checked = config.enabled;
   toggle.addEventListener('change', () => chrome.storage.sync.set({ enabled: toggle.checked }));

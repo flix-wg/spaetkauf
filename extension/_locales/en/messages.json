@@ -30,7 +30,7 @@
     "message": "Reset to default"
   },
   "privacy": {
-    "message": "Kurt (or your own server) sees your IP address and which files you load. Transitous gets your IP address, your search and an extension identifier that is the same for everyone. Google syncs settings if sync is on."
+    "message": "Kurt (or your own server) sees your IP address and which trains and stations you look up. Transitous gets your IP address, your search and an extension identifier that is the same for everyone. Google syncs settings if sync is on."
   },
   "unreachable": {
     "message": "Unreachable: no odds until the server is back"
@@ -84,7 +84,7 @@
     "message": "20+ min late at your destination (within Germany; 60+ min international): your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."
   },
   "rule60": {
-    "message": "60+ min late: 25 % of the fare back. 120+ min: 50 %. Not under 4 € or for causes outside the railway."
+    "message": "60+ min late: 25 % of the fare back. 120+ min: 50 %. Not under 4 €, and usually not for causes outside the railway."
   },
   "fine": {
     "message": "The count is the raw runs on that weekday. With few runs, Kurt pulls the % toward this train’s other days, so the two can differ. Kurt’s pick is the likeliest late train (30 % or more) with another train on this page to switch to. A delay already posted when you buy does not count."
@@ -512,5 +512,47 @@
   },
   "fineSimilar": {
     "message": "Kurt’s pick needs a chance of 30 % or more and another train on this page to switch to. Old and new timetable odds can’t be compared, so a page with both gets no pick. A delay already posted when you buy does not count."
+  },
+  "welcomeTitle": {
+    "message": "Turn on Kurt"
+  },
+  "welcomeIntro": {
+    "message": "Kurt shows on bahn.de how likely a train is to arrive 20+ minutes late. For that, it needs the following:"
+  },
+  "welcomeReads": {
+    "message": "Kurt reads the connections on bahn.de results pages."
+  },
+  "welcomeTransitous": {
+    "message": "Transitous, an independent timetable service, gets your start, destination, date, time and IP address."
+  },
+  "welcomeServer": {
+    "message": "Kurt’s server sees your IP address and which trains and stations you look up."
+  },
+  "welcomeNever": {
+    "message": "Kurt doesn’t sell any of it and shows no ads."
+  },
+  "welcomeAgree": {
+    "message": "Agree and turn on Kurt"
+  },
+  "welcomeLater": {
+    "message": "Not now"
+  },
+  "welcomeDone": {
+    "message": "Kurt is on. Search for a trip on bahn.de. If results are already open, reload the page."
+  },
+  "privacyPolicy": {
+    "message": "Privacy policy (in German)"
+  },
+  "consentNeeded": {
+    "message": "Kurt is waiting for your OK"
+  },
+  "consentOpen": {
+    "message": "See what Kurt needs"
+  },
+  "dataLabel": {
+    "message": "Data:"
+  },
+  "dataChanged": {
+    "message": "aggregated by Kurt"
   }
 }

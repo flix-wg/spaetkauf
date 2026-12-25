@@ -81,7 +81,7 @@ test('content retries failed odds on its own and caches success', async () => {
         }
         return {};
       } },
-      storage: { local: { async get(defaults) { return defaults; } }, sync: { async get(defaults) { return defaults; } }, onChanged: { addListener() {} } }
+      storage: { local: { async get() { return { consent: true }; } }, sync: { async get(defaults) { return defaults; } }, onChanged: { addListener() {} } }
     }
   };
   vm.runInNewContext(fs.readFileSync(require.resolve('../src/content.js'), 'utf8'), context);
