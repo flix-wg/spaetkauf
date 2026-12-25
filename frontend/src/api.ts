@@ -39,6 +39,7 @@ export interface Odds {
   weekday: string
   basis: Basis
   similar?: { from: string; to: string; started: boolean; mixed: boolean } // see core/odds.ts
+  change?: { at: string; minutes: number; p_miss: number }
   no_odds?: 'changes'
 }
 export interface RideInstead {

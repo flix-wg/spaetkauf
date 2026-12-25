@@ -15,6 +15,8 @@ export interface Odds {
   // basis "similar" (core/similar.ts): n counts similar trains' runs. The data's dates, whether the new timetable
   // has started, and whether the data mixes it with the old one.
   similar?: { from: string; to: string; started: boolean; mixed: boolean };
+  // The one change of a similar-train trip and the chance of missing it.
+  change?: { at: string; minutes: number; p_miss: number };
   no_odds?: 'changes';
 }
 type HistoryStats = MatchedStats & { parent: Rates & { n: number }; type_rates: Rates }
