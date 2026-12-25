@@ -1,6 +1,6 @@
 import type { Leg, Pick } from '../../frontend/src/api'
 import { berlinDate, berlinInstants, berlinLocal, weekdayBerlin, zonedToUtc } from '../../frontend/src/core/berlin.ts'
-import { excludedOperator, LONG_DISTANCE_TYPES, parseTrain } from '../../frontend/src/core/matching.ts'
+import { excludedOperator, LONG_DISTANCE_TYPES, parseTrain, stationKey } from '../../frontend/src/core/matching.ts'
 import { WEEKDAYS } from '../../frontend/src/core/odds.ts'
 import type { Leg as OddsLeg, Odds, Scope } from '../../frontend/src/core/odds'
 import { httpOddsSource } from '../../frontend/src/core/oddsSource.ts'
@@ -14,7 +14,7 @@ import type { Transitous } from '../../frontend/src/core/transitous'
 export { createTransitous, excludedOperator, httpOddsSource }
 export interface Connection { dep: string; arr: string; trains: string[]; changes?: number | null; duration?: number | null; date?: string | null; posted?: boolean; excluded?: boolean }
 export interface OddsRequest { from?: string | null; to: string; to_eva?: string | null; date: string; connections: Connection[]; on_time?: boolean; on_time_scope?: Scope }
-export interface Result extends Omit<Odds, 'basis' | 'no_odds'> { i: number; no_odds?: Odds['no_odds'] | 'station'; kurt_tie?: boolean; basis: Odds['basis'] | 'last_train'; train: string | null; kurt: boolean; on_time?: number; on_time_runs?: number; on_time_n?: number; on_time_scope?: Scope;
+export interface Result extends Omit<Odds, 'basis' | 'no_odds'> { i: number; no_odds?: Odds['no_odds'] | 'station' | 'lookup'; kurt_tie?: boolean; basis: Odds['basis'] | 'last_train'; train: string | null; kurt: boolean; on_time?: number; on_time_runs?: number; on_time_n?: number; on_time_scope?: Scope;
   on_time_late?: [number, number | null] | null; on_time_late_runs?: number; on_time_late_scope?: Scope;
   on_time_route?: { from: string; to: string; trains: number }; on_time_route_fallback?: boolean }
 export interface OddsResponse { to: string; date: string; kurt: number | null; link: string; results: Result[] }
@@ -137,7 +137,10 @@ export async function extensionOdds(body: OddsRequest, deps: { odds: OddsSource;
           const leg = await optional(directLeg(odds, body, counted[0], byTrain))
           legs = leg ? [leg] : undefined
         } else if (changes === 1 && trains.length === 2 && trains.every(t => t && LONG_DISTANCE_TYPES.includes(t[0]))) {
-          legs = trips?.find(found => sameChange(counted[0], names, found))
+          const same = (trips ?? []).filter(found => sameChange(counted[0], names, found))
+          if (!same.length) return Object.assign(result, { no_odds: 'lookup' })
+          // The two trains can meet at several stations, and the card doesn't say where to change.
+          legs = new Set(same.map(found => stationKey(found[0].to))).size === 1 ? same[0] : undefined
         }
         if (!legs) return Object.assign(result, { no_odds: 'station' })
         const similar = await tripOdds(odds, legs, new Date(), changes)

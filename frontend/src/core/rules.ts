@@ -6,8 +6,8 @@ export const SHRINK_M = 50
 export const NEAR_MIN = 120
 // A change is missed when the first train is later than the change time minus this.
 export const CHANGE_MARGIN_MIN = 2
-// Shortest and longest change that gets similar-train odds.
-export const CHANGE_MIN = 5
+// Shortest and longest change that gets similar-train odds. Below 10 minutes they were often far too high (docs/odds.md).
+export const CHANGE_MIN = 10
 export const CHANGE_MAX = 60
 // Kurt's pick needs at least this chance of 20+ min late.
 export const PICK_MIN_P20 = 0.30

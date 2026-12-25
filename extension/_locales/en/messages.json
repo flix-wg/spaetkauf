@@ -491,8 +491,11 @@
       }
     }
   },
+  "noOddsLookup": {
+    "message": "No odds: Kurt couldn’t look up this change"
+  },
   "noOddsChangesDetail": {
-    "message": "Since 13 December, trips with changes only get odds with one change of 5 to 60 minutes between two long-distance trains."
+    "message": "Since 13 December, trips with changes only get odds with one change of 10 to 60 minutes between two long-distance trains at the same station."
   },
   "changeCounted": {
     "message": "Counts a missed change as late"
@@ -506,7 +509,7 @@
     }
   },
   "similarChangeMiss": {
-    "message": "Chance of missing the $ARG1$ min change in $ARG2$, from past runs: $ARG3$ %.",
+    "message": "Chance of missing the $ARG1$ min change in $ARG2$, from past runs: $ARG3$ %. If you miss it, look for the next train there: a backup leaves from your start station.",
     "placeholders": {
       "arg1": {
         "content": "$1"

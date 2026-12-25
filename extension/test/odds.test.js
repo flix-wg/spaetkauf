@@ -228,7 +228,7 @@ test('new-timetable badges use similar trains and need one clear station',async(
   const [other]=(await run({},[{...direct,trains:['ICE 9999']}])).results;
   assert.deepEqual([other.p20,other.n],[first.p20,first.n]);
   // Without Transitous the change station is unknown.
-  for(const [connection,reason] of [[{...direct,trains:['ICE 1','ICE 2']},'station'],[{...direct,trains:['RE 1','ICE 2']},'changes'],[{...direct,changes:1},'changes'],[{...direct,changes:2,trains:['ICE 1','ICE 2']},'changes']]) {
+  for(const [connection,reason] of [[{...direct,trains:['ICE 1','ICE 2']},'lookup'],[{...direct,trains:['RE 1','ICE 2']},'changes'],[{...direct,changes:1},'changes'],[{...direct,changes:2,trains:['ICE 1','ICE 2']},'changes']]) {
     const [r]=(await run({on_time:true},[connection])).results;
     assert.deepEqual([r.p20,r.basis,r.no_odds,r.on_time],[null,'none',reason,undefined]);
   }
@@ -240,7 +240,7 @@ test('new-timetable badges use similar trains and need one clear station',async(
   // A card that doesn't say it's direct may hide a change; a 26-hour trip on 12 December arrives in the new timetable.
   assert.equal((await run({},[{...direct,changes:null}])).results[0].p20,null);
   const long=(await run({date:'2026-12-12'},[{dep:'08:00',arr:'10:00',duration:1560,changes:1,trains:['ICE 1','ICE 2']}])).results[0];
-  assert.deepEqual([long.weekday,long.p20,long.no_odds],['Sunday',null,'station']);
+  assert.deepEqual([long.weekday,long.p20,long.no_odds],['Sunday',null,'lookup']);
   // 23 h 30 min over the spring clock change: 08:00 to 08:30 the next day.
   assert.equal((await run({date:'2027-03-27'},[{...direct,dep:'08:00',arr:'08:30',duration:1410}])).results[0].weekday,'Sunday');
   // 20 minutes in the repeated hour of the autumn clock change: 02:50 to 02:10 the same Sunday.
@@ -266,7 +266,7 @@ test('the boarding station comes from the same trip on Transitous, never from an
 test('one change gives the app’s number when Transitous has the same trains and times',async()=>{
   const {getPicks}=await import('../../frontend/src/core/picks.ts');
   // The golden route (ICE 591 to Fulda, ICE 599 on to München) in the new timetable, on another Friday.
-  const plan=JSON.parse(JSON.stringify(golden.plan).replaceAll('2026-11-20','2027-01-15'));
+  let plan=JSON.parse(JSON.stringify(golden.plan).replaceAll('2026-11-20','2027-01-15'));
   let plans=0;
   const tr=()=>createTransitous({storage:null,cacheStorage:null,fetch:async url=>{
     const u=new URL(url);
@@ -287,8 +287,18 @@ test('one change gives the app’s number when Transitous has the same trains an
   assert.deepEqual([got.p20,got.n,got.change,got.basis],[app.odds.p20,app.odds.n,app.odds.change,'similar']);
   for(const other of [{trains:['ICE 1',card.trains[1]]},{arr:'23:59'}]) {
     const r=await run({...card,...other});
-    assert.deepEqual([r.p20,r.no_odds],[null,'station']);
+    assert.deepEqual([r.p20,r.no_odds],[null,'lookup']);
   }
+  // A trip with another arrival, listed first, doesn't hide the right one.
+  const same=plan.itineraries.find(it=>it.legs.filter(l=>l.tripId).map(l=>l.tripId).join()===app.legs.map(l=>l.trip_id).join());
+  const other=JSON.parse(JSON.stringify(same)), [one,two]=other.legs.filter(l=>l.tripId), end=two.scheduledEndTime;
+  plan={...plan,itineraries:[other,...plan.itineraries]};
+  one.tripId+='x'; two.scheduledEndTime='2027-01-15T22:00:00Z';
+  assert.equal((await run(card)).p20,app.odds.p20);
+  // The two trains also meet at another station: no number, since the card doesn't say where to change.
+  two.scheduledEndTime=end; one.to.name=two.from.name='Kassel-Wilhelmshöhe';
+  const either=await run(card);
+  assert.deepEqual([either.p20,either.no_odds],[null,'station']);
 });
 
 test('a page with trips on both sides of the timetable change gets no pick',async()=>{

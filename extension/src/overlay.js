@@ -23,8 +23,8 @@
     if (card?.excluded) line = msg("excluded", "Includes an excluded operator. Kurt doesn’t apply the 20-min rule here.");
     else if (card?.posted) line = msg("posted", "Already posted: does not count");
     else if (result.basis === 'none' || !Number.isFinite(result.p20)) {
-      line = result.no_odds === 'changes' ? msg("noOddsChanges", "No odds for changes like these") : result.no_odds === 'station' ? msg("noOddsStation", "No odds: the exact station isn’t clear") : card?.trains?.length && root.SpkParse && !root.SpkParse.isLongDistance(card.trains.at(-1)) ? msg("regional", "No odds: ends on a regional train") : msg("noHistory", "Not enough history for odds");
-      if (result.no_odds === 'changes') detail = msg("noOddsChangesDetail", "Since 13 December, trips with changes only get odds with one change of 5 to 60 minutes between two long-distance trains.");
+      line = result.no_odds === 'changes' ? msg("noOddsChanges", "No odds for changes like these") : result.no_odds === 'lookup' ? msg("noOddsLookup", "No odds: Kurt couldn’t look up this change") : result.no_odds === 'station' ? msg("noOddsStation", "No odds: the exact station isn’t clear") : card?.trains?.length && root.SpkParse && !root.SpkParse.isLongDistance(card.trains.at(-1)) ? msg("regional", "No odds: ends on a regional train") : msg("noHistory", "Not enough history for odds");
+      if (result.no_odds === 'changes') detail = msg("noOddsChangesDetail", "Since 13 December, trips with changes only get odds with one change of 10 to 60 minutes between two long-distance trains at the same station.");
     } else if (similar) {
       line = msg("chanceLate", "$1 of 20+ min late", msg("chance", "$1 % chance", Math.round(result.p20 * 100)));
       warning = msg("similarLabel", "Similar trains · less accurate");
@@ -34,7 +34,7 @@
       detail = [
         similar.started ? msg("similarSince", "New timetable since 13 December:") : msg("similarFrom", "New timetable from 13 December:"),
         result.change ? msg("similarChangeDetail", "these odds may be well off. For each of the two trains, they use at least $1 similar runs on its route, by trains leaving up to 2 hours earlier or later, on any weekday. These aren’t necessarily runs of these exact trains.", result.n) : msg("similarDetail", "these odds may be well off. They use $1 similar runs on this route, by trains leaving up to 2 hours earlier or later. The weekday is taken into account, but all weekdays are counted. These aren’t necessarily runs of this exact train.", result.n),
-        result.change ? msg("similarChangeMiss", "Chance of missing the $1 min change in $2, from past runs: $3 %.", result.change.minutes, result.change.at, Math.round(result.change.p_miss * 100)) : '',
+        result.change ? msg("similarChangeMiss", "Chance of missing the $1 min change in $2, from past runs: $3 %. If you miss it, look for the next train there: a backup leaves from your start station.", result.change.minutes, result.change.at, Math.round(result.change.p_miss * 100)) : '',
         similar.mixed ? msg("similarMixed", "Data from $1 to $2, with runs from the old and new timetables.", similar.from, similar.to) : msg("similarData", "Data up to $1.", similar.to),
       ].filter(Boolean).join(' ');
     } else {

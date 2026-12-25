@@ -77,7 +77,7 @@ async function similarOdds(src: OddsSource, leg: Leg, none: Odds, now: Date): Pr
 
 const changeMinutes = ([first, second]: Leg[]) => (Date.parse(second.dep) - Date.parse(first.arr)) / 60_000
 const oneChange = (legs: Leg[]) => legs.length === 2 && changeMinutes(legs) >= CHANGE_MIN && changeMinutes(legs) <= CHANGE_MAX &&
-  stationKey(legs[0].to) === stationKey(legs[1].from ?? '') &&
+  keysOf(legs[0].to).some(key => keysOf(legs[1].from ?? '').includes(key)) &&
   legs.every(leg => LONG_DISTANCE_TYPES.includes(parseTrain(leg.train)?.[0] ?? ''))
 
 // Late at the end: the first train misses the change, or the second one is late.

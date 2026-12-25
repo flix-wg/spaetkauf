@@ -28,7 +28,7 @@ From `extension/`: `npm test` (builds the bundle; golden cases in `test/golden.j
 
 ## Limits
 
-The static version has not been tried on live bahn.de yet. The pick only sees backups shown on the page, so it can miss one the app would find. A bahn.de layout change can break the built-in parser. An excluded operator is only found by its name or train label on the card; a notice that names one flags the card too. For trips arriving before 13 December 2026: when Transitous fails, takes over 4 seconds or the start station is unknown, only the last train's history counts. From 13 December, trips with a change then get no odds, because the change station comes from Transitous: it has to list the same two trains with the same departure and arrival. Direct trips need clear station names on the page.
+The static version has not been tried on live bahn.de yet. The pick only sees backups shown on the page, so it can miss one the app would find. A bahn.de layout change can break the built-in parser. An excluded operator is only found by its name or train label on the card; a notice that names one flags the card too. For trips arriving before 13 December 2026: when Transitous fails, takes over 4 seconds or the start station is unknown, only the last train's history counts. From 13 December, trips with a change then get no odds, because the change station comes from Transitous: it has to list the same two trains with the same departure and arrival, and only one station to change at. Kurt looks up about the first 10 trips of the page's first day, so later cards with a change may get none. Direct trips need clear station names on the page.
 
 ## Data
 

@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { httpOddsSource, type OddsSource, type SimilarRow } from '../../src/core/oddsSource.ts'
+import { STATION_ALIASES, stationKey } from '../../src/core/matching.ts'
 import { bahnUrl, rank } from '../../src/core/picks.ts'
 import { missRate, mixedOdds, namesOneStation, similarRate, tripMissOdds, tripOdds, tripOnTimeOdds } from '../../src/core/similar.ts'
 
@@ -101,10 +102,15 @@ test('one change: the first train misses it, or the second is late', async () =>
   assert.equal((await tripOdds(src, [{ ...feeder, to: 'Ulm Hbf (tief)' }, after])).p20, odds.p20)
   const reason = async (...legs: Parameters<typeof tripOdds>[1]) => { const o = await tripOdds(src, legs); return [o.p20, o.no_odds] }
   assert.deepEqual(await reason({ ...feeder, to: 'Ulm-Donautal' }, after), [null, 'changes'])
-  assert.deepEqual(await reason({ ...feeder, arr: '2026-12-12T21:56:00Z' }, after), [null, 'changes']) // 4 min
+  assert.deepEqual(await reason({ ...feeder, arr: '2026-12-12T21:51:00Z' }, after), [null, 'changes']) // 9 min
+  for (const [arr, minutes] of [['2026-12-12T21:50:00Z', 10], ['2026-12-12T21:00:00Z', 60]] as const) assert.equal((await tripOdds(src, [{ ...feeder, arr }, after])).change?.minutes, minutes)
   assert.deepEqual(await reason({ ...feeder, arr: '2026-12-12T20:59:00Z' }, after), [null, 'changes']) // 61 min
   assert.deepEqual(await reason({ ...feeder, train: 'RE 7' }, after), [null, 'changes'])
   assert.deepEqual(await reason(feeder, feeder, after), [null, 'changes'])
+  // An IC has its own rates: ge10 = (16 + 5) / 90, ge15 = (8 + 5) / 90.
+  const rates = { ...src, async similarMissMeta() { return { type_rates: { ICE: [0.5, 0.4, 0.3, 0.2, 0.1, 0.05], IC: Array(6).fill(0.1) } } } }
+  assert.equal((await tripOdds(rates, [{ ...feeder, train: 'IC 7' }, after])).change?.p_miss, 0.1978)
+  assert.equal((await tripOdds({ ...src, similarMiss: async () => { throw new Error('down') } }, [feeder, after])).p20, null)
   // No miss data: no number, never the train's own history.
   assert.deepEqual([(await tripOdds(source(), [feeder, after])).p20, (await tripOdds({ ...src, similarMiss: async () => null }, [feeder, after])).p20], [null, null])
   assert.equal(src.numberReads, 0)
@@ -136,7 +142,10 @@ test('a list with both kinds of odds is ordered by departure without a pick; exa
 test('only names that mean one station count', async () => {
   const { stations } = JSON.parse(await readFile(new URL('../../public/data/odds/index-v2.json', import.meta.url), 'utf8'))
   for (const name of ['Berlin Hbf', 'Berlin Südkreuz', 'Frankfurt(Main)Hbf', 'Frankfurt Hbf', 'Göttingen', 'Hamburg-Altona']) assert.ok(namesOneStation(name, stations), name)
-  for (const name of ['Berlin', 'Hamburg', 'Frankfurt', 'Frankfurt(Main)', 'Köln', 'Atlantis', '', 'Baden']) assert.ok(!namesOneStation(name, stations), name)
+  // Transitous's names and the station each one means.
+  for (const [name, want] of [['Freiburg Hauptbahnhof', 'Freiburg (Breisgau) Hbf'], ['Münster Hauptbahnhof', 'Münster (Westf) Hbf'], ['S Südkreuz Bhf (Berlin)', 'Berlin Südkreuz'], ['Pasing', 'München-Pasing']]) assert.equal(stations[STATION_ALIASES[stationKey(name)]]?.name, want)
+  for (const key of Object.values(STATION_ALIASES)) assert.ok(stations[key], key)
+  for (const name of ['Berlin', 'Hamburg', 'Frankfurt', 'Freiburg', 'Münster', 'Frankfurt(Main)', 'Köln', 'Atlantis', '', 'Baden']) assert.ok(!namesOneStation(name, stations), name)
 })
 
 test('similar files come from the versioned path', async () => {
@@ -147,5 +156,8 @@ test('similar files come from the versioned path', async () => {
     const src = httpOddsSource('/data')
     assert.equal((await tripOdds(src, [{ ...after, from: 'Frankfurt Hbf' }])).p20, null)
     assert.deepEqual(urls.sort(), ['/data/odds/index-v2.json', '/data/odds/similar-v1/from/frankfurt.json', '/data/odds/similar-v1/from/frankfurt_main.json', '/data/odds/similar-v1/meta.json'])
+    urls.length = 0
+    assert.equal((await tripOdds(src, [feeder, after])).p20, null)
+    assert.deepEqual(urls.sort(), ['/data/odds/similar-miss-v1/from/fulda.json', '/data/odds/similar-miss-v1/meta.json', '/data/odds/similar-v1/from/ulm.json'])
   } finally { globalThis.fetch = original }
 })

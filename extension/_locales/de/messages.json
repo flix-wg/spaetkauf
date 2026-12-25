@@ -491,8 +491,11 @@
       }
     }
   },
+  "noOddsLookup": {
+    "message": "Keine Chancen: Kurt konnte diesen Umstieg nicht nachschlagen"
+  },
   "noOddsChangesDetail": {
-    "message": "Seit 13. Dezember gibt es für Reisen mit Umstieg nur Chancen, wenn es genau ein Umstieg von 5 bis 60 Minuten zwischen zwei Fernzügen ist."
+    "message": "Seit 13. Dezember gibt es für Reisen mit Umstieg nur Chancen, wenn es genau ein Umstieg von 10 bis 60 Minuten zwischen zwei Fernzügen am selben Bahnhof ist."
   },
   "changeCounted": {
     "message": "Zählt einen verpassten Anschluss als verspätet"
@@ -506,7 +509,7 @@
     }
   },
   "similarChangeMiss": {
-    "message": "Chance, den Umstieg in $ARG2$ ($ARG1$ Min.) zu verpassen, aus vergangenen Fahrten: $ARG3$ %.",
+    "message": "Chance, den Umstieg in $ARG2$ ($ARG1$ Min.) zu verpassen, aus vergangenen Fahrten: $ARG3$ %. Verpasst du ihn, such dir dort den nächsten Zug: Ein Ersatzzug fährt ab deinem Startbahnhof.",
     "placeholders": {
       "arg1": {
         "content": "$1"
