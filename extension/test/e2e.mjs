@@ -17,7 +17,7 @@ const data = path.resolve(extension, '../frontend/public/data');
 const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    const [root, local] = pathname.startsWith('/data/') ? [data, pathname.slice(5)] : [fixtures, pathname];
+    const [root, local] = pathname.startsWith('/data/') ? [data, pathname.slice(5)] : [fixtures, pathname.replace('/buchung/fahrplan', '')];
     const file = path.resolve(root, '.' + local);
     if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
     const body = await readFile(file);
@@ -56,7 +56,7 @@ try {
   const requests = [];
   context.on('request', request => { if (/\/data\/|transitous/.test(request.url())) requests.push(request.url()); });
   const before = await context.newPage();
-  const search = '/e2e.html#sts=true&so=Frankfurt(Main)Hbf&zo=M%C3%BCnchen%20Hbf&hd=2026-11-21T05:00:00';
+  const search = '/buchung/fahrplan/e2e.html#sts=true&so=Frankfurt(Main)Hbf&zo=M%C3%BCnchen%20Hbf&hd=2026-11-21T05:00:00';
   await before.goto(base + search);
   await before.waitForTimeout(3000);
   assert.equal(await before.locator('spk-badge').count(), 0);
@@ -138,12 +138,23 @@ try {
   await options.screenshot({ path: path.join(shots, 'x-options.png') });
   await options.locator('#onTime').uncheck();
   await page.waitForFunction(selector => !document.querySelector('spk-badge' + selector) && document.querySelectorAll('spk-badge').length === 6, onTime);
+  // Off: the odds disappear and neither the page nor the popup sends a request.
+  await popup.locator('#enabled').uncheck();
+  await page.waitForFunction(() => !document.querySelector('spk-badge'));
+  assert.equal(await popup.locator('#health').innerText(), 'Extension disabled');
+  requests.length = 0;
+  await page.reload();
+  await page.waitForTimeout(2000);
+  assert.equal(await page.locator('spk-badge').count(), 0);
+  assert.deepEqual(requests, []);
+  await popup.locator('#enabled').check();
+  await page.locator('spk-badge').first().waitFor();
   const resultsFile = 'results.html';
   const html = await readFile(path.join(fixtures, resultsFile), 'utf8');
   const header = html.match(/<!--[\s\S]*?-->/)?.[0] || '';
   const hash = header.match(/#[^\s<>"']+/)?.[0];
   assert(hash, 'Fixture header must contain the search hash');
-  await page.goto(base + '/' + resultsFile + hash);
+  await page.goto(base + '/buchung/fahrplan/' + resultsFile + hash);
   await page.locator('spk-badge').first().waitFor({ timeout: 30000 });
   assert(await page.locator('spk-badge').count() >= 1);
   await page.screenshot({ path: path.join(shots, 'x-duplicates.png'), fullPage: true });

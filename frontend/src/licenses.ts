@@ -19,6 +19,9 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`,
 }
 
+// Libraries compiled into DuckDB's WebAssembly; update with scripts/fetch_duckdb_ext.sh.
+const DUCKDB = 'licenses/duckdb-1.4.3.txt'
+
 interface Package {
   name: string
   version: string
@@ -44,5 +47,6 @@ export function licensesTxt(root = '.') {
   const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')) as { packages: Record<string, { dev?: boolean }> }
   const dirs = Object.keys(lock.packages).filter((dir) => dir && !lock.packages[dir].dev)
   const all = [...dirs, ...BUNDLED.map((name) => `node_modules/${name}`)].sort()
-  return `Kurt uses the following software and fonts.\n\n${all.map((dir) => notice(join(root, dir))).join(`\n\n${'-'.repeat(80)}\n\n`)}\n`
+  const notices = [...all.map((dir) => notice(join(root, dir))), readFileSync(join(root, DUCKDB), 'utf8').trim()]
+  return `Kurt uses the following software and fonts.\n\n${notices.join(`\n\n${'-'.repeat(80)}\n\n`)}\n`
 }

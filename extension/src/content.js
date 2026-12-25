@@ -9,11 +9,8 @@
   let generation = 0;
   let lastKey = null;
   let lastResponse = null;
-  let lastURL = location.href;
-  const navigation = setInterval(() => {
-    if (!alive()) return stop();
-    if (location.href !== lastURL) { lastURL = location.href; for (const el of rendered) SpkOverlay.clear(el); schedule(); }
-  }, 500);
+  let lastURL;
+  let navigation;
   let rendered = new Set();
   // async: once the extension is reloaded, sendMessage throws instead of rejecting.
   const send = async message => chrome.runtime.sendMessage(message);
@@ -21,11 +18,15 @@
   const alive = () => Boolean(chrome.runtime?.id);
   function stop() {
     enabled = false;
+    clearInterval(navigation);
+    rest();
+  }
+  function rest() {
+    generation++;
+    pendingSince = null;
     clearTimeout(timer);
     clearTimeout(retry);
-    clearInterval(navigation);
     observer.disconnect();
-    removeEventListener('hashchange', schedule);
   }
   function schedule() {
     if (!alive()) return stop();
@@ -91,34 +92,41 @@
       return !nodes.length || nodes.some(node => node.nodeType !== 1 || node.localName !== 'spk-badge');
     })) schedule();
   });
-  addEventListener('hashchange', schedule);
-  // Off until the user agrees on the welcome page: the page is neither read nor watched.
-  async function allowed() {
-    const [{ consent }, config] = await Promise.all([chrome.storage.local.get({ consent: false }), chrome.storage.sync.get({ enabled: true })]);
-    return consent === true && config.enabled !== false;
-  }
-  async function start() {
-    enabled = await allowed();
-    if (!enabled) return;
+  // bahn.de changes pages without reloading. Only its timetable pages are read, not the login or booking pages.
+  function navigated() {
+    lastURL = location.href;
+    for (const el of rendered) SpkOverlay.clear(el);
+    rest();
+    if (!location.pathname.includes('/buchung/fahrplan/')) return void report({ path: 'none', count: 0, ldCount: 0, error: null });
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     schedule();
   }
+  // Off until the user agrees on the welcome page: the page is neither read nor watched.
+  async function start() {
+    const { consent, enabled: on } = await chrome.storage.local.get({ consent: false, enabled: true });
+    const next = consent === true && on;
+    if (next === enabled) return;
+    lastKey = null;
+    lastResponse = null;
+    if (!next) {
+      stop();
+      SpkOverlay.clear(document);
+      rendered.clear();
+      return void report({ path: 'none', count: 0, ldCount: 0, error: null });
+    }
+    enabled = true;
+    navigation = setInterval(() => {
+      if (!alive()) return stop();
+      if (location.href !== lastURL) navigated();
+    }, 500);
+    navigated();
+  }
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.consent) return void start();
-    if (area !== 'sync') return;
-    if (changes.enabled?.newValue === false) enabled = false;
-    else if (changes.enabled) return void start();
-    if (changes.enabled || changes.server || changes.showOnTime || changes.onTimeScope) {
-      generation++;
+    if (area === 'local' && (changes.consent || changes.enabled)) return void start();
+    if (area === 'sync' && enabled && (changes.server || changes.showOnTime || changes.onTimeScope)) {
       lastKey = null;
       lastResponse = null;
-      if (!enabled) {
-        clearTimeout(timer);
-        pendingSince = null;
-        SpkOverlay.clear(document);
-        rendered.clear();
-        report({ path: 'none', count: 0, ldCount: 0, error: null });
-      } else schedule();
+      navigated();
     }
   });
   start();

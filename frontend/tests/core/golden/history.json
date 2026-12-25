@@ -2100,7 +2100,7 @@
       "late120": 17,
       "cancelled": 16
     },
-    "source": "Deutsche Bahn arrival data via piebro/deutsche-bahn-data, CC BY 4.0"
+    "source": "Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, aggregated by Kurt. https://kurtfaehrt.de/impressum"
   },
   "route": {
     "from": "Hamburg Hbf",
@@ -3208,7 +3208,7 @@
         "median_delay_min": 6.0
       }
     ],
-    "source": "Deutsche Bahn arrival data via piebro/deutsche-bahn-data, CC BY 4.0"
+    "source": "Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, aggregated by Kurt. https://kurtfaehrt.de/impressum"
   },
   "train": {
     "train": "ICE 785",
@@ -3313,7 +3313,7 @@
         "late20_share": 0.2
       }
     ],
-    "source": "Deutsche Bahn arrival data via piebro/deutsche-bahn-data, CC BY 4.0"
+    "source": "Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, aggregated by Kurt. https://kurtfaehrt.de/impressum"
   },
   "day": {
     "stop": "München Hbf",
@@ -4788,6 +4788,6 @@
         "dep_cancelled": false
       }
     ],
-    "source": "Deutsche Bahn arrival data via piebro/deutsche-bahn-data, CC BY 4.0"
+    "source": "Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, aggregated by Kurt. https://kurtfaehrt.de/impressum"
   }
 }

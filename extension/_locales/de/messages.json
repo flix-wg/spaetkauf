@@ -81,7 +81,7 @@
     "message": "Die Prozentzahl ist die Chance, dass du deinen Halt 20+ Min. zu spät erreichst, anhand vergangener Fahrten."
   },
   "rule20": {
-    "message": "20+ Min. Verspätung am Ziel (innerhalb Deutschlands; Ausland: 60+ Min.): Die Zugbindung ist aufgehoben. Nimm einen anderen zugelassenen DB-Zug. Bei Partnerzügen: erst prüfen, ob dein Ticket gilt."
+    "message": "Sobald die DB 20+ Min. Verspätung am Ziel anzeigt (innerhalb Deutschlands; Ausland: 60+ Min.), ist die Zugbindung aufgehoben. Nimm einen anderen zugelassenen DB-Zug. Bei Partnerzügen: erst prüfen, ob dein Ticket gilt."
   },
   "rule60": {
     "message": "60+ Min. verspätet: 25 % des Fahrpreises zurück. Ab 120 Min.: 50 %. Nicht unter 4 € und meist nicht bei Ursachen außerhalb der Bahn."
@@ -523,10 +523,13 @@
     "message": "Kurt liest die Verbindungen auf den Ergebnisseiten von bahn.de."
   },
   "welcomeTransitous": {
-    "message": "Transitous, ein unabhängiger Fahrplandienst, erhält Start, Ziel, Datum, Uhrzeit und deine IP-Adresse."
+    "message": "Transitous, ein unabhängiger Fahrplandienst, erhält Start, Ziel, Datum, Uhrzeit und deine IP-Adresse, dazu eine für alle gleiche Kennung der Erweiterung."
   },
   "welcomeServer": {
     "message": "Kurts Server sieht deine IP-Adresse und welche Züge und Bahnhöfe du nachschlägst."
+  },
+  "welcomeSync": {
+    "message": "Ist in Chrome die Synchronisierung an, gleicht Google deine Kurt-Einstellungen ab."
   },
   "welcomeNever": {
     "message": "Kurt verkauft nichts davon und zeigt keine Werbung."

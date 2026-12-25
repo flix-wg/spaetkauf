@@ -105,7 +105,7 @@ test('saved legacy default migrates once while custom origins stay unchanged',as
   for(const legacy of ['https://65-108-33-75.sslip.io','https://kurt-34y.pages.dev']) {
   let server=legacy, writes=0;
   const context=vm.createContext({
-    importScripts(){},
+    AbortController, importScripts(){},
     chrome:{
       declarativeNetRequest:{updateSessionRules:async()=>{}},
       runtime:{id:'test',getManifest:()=>({version:'1'}),onMessage:{addListener(){}},onInstalled:{addListener(){}}},
@@ -113,7 +113,7 @@ test('saved legacy default migrates once while custom origins stay unchanged',as
       storage:{sync:{
         get:async defaults=>({...defaults,server}),
         set:async value=>{server=value.server;writes++;},
-      }},
+      },onChanged:{addListener(){}}},
     },
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/sw.js'),'utf8'),context);
@@ -128,17 +128,17 @@ test('saved legacy default migrates once while custom origins stay unchanged',as
   }
 });
 
-test('ungranted synced server falls back without changing the saved origin',async()=>{
-  let agreed=false, granted=false, requested, listener;
+test('ungranted synced server falls back without changing the saved origin; off means no requests',async()=>{
+  let agreed=false, enabled=true, granted=false, requested, signal, listener, changed;
   const saved='http://localhost:5710';
-  const context=vm.createContext({URL, setTimeout, clearTimeout, importScripts(){},
-    KurtOdds:{httpOddsSource:server=>{requested=server;return {index:async()=>({meta:{}})};}},
+  const context=vm.createContext({URL, AbortController, setTimeout, clearTimeout, importScripts(){},
+    KurtOdds:{httpOddsSource:(server,init)=>{requested=server;signal=init.signal;return {index:async()=>({meta:{}})};}},
     chrome:{
       permissions:{contains:async()=>granted},
       declarativeNetRequest:{updateSessionRules:async()=>{}},
       runtime:{id:'test',getManifest:()=>({version:'1'}),onMessage:{addListener(fn){listener=fn;}},onInstalled:{addListener(){}}},
       tabs:{TAB_ID_NONE:-1,onRemoved:{addListener(){}}},
-      storage:{local:{get:async()=>({consent:agreed})},sync:{get:async defaults=>({...defaults,server:saved}),set:async()=>assert.fail('must retain saved origin')}},
+      storage:{onChanged:{addListener(fn){changed=fn;}},local:{get:async()=>({consent:agreed,enabled})},sync:{get:async defaults=>({...defaults,server:saved}),set:async()=>assert.fail('must retain saved origin')}},
     }});
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/sw.js'),'utf8'),context);
   const send=()=>new Promise(resolve=>listener({type:'health'},{},resolve));
@@ -150,6 +150,12 @@ test('ungranted synced server falls back without changing the saved origin',asyn
   granted=true;
   assert.equal((await send()).fallback,false);
   assert.equal(requested,saved+'/data');
+  enabled=false;
+  changed({enabled:{newValue:false}},'local');
+  assert.equal(signal.aborted,true,'switching off cancels running requests');
+  requested=undefined;
+  assert.equal((await send()).ok,false);
+  assert.equal(requested,undefined);
 });
 
 test('train files load concurrently',{timeout:2000},async()=>{

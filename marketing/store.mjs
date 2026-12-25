@@ -33,7 +33,7 @@ async function extension(browser, lang) {
         getMessage: (key, args) => messages[key]?.message.replace(/\$ARG(\d+)\$/gi, (_, n) => args[n - 1]),
       },
       storage: {
-        sync: { get: async defaults => defaults }, local: { get: async () => ({ consent: true }) }, session: { get: async key => ({ [key]: status }) },
+        sync: { get: async defaults => defaults }, local: { get: async defaults => ({ ...defaults, consent: true }) }, session: { get: async key => ({ [key]: status }) },
         onChanged: { addListener() {} },
       },
       runtime: { sendMessage: async () => ({ ok: true, dateTo: meta.date_to }) },

@@ -15,7 +15,7 @@ Buy the cheap ticket for a train that is often late; if it is, ride another one.
 2. **Buy the cheap ticket for the late one.** You book it on bahn.de yourself.
 3. **If it is late, ride another.** If it is on time, you still paid the low price.
 
-A Deutsche Bahn saver ticket (Sparpreis) is only valid on the train you booked. Once that train is expected to reach your destination 20 or more minutes late, the binding is lifted and you can take another eligible DB train (within Germany; 60 minutes on international trips); from 60 minutes late you usually also get part of the fare back. A delay that was already posted when you bought the ticket doesn't count.
+A Deutsche Bahn saver ticket (Sparpreis) is only valid on the train you booked. Once DB shows that train reaching your destination 20 or more minutes late, the binding is lifted and you can take another eligible DB train (within Germany; 60 minutes on international trips); from 60 minutes late you usually also get part of the fare back. A delay that was already posted when you bought the ticket doesn't count.
 
 Kurt ranks long-distance connections by how often they arrived 20+ minutes late in the past and suggests a backup. Since the timetable change on 13 December 2026, the odds come from similar trains on the same route instead of the exact train, and only exist for direct trains ([details](docs/odds.md#new-timetable-arrivals-from-13-december-2026)). They describe past runs, not a promise.
 

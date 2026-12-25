@@ -4,19 +4,24 @@ document.documentElement.lang = globalThis.chrome?.i18n?.getUILanguage?.()?.star
 for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = msg(element.dataset.i18n, element.textContent);
 
 (async () => {
-  const config = await chrome.storage.sync.get({ enabled: true, server: 'https://kurtfaehrt.de' });
-  const { consent } = await chrome.storage.local.get({ consent: false });
+  const config = await chrome.storage.sync.get({ server: 'https://kurtfaehrt.de' });
+  const { consent, enabled } = await chrome.storage.local.get({ consent: false, enabled: true });
   document.getElementById('consent').hidden = consent;
   document.getElementById('main').hidden = !consent;
   if (!consent) return;
   const toggle = document.getElementById('enabled');
-  toggle.checked = config.enabled;
-  toggle.addEventListener('change', () => chrome.storage.sync.set({ enabled: toggle.checked }));
+  const health = document.getElementById('health');
+  toggle.checked = enabled;
+  toggle.addEventListener('change', async () => { await chrome.storage.local.set({ enabled: toggle.checked }); checkHealth(); });
   document.getElementById('server').textContent = msg("server", "Kurt server: $1", config.server);
-  chrome.runtime.sendMessage({ type: 'health' }).then(health => {
-    if (health.fallback) document.getElementById('server').textContent = msg('serverFallback', 'Saved server needs permission. Using the default Kurt site; save your server in settings to grant access.');
-    document.getElementById('health').textContent = health.ok ? msg('reachable', 'Reachable · history up to $1', health.dateTo || msg('dateUnknown', 'an unknown date')) : msg("unreachable", "Unreachable: no odds until the server is back");
-  }).catch(() => { document.getElementById('health').textContent = msg("unreachable", "Unreachable: no odds until the server is back"); });
+  async function checkHealth() {
+    if (!toggle.checked) { health.textContent = msg('disabled', 'Extension disabled'); return; }
+    const reply = await chrome.runtime.sendMessage({ type: 'health' }).catch(() => ({ ok: false }));
+    if (!toggle.checked) return;
+    if (reply.fallback) document.getElementById('server').textContent = msg('serverFallback', 'Saved server needs permission. Using the default Kurt site; save your server in settings to grant access.');
+    health.textContent = reply.ok ? msg('reachable', 'Reachable · history up to $1', reply.dateTo || msg('dateUnknown', 'an unknown date')) : msg("unreachable", "Unreachable: no odds until the server is back");
+  }
+  checkHealth();
   const query = new URLSearchParams(location.search).get('tab');
   const tabs = query === null ? await chrome.tabs.query({ active: true, currentWindow: true }) : [];
   const tabId = query === null ? tabs[0]?.id : Number(query);

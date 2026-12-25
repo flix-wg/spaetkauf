@@ -81,7 +81,7 @@
     "message": "The % is the chance you reach your stop 20+ min late, based on past runs."
   },
   "rule20": {
-    "message": "20+ min late at your destination (within Germany; 60+ min international): your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."
+    "message": "Once DB shows 20+ min late at your destination (within Germany; 60+ min international), your saver ticket is no longer tied to this train. Take another eligible DB train. Partner trains: check your ticket first."
   },
   "rule60": {
     "message": "60+ min late: 25 % of the fare back. 120+ min: 50 %. Not under 4 €, and usually not for causes outside the railway."
@@ -523,10 +523,13 @@
     "message": "Kurt reads the connections on bahn.de results pages."
   },
   "welcomeTransitous": {
-    "message": "Transitous, an independent timetable service, gets your start, destination, date, time and IP address."
+    "message": "Transitous, an independent timetable service, gets your start, destination, date, time and IP address, plus a label for the extension that is the same for everyone."
   },
   "welcomeServer": {
     "message": "Kurt’s server sees your IP address and which trains and stations you look up."
+  },
+  "welcomeSync": {
+    "message": "If Chrome sync is on, Google syncs your Kurt settings."
   },
   "welcomeNever": {
     "message": "Kurt doesn’t sell any of it and shows no ads."

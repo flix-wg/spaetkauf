@@ -51,6 +51,10 @@ export function startStats(siteToken = import.meta.env?.VITE_ANALYTICS_TOKEN) {
   window.addEventListener('storage', (e) => {
     if (e.key === KEY || e.key === null) apply()
   })
+  // A page restored by the back button missed any change made in between.
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) apply()
+  })
   apply()
 }
 

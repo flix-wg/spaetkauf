@@ -10,8 +10,7 @@ function done() {
   note.focus();
 }
 document.getElementById('agree').addEventListener('click', async () => {
-  await chrome.storage.sync.set({ enabled: true });
-  await chrome.storage.local.set({ consent: true });
+  await chrome.storage.local.set({ consent: true, enabled: true });
   done();
 });
 document.getElementById('later').addEventListener('click', () => window.close());

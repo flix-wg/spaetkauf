@@ -19,9 +19,19 @@ const userAgent = chrome.declarativeNetRequest.updateSessionRules({
   }]
 });
 // Nothing is read on bahn.de and no request is sent until the user agrees on the welcome page.
+// The answer and the on/off switch are local: neither may turn Kurt on in the user's other browsers.
 const consented = async () => (await chrome.storage.local.get({ consent: false })).consent === true;
+// Switching off cancels what is still loading.
+let running = new AbortController();
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !(changes.enabled || changes.consent)) return;
+  running.abort();
+  running = new AbortController();
+  sources.clear();
+  transitous = undefined;
+});
 async function settings() {
-  const config = await chrome.storage.sync.get({ enabled: true, server: DEFAULT_SERVER });
+  const config = await chrome.storage.sync.get({ server: DEFAULT_SERVER });
   if (LEGACY_SERVERS.includes(config.server)) {
     config.server = DEFAULT_SERVER;
     await chrome.storage.sync.set({ server: DEFAULT_SERVER });
@@ -35,7 +45,7 @@ function serverURL(value) {
   return url.origin;
 }
 function oddsSource(server) {
-  if (!sources.has(server)) sources.set(server, KurtOdds.httpOddsSource(server + '/data', { credentials: 'omit', redirect: 'error' }, 8000));
+  if (!sources.has(server)) sources.set(server, KurtOdds.httpOddsSource(server + '/data', { credentials: 'omit', redirect: 'error', signal: running.signal }, 8000));
   return sources.get(server);
 }
 // The daily /plan cap needs to outlive the service worker, but the Transitous client reads it synchronously.
@@ -49,9 +59,11 @@ function planBudget() {
     };
   });
 }
-async function route() {
+async function route(signal) {
   await userAgent;
-  return transitous ??= KurtOdds.createTransitous({ storage: await planBudget(), cacheStorage: null });
+  const storage = await planBudget();
+  signal.throwIfAborted();
+  return transitous ??= KurtOdds.createTransitous({ storage, cacheStorage: null, fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.any([signal, init.signal]) }) });
 }
 function within(work, ms, message) {
   let timer;
@@ -66,28 +78,32 @@ async function handle(message, sender) {
     }
     return { ok: true };
   }
-  if (!await consented()) return { ok: false, status: 0, consent: false, error: msg("consentNeeded", "Kurt is waiting for your OK") };
+  const { signal } = running;
+  const { consent, enabled } = await chrome.storage.local.get({ consent: false, enabled: true });
+  if (consent !== true) return { ok: false, status: 0, consent: false, error: msg("consentNeeded", "Kurt is waiting for your OK") };
   const config = await settings();
   const savedServer = serverURL(config.server);
   const permitted = await chrome.permissions.contains({ origins: [savedServer + '/*'] });
   const server = permitted ? savedServer : DEFAULT_SERVER;
+  if (!enabled || signal.aborted) return { ok: false, status: 0, error: msg("disabled", "Extension disabled") };
   if (message.type === 'health') {
     try {
       const index = await within(oddsSource(server).index(), 5000, msg("timeout", "Server request timed out"));
       return { ok: true, dateTo: index.meta?.date_to, server, fallback: !permitted };
     } catch (error) { return { ok: false, error: error.message, server, fallback: !permitted }; }
   }
-  if (!config.enabled) return { ok: false, status: 0, error: msg("disabled", "Extension disabled") };
   if (message.type === 'odds') {
     const key = JSON.stringify([server, message.body]);
     const cached = oddsCache.get(key);
     if (cached && cached.until > Date.now()) return cached.response;
     if (pending.has(key)) return pending.get(key);
-    const source = oddsSource(server);
     const work = (async () => {
-      const data = await KurtOdds.extensionOdds(message.body, { odds: source, tr: await route() });
+      const tr = await route(signal);
+      const source = oddsSource(server);
+      const data = await KurtOdds.extensionOdds(message.body, { odds: source, tr });
       // Odds degrade to "none" when files are missing; an unreachable server is an error the page retries.
       await source.index().catch(() => { throw new Error(msg("serverUnreachable", "Server unreachable")); });
+      signal.throwIfAborted(); // a cancelled lookup looks like one without history: don't keep it
       const response = { ok: true, status: 200, data, server };
       oddsCache.delete(key);
       oddsCache.set(key, { until: Date.now() + 600000, response });

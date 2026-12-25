@@ -30,7 +30,7 @@ export const COPY = {
   de: {
     h1: 'Günstiger Bahn fahren mit Zügen, die oft zu spät sind',
     intro:
-      'Kurt ist eine kostenlose Web-App für Fernzüge in Deutschland. Sie zeigt anhand von Fahrten des vergangenen Jahres, wie wahrscheinlich ein ICE, IC oder EC 20 Minuten oder mehr zu spät am Ziel ankommt. Wird für dein Ziel eine Verspätung von 20 Minuten oder mehr erwartet, gilt dein Sparpreis auch in anderen zugelassenen DB-Zügen. Also buchst du den günstigen Zug, der oft zu spät ist, und fährst, wenn er es ist, mit einem anderen.',
+      'Kurt ist eine kostenlose Web-App für Fernzüge in Deutschland. Sie zeigt anhand von Fahrten des vergangenen Jahres, wie wahrscheinlich ein ICE, IC oder EC 20 Minuten oder mehr zu spät am Ziel ankommt. Zeigt die DB für dein Ziel in Deutschland 20 Minuten Verspätung oder mehr an, gilt dein Sparpreis auch in anderen zugelassenen DB-Zügen. Also buchst du den günstigen Zug, der oft zu spät ist, und fährst, wenn er es ist, mit einem anderen.',
     how: 'So funktioniert Kurt',
     faq: 'Häufige Fragen',
     other: 'Kurt in English',
@@ -39,7 +39,7 @@ export const COPY = {
   en: {
     h1: 'Cheaper German train tickets from trains that run late',
     intro:
-      'Kurt is a free web app for long-distance trains in Germany. It uses the past year’s runs to show the chance that an ICE, IC or EC arrives 20 minutes or more late. Once your train is expected to reach your destination 20+ minutes late, your Sparpreis ticket is valid on other eligible DB trains too. So you book the cheap train that’s often late and, if it is, ride another one.',
+      'Kurt is a free web app for long-distance trains in Germany. It uses the past year’s runs to show the chance that an ICE, IC or EC arrives 20 minutes or more late. Once DB shows your train reaching your destination in Germany 20+ minutes late, your Sparpreis ticket is valid on other eligible DB trains too. So you book the cheap train that’s often late and, if it is, ride another one.',
     how: 'How Kurt works',
     faq: 'Questions and answers',
     other: 'Kurt auf Deutsch',
