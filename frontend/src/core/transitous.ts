@@ -4,7 +4,7 @@ import { berlinDate } from './berlin.ts'
 export class BudgetSpent extends Error {}
 export class SourceUnavailable extends Error {}
 export class OutsideTimetable extends Error {}
-export interface PlanQuery { from: string; to: string; time?: string; arriveBy?: boolean; cursor?: string; numItineraries?: number }
+export interface PlanQuery { from: string; to: string; time?: string; arriveBy?: boolean; numItineraries?: number }
 export interface GeocodeHit extends Station { type: string; modes?: string[] }
 export interface Transitous {
   geocode(text: string): Promise<GeocodeHit[]>
@@ -126,7 +126,7 @@ export function createTransitous(opts: { fetch?: typeof fetch; storage?: Storage
   }
   return {
     geocode: text => load('geocode', '/api/v1/geocode', { text }) as Promise<GeocodeHit[]>,
-    plan: q => load('plan', '/api/v1/plan', { fromPlace: q.from, toPlace: q.to, time: q.time, arriveBy: q.arriveBy ? 'true' : undefined, pageCursor: q.cursor, numItineraries: q.numItineraries, transitModes: modes }) as Promise<Record<string, unknown>>,
+    plan: q => load('plan', '/api/v1/plan', { fromPlace: q.from, toPlace: q.to, time: q.time, arriveBy: q.arriveBy ? 'true' : undefined, numItineraries: q.numItineraries, transitModes: modes }) as Promise<Record<string, unknown>>,
     trip: id => load('trip', '/api/v1/trip', { tripId: id }) as Promise<Record<string, unknown>>,
     stoptimes: (stopId, n = 40, radius = 200) => load('stoptimes', '/api/v1/stoptimes', { stopId, n, radius, mode: modes }) as Promise<Record<string, unknown>>,
   }

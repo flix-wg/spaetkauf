@@ -39,45 +39,20 @@
     </script>
   </head>
   <body>
-    <div id="splash" role="status" aria-label="Kurt is loading">
-      <div class="sp-stage">
-        <span class="sp-trail"></span>
-        <span class="sp-kurt">
-          <svg class="kurt kurt-crawl" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 60" fill="currentColor">
-            <path class="kurt-body" d="M17 56C8 56 3 51 3 43V32a10 10 0 0 1 20 0v5c0 5 3 7 9 7h27c9 0 12 6 17 7 2 .5 2 3 0 4-3 1-7 1-11 1Z"/>
-            <g class="kurt-head">
-              <path d="m10 27-3-14m10 14 5-16" stroke="currentColor" stroke-width="3.5"/>
-              <g class="kurt-eye"><circle cx="7" cy="12" r="5.5"/><circle cx="5.5" cy="10.5" r="2" fill="var(--glint,#fff)"/></g>
-              <g class="kurt-eye"><circle cx="22" cy="9" r="5.5"/><circle cx="20.5" cy="7.5" r="2" fill="var(--glint,#fff)"/></g>
-              <path d="M8 33q3 4 8-1" fill="none" stroke="var(--glint,#fff)" stroke-width="2.4" stroke-linecap="round"/>
-            </g>
-            <circle cx="47" cy="27" r="21" fill="var(--shell,#FD4F00)" stroke="currentColor" stroke-width="4"/>
-            <path class="kurt-spiral" d="M47 27c0 4 6 4 6-1 0-8-15-9-15 1 0 14 22 15 22-1 0-13-16-18-25-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-          </svg>
-        </span>
-      </div>
-      <p class="sp-word">Kurt</p>
-      <p class="sp-quip"><span>Checking which trains run late…</span><span>Still faster than a late ICE.</span></p>
+    <div id="splash" role="status" aria-label="Kurt">
+      <svg class="kurt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 60" fill="currentColor">
+        <path class="kurt-body" d="M17 56C8 56 3 51 3 43V32a10 10 0 0 1 20 0v5c0 5 3 7 9 7h27c9 0 12 6 17 7 2 .5 2 3 0 4-3 1-7 1-11 1Z"/>
+        <g class="kurt-head">
+          <path d="m10 27-3-14m10 14 5-16" stroke="currentColor" stroke-width="3.5"/>
+          <g class="kurt-eye"><circle cx="7" cy="12" r="5.5"/><circle cx="5.5" cy="10.5" r="2" fill="var(--glint,#fff)"/></g>
+          <g class="kurt-eye"><circle cx="22" cy="9" r="5.5"/><circle cx="20.5" cy="7.5" r="2" fill="var(--glint,#fff)"/></g>
+          <path d="M8 33q3 4 8-1" fill="none" stroke="var(--glint,#fff)" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <circle cx="47" cy="27" r="21" fill="var(--shell,#FD4F00)" stroke="currentColor" stroke-width="4"/>
+        <path class="kurt-spiral" d="M47 27c0 4 6 4 6-1 0-8-15-9-15 1 0 14 22 15 22-1 0-13-16-18-25-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      </svg>
     </div>
-    <script>
-      // Hide the wordmark until its font is in, so it never jumps from the fallback face.
-      ;(function () {
-        var s = document.getElementById('splash')
-        var on = function () { s.classList.add('fonts') }
-        setTimeout(on, 900)
-        if (document.fonts) document.fonts.load('700 44px "Space Grotesk"').then(on, on)
-      })()
-    </script>
     <div id="root"></div>
-    <script>
-      if (document.documentElement.lang === 'de') {
-        const splash = document.getElementById('splash')
-        splash.setAttribute('aria-label', 'Kurt lädt')
-        const quips = splash.querySelectorAll('.sp-quip span')
-        if (quips[0]) quips[0].textContent = 'Kurt kommt gleich.'
-        if (quips[1]) quips[1].textContent = 'Schneller als dein Zug.'
-      }
-    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

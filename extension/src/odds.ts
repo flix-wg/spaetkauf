@@ -5,7 +5,7 @@ import { WEEKDAYS } from '../../frontend/src/core/odds.ts'
 import type { Leg as OddsLeg, Odds, Scope } from '../../frontend/src/core/odds'
 import { httpOddsSource } from '../../frontend/src/core/oddsSource.ts'
 import type { OddsSource } from '../../frontend/src/core/oddsSource'
-import { fetchPages, fillNames, resolve, rideInstead } from '../../frontend/src/core/picks.ts'
+import { fetchTrips, fillNames, resolve, rideInstead } from '../../frontend/src/core/picks.ts'
 import { PICK_MIN_P20 } from '../../frontend/src/core/rules.ts'
 import { mixedOdds, namesOneStation, newTimetable, tiedOdds, tripOdds, tripOnTimeOdds } from '../../frontend/src/core/similar.ts'
 import { createTransitous } from '../../frontend/src/core/transitous.ts'
@@ -47,9 +47,8 @@ async function routeLegs(tr: Transitous, body: OddsRequest): Promise<Map<string,
   })
   const day = first.date || body.date
   const look = async () => {
-    const [src, srcName] = await resolve(tr, body.from!)
-    const [dst, dstName] = await resolve(tr, body.to)
-    const [found] = await fetchPages(tr, src, dst, zonedToUtc(day, first.dep), day)
+    const [[src, srcName], [dst, dstName]] = await Promise.all([resolve(tr, body.from!), resolve(tr, body.to)])
+    const [found] = await fetchTrips(tr, src, dst, zonedToUtc(day, first.dep), day)
     for (const p of found) {
       fillNames(p.legs, srcName || body.from!, dstName || body.to)
       const last = parseTrain(p.legs.at(-1)!.train)
