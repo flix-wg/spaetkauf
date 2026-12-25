@@ -106,7 +106,8 @@ async function handle(message, sender) {
       signal.throwIfAborted(); // a cancelled lookup looks like one without history: don't keep it
       const response = { ok: true, status: 200, data, server };
       oddsCache.delete(key);
-      oddsCache.set(key, { until: Date.now() + 600000, response });
+      // A change Transitous didn't list may be there next time.
+      oddsCache.set(key, { until: Date.now() + (data.results.some(r => r.no_odds === 'lookup') ? 60000 : 600000), response });
       while (oddsCache.size > 100) oddsCache.delete(oddsCache.keys().next().value);
       return response;
     })().catch(error => ({ ok: false, status: 0, error: error.message })).finally(() => pending.delete(key));

@@ -1,13 +1,13 @@
 import { GE_COLUMNS } from './oddsSource.ts'
 import type { OddsSource, Rates, RouteRow, TrainRow } from './oddsSource'
-import { findStats, MIN_RUNS, parseTrain, STATION_ALIASES, stationKey } from './matching.ts'
+import { findStats, parseTrain, STATION_ALIASES, stationKey } from './matching.ts'
 import type { MatchedStats, Stats } from './matching'
 import { weekdayBerlin } from './berlin.ts'
+import { CHANGE_MARGIN_MIN, MIN_RUNS, SHRINK_M } from './rules.ts'
 
+export { SHRINK_M }
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const
-export const SHRINK_M = 50
 export const BUCKETS = [5, 10, 15, 20, 30, 45, 60, 90, 120] as const
-export const CHANGE_MARGIN_MIN = 2
 export interface Leg { train: string; to: string; dep: string; arr: string; from?: string; trip_id?: string }
 export interface Odds {
   p20: number | null; p60: number | null; late: number | null; n: number | null;
@@ -15,6 +15,8 @@ export interface Odds {
   // basis "similar" (core/similar.ts): n counts similar trains' runs. The data's dates, whether the new timetable
   // has started, and whether the data mixes it with the old one.
   similar?: { from: string; to: string; started: boolean; mixed: boolean };
+  // The one change of a similar-train trip and the chance of missing it.
+  change?: { at: string; minutes: number; p_miss: number };
   no_odds?: 'changes';
 }
 type HistoryStats = MatchedStats & { parent: Rates & { n: number }; type_rates: Rates }

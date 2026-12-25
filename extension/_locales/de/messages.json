@@ -463,7 +463,7 @@
     "message": "(dieser Zug)"
   },
   "noOddsChanges": {
-    "message": "Für Reisen mit Umstieg gibt es seit 13. Dezember vorerst keine Chancen"
+    "message": "Für solche Umstiege gibt es keine Chancen"
   },
   "noOddsStation": {
     "message": "Keine Chancen: Der genaue Bahnhof ist unklar"
@@ -488,6 +488,37 @@
     "placeholders": {
       "arg1": {
         "content": "$1"
+      }
+    }
+  },
+  "noOddsLookup": {
+    "message": "Keine Chancen: Kurt konnte diesen Umstieg nicht nachschlagen"
+  },
+  "noOddsChangesDetail": {
+    "message": "Seit 13. Dezember gibt es für Reisen mit Umstieg nur Chancen, wenn es genau ein Umstieg von 10 bis 60 Minuten zwischen zwei Fernzügen am selben Bahnhof ist."
+  },
+  "changeCounted": {
+    "message": "Zählt einen verpassten Anschluss als verspätet"
+  },
+  "similarChangeDetail": {
+    "message": "Diese Chance kann deutlich danebenliegen. Sie beruht für jeden der beiden Züge auf mindestens $ARG1$ ähnlichen Fahrten auf seiner Strecke, mit Zügen, die bis zu 2 Stunden früher oder später abfuhren, an allen Wochentagen. Es sind nicht unbedingt Fahrten genau dieser Züge.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "similarChangeMiss": {
+    "message": "Chance, den Umstieg in $ARG2$ ($ARG1$ Min.) zu verpassen, aus vergangenen Fahrten: $ARG3$ %. Verpasst du ihn, such dir dort den nächsten Zug: Ein Ersatzzug fährt ab deinem Startbahnhof.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
       }
     }
   },

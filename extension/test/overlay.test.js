@@ -170,5 +170,9 @@ test('similar-train odds show the warning without opening anything and never as 
   assert.match(t.detail,/^New timetable from 13 December:.*well off.*140 similar runs.*all weekdays.*Data up to 2026-10-31\.$/);
   assert.doesNotMatch([t.line,t.detail,t.fine].join(' '),/late \d+ of|this train’s other days|likeliest/);
   assert.match(text({...result,similar:{...similar,started:true,mixed:true,to:'2026-12-31'}},{}).detail,/^New timetable since.*2025-11-01 to 2026-12-31, with runs from the old and new timetables/);
-  assert.match(text({basis:'none',p20:null,no_odds:'changes'},{trains:['ICE 1','ICE 2']}).line,/trips with changes since 13 December/);
+  const none=text({basis:'none',p20:null,no_odds:'changes'},{trains:['ICE 1','ICE 2']});
+  assert.match(none.line+none.detail,/^No odds for changes like these.*one change of 10 to 60 minutes/);
+  const change=text({...result,kurt:false,change:{at:'Fulda',minutes:14,p_miss:0.231}},{trains:['ICE 1','ICE 2']});
+  assert.equal(change.warning,'Similar trains · less accurate. Counts a missed change as late');
+  assert.match(change.detail,/at least 140 similar runs.*missing the 14 min change in Fulda, from past runs: 23 %\..*Data up to/);
 });

@@ -56,7 +56,7 @@ export const FAQ: Record<Lang, [string, string][]> = {
     ['Wann bekomme ich Geld zurück?',
       'Ab 60 Minuten Verspätung am Ziel bekommst du 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Ist schon vor der Abfahrt eine Verspätung von 60 Minuten oder mehr zu erwarten, kannst du auf die Reise verzichten und bekommst den ganzen Fahrpreis zurück. Beträge unter 4 € zahlt die Bahn nicht aus, und bei Ursachen außerhalb der Bahn, etwa Personen im Gleis, gibt es meist keine Entschädigung. Den Antrag stellst du selbst bei der Bahn.'],
     ['Woher hat Kurt die Zahlen?',
-      'Aus den Ankunftsdaten der Deutschen Bahn des vergangenen Jahres, gesammelt vom Projekt piebro/deutsche-bahn-data (Lizenz CC BY 4.0). Kurt zählt pro Zug und Halt, wie oft der Zug 20 Minuten oder mehr zu spät war. Für Ankünfte ab dem 13. Dezember 2026, also nach dem Fahrplanwechsel, zählen stattdessen ähnliche Züge auf derselben Strecke. Das ist ungenauer und geht vorerst nur für direkte Züge. Fahrpläne und Echtzeitdaten kommen von Transitous.'],
+      'Aus den Ankunftsdaten der Deutschen Bahn des vergangenen Jahres, gesammelt vom Projekt piebro/deutsche-bahn-data (Lizenz CC BY 4.0). Kurt zählt pro Zug und Halt, wie oft der Zug 20 Minuten oder mehr zu spät war. Für Ankünfte ab dem 13. Dezember 2026, also nach dem Fahrplanwechsel, zählen stattdessen ähnliche Züge auf derselben Strecke. Das ist ungenauer und geht nur für direkte Reisen und für Reisen mit einem Umstieg von 10 bis 60 Minuten zwischen zwei Fernzügen. Fahrpläne und Echtzeitdaten kommen von Transitous.'],
     ['Für welche Züge gilt das?',
       'Für Fernzüge in Deutschland: ICE, IC und EC an über 700 Bahnhöfen, für die es Verspätungsdaten gibt. Regionalzüge und Anbieter mit eigenen Tickets wie FlixTrain zählt Kurt nicht.'],
     ['Ist die Verspätung garantiert?',
@@ -74,7 +74,7 @@ export const FAQ: Record<Lang, [string, string][]> = {
     ['When do I get money back?',
       'At 60 minutes late at your destination you get 25 % of the fare back, at 120 minutes 50 %. If a delay of 60 minutes or more is expected before you set off, you can skip the trip and get the full fare back. Deutsche Bahn doesn’t pay out amounts under 4 €, and there’s usually no compensation when the cause is outside the railway, such as people on the tracks. You claim it from Deutsche Bahn yourself.'],
     ['Where do Kurt’s numbers come from?',
-      'From Deutsche Bahn arrival data for the past year, collected by the piebro/deutsche-bahn-data project (licence CC BY 4.0). For each train and stop, Kurt counts how often the train was 20 minutes or more late. For arrivals from 13 December 2026, after the timetable change, it counts similar trains on the same route instead. That’s less accurate, and for now only works for direct trains. Timetables and live data come from Transitous.'],
+      'From Deutsche Bahn arrival data for the past year, collected by the piebro/deutsche-bahn-data project (licence CC BY 4.0). For each train and stop, Kurt counts how often the train was 20 minutes or more late. For arrivals from 13 December 2026, after the timetable change, it counts similar trains on the same route instead. That’s less accurate, and only works for direct trips and for trips with one change of 10 to 60 minutes between two long-distance trains. Timetables and live data come from Transitous.'],
     ['Which trains does it cover?',
       'Long-distance trains in Germany: ICE, IC and EC at over 700 stations with delay data. Kurt doesn’t cover regional trains or operators with their own tickets, such as FlixTrain.'],
     ['Is the delay guaranteed?',
@@ -205,7 +205,7 @@ The rules Kurt builds on (Deutsche Bahn passenger rights for national trips):
 - 60+ min late at the destination: 25 % of the fare back. If that delay is expected before departure, you can skip the trip for a full refund.
 - 120+ min late: 50 % of the fare back. Amounts under 4 € are not paid out, and there is usually no compensation when the cause is outside the railway.
 
-Data: Deutsche Bahn arrival data via piebro/deutsche-bahn-data (CC BY 4.0), timetables and live data via Transitous. For arrivals from 13 December 2026 (timetable change), Kurt uses similar trains on the same route instead of the same train number, for direct trains only; this is less accurate. Past delay rates are no guarantee.
+Data: Deutsche Bahn arrival data via piebro/deutsche-bahn-data (CC BY 4.0), timetables and live data via Transitous. For arrivals from 13 December 2026 (timetable change), Kurt uses similar trains on the same route instead of the same train number, for direct trips and trips with one change of 10 to 60 minutes between two long-distance trains; this is less accurate. Past delay rates are no guarantee.
 
 ## Pages
 

@@ -9,6 +9,9 @@ export type RouteShard = Record<string, { trains: number; rows: RouteRow[] }>
 export type SimilarRow = number[]
 export type SimilarShard = Record<string, Record<string, SimilarRow[]>>
 export interface SimilarMeta { date_from: string; date_to: string; rate: number; type_rates: Record<string, number> }
+// [planned departure minute, runs, then runs 5, 10, 15, 20, 30 and 45+ min late]; the type rates have the same buckets
+export type SimilarMissShard = Record<string, Record<string, number[][]>>
+export interface SimilarMissMeta { type_rates: Record<string, number[]> }
 export interface OddsIndex {
   meta: Record<string, string>
   numbers: Record<string, string[]>
@@ -23,6 +26,8 @@ export interface OddsSource {
   route?(stationKey: string): Promise<RouteShard | null>
   similar?(stationKey: string): Promise<SimilarShard | null>
   similarMeta?(): Promise<SimilarMeta | null>
+  similarMiss?(stationKey: string): Promise<SimilarMissShard | null>
+  similarMissMeta?(): Promise<SimilarMissMeta | null>
 }
 
 // Only answers that will not change (404, or the Pages HTML fallback) stay memoized as missing;
@@ -53,5 +58,7 @@ export function httpOddsSource(base: string, init: RequestInit = {}, timeoutMs =
     route: key => read<RouteShard | null>(`routes/${stationFile(key)}`, true),
     similar: key => read<SimilarShard | null>(`similar-v1/from/${stationFile(key)}`, true),
     similarMeta: () => read<SimilarMeta | null>('similar-v1/meta.json', true),
+    similarMiss: key => read<SimilarMissShard | null>(`similar-miss-v1/from/${stationFile(key)}`, true),
+    similarMissMeta: () => read<SimilarMissMeta | null>('similar-miss-v1/meta.json', true),
   }
 }

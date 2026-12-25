@@ -2,6 +2,7 @@ import type { Leg, Partner, Pick, PicksResponse, RideInstead } from '../api'
 import { berlinDate, berlinLocal, zonedToUtc } from './berlin.ts'
 import { excludedOperator, parseTrain, sameWords, stationKey, stationTokens } from './matching.ts'
 import type { OddsSource } from './oddsSource'
+import { PICK_MIN_P20, SWITCH_LATER_MIN, SWITCH_WINDOW_MIN } from './rules.ts'
 import { mixedOdds, tiedOdds, tripMissOdds, tripOdds } from './similar.ts'
 import { stationsSearch } from './transitous.ts'
 import type { Transitous } from './transitous'
@@ -9,7 +10,7 @@ import type { Transitous } from './transitous'
 export class BadRequest extends Error {}
 export class NotFound extends Error {}
 type Connection = Pick & { cancelled: boolean }
-interface Stop { name: string; cancelled?: boolean; arrival?: string; scheduledArrival?: string }
+interface Stop { name: string; stopId?: string; cancelled?: boolean; arrival?: string; scheduledArrival?: string }
 interface RawLeg {
   agencyName?: string; tripId?: string; routeShortName?: string; displayName?: string; from: Stop; to: Stop;
   scheduledStartTime: string; scheduledEndTime: string; cancelled?: boolean; realTime?: boolean;
@@ -40,12 +41,15 @@ const DB_AGENCY = /^(?:DB|Deutsche Bahn)(?!\p{L})/iu
 export const partners = (legs: Leg[]): Partner[] => legs.flatMap(({ train, operator }) => operator ? [{ train, operator }] : [])
 const excluded = (p: Pick) => p.legs.some(leg => excludedOperator(leg.train, leg.operator))
 
+// Transitous calls Stuttgart Hbf just "Hauptbahnhof".
+const stopName = (stop: Stop) => !stationTokens(stop.name).length && /de:08111:6115(?!\d)/.test(stop.stopId ?? '') ? 'Stuttgart Hbf' : stop.name
+
 async function connection(it: NonNullable<Page['itineraries']>[number]): Promise<Connection | null> {
   const raw = (it.legs ?? []).filter(leg => leg.tripId)
   if (!raw.length) return null
   const legs: Leg[] = raw.map(leg => ({
     train: [leg.routeShortName, leg.displayName].find(name => excludedOperator(name ?? null)) || leg.routeShortName || leg.displayName || '',
-    from: leg.from.name, to: leg.to.name,
+    from: stopName(leg.from), to: stopName(leg.to),
     dep: iso(leg.scheduledStartTime), arr: iso(leg.scheduledEndTime), trip_id: leg.tripId!,
     ...(leg.agencyName && !DB_AGENCY.test(leg.agencyName) ? { operator: leg.agencyName } : {}),
     ...(Array.isArray(leg.intermediateStops) ? { via: leg.intermediateStops.map(stop => stop.name) } : {}),
@@ -74,8 +78,8 @@ export function rideInstead(booked: Pick, others: Pick[], before = 0): RideInste
   const trips = new Set(booked.legs.map(leg => leg.trip_id))
   let fits = others.filter(p => p.id !== booked.id && !excluded(p) && !(p as Partial<Connection>).cancelled &&
     Date.parse(p.dep) - Date.parse(booked.dep) >= -before * 60_000 &&
-    Date.parse(p.dep) - Date.parse(booked.dep) <= 120 * 60_000 &&
-    Date.parse(p.arr) <= Date.parse(booked.arr) + 20 * 60_000 &&
+    Date.parse(p.dep) - Date.parse(booked.dep) <= SWITCH_WINDOW_MIN * 60_000 &&
+    Date.parse(p.arr) <= Date.parse(booked.arr) + SWITCH_LATER_MIN * 60_000 &&
     p.legs.every(leg => !trips.has(leg.trip_id) && !reservationOnlyLeg(leg.train, leg.from, leg.to)))
   const later = fits.filter(p => Date.parse(p.dep) >= Date.parse(booked.dep))
   if (later.length) fits = later
@@ -112,13 +116,13 @@ const probabilityOrder = (a: Pick, b: Pick) => Number(a.odds?.p20 == null) - Num
 export function rank(picks: Pick[]): Pick[] {
   if (mixedOdds(picks.map(p => p.odds))) return picks.sort((a, b) => cmp(a.dep, b.dep))
   picks.sort(probabilityOrder)
-  return mark(picks, p => !!p.ride_instead && !p.already_posted && (p.odds?.p20 ?? 0) >= 0.30)
+  return mark(picks, p => !!p.ride_instead && !p.already_posted && (p.odds?.p20 ?? 0) >= PICK_MIN_P20)
 }
 export function rankArrive(picks: Pick[]): Pick[] {
   const safe = (p: Pick) => p.p_miss != null && p.p_miss <= 0.10
   picks.sort((a, b) => Number(a.group === 'on_time') - Number(b.group === 'on_time') ||
     (a.group === 'on_time' ? cmp(b.arr, a.arr) : Number(!safe(a)) - Number(!safe(b)) || probabilityOrder(a, b)))
-  return mark(picks, p => p.group === 'late_ok' && safe(p) && !p.already_posted && (p.odds?.p20 ?? 0) >= 0.30)
+  return mark(picks, p => p.group === 'late_ok' && safe(p) && !p.already_posted && (p.odds?.p20 ?? 0) >= PICK_MIN_P20)
 }
 
 export async function fetchPages(tr: Transitous, src: string, dst: string, start: Date, day: string, arrive = false, before = 0): Promise<[Connection[], Page, number]> {
