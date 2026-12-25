@@ -14,4 +14,4 @@ To redeploy, run the CI workflow manually. Its optional `ref` accepts a branch, 
 
 Pages copies `frontend/public/_headers` to the build: ETag revalidation for data (including the history Parquet files), stale-while-revalidate service-worker caching for all odds JSON, immutable hashed assets, a CSP with hashes for the inline bootstrap scripts, and raw gzip bytes for DuckDB (the app decompresses them itself). `vite preview` does not reproduce these headers. After deploying, check history queries in a fresh browser, alongside search, PWA installation and the extension. Pages returns the app shell for unknown paths, so a 200 response alone does not prove a data file exists.
 
-Saved trips live in `localStorage` in each browser; clearing site data removes them. The retained `backend/` and `deploy/` are legacy code and are not part of this deployment.
+Saved trips live in `localStorage` in each browser; clearing site data removes them. The retained `backend/` is legacy code and is not part of this deployment.

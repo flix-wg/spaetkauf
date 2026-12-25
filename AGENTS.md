@@ -7,8 +7,7 @@ Where things are:
 - `extension/`: the Chrome extension, see `docs/extension.md`.
 - `scripts/`: builds the data files, see `docs/odds.md` and `docs/history.md`.
 - `marketing/`: artwork, screenshots and videos with their generators, see `marketing/README.md`.
-- `backend/`, `deploy/`: the old server, no longer deployed (`docs/self-hosting.md`). Scripts and CI still import from `backend/app` and use its uv environment, so keep it working.
-- `openspec/`: the original hackathon plan, history only. The docs and the code win.
+- `backend/`: the old server, no longer deployed (`docs/self-hosting.md`). Scripts and CI still import from `backend/app` and use its uv environment, so keep it working.
 
 Rules:
 - Never send a request to bahn.de or any Deutsche Bahn host, in code, tests or by hand. Links only.

@@ -43,13 +43,13 @@ Paths start at the repository root. Sizes are in bytes. Paired values follow the
 | `marketing/store/{de,en}/4-popup.png` | 1280×800 | 136504, 128434 | `store.mjs` |
 | `marketing/store/{de,en}/promo-small.png` | 440×280 | 20632, 18767 | `store.mjs` |
 | `marketing/store/{de,en}/promo-marquee.png` | 1400×560 | 93247, 89013 | `store.mjs` |
-| `marketing/video/kurt-loop.{mp4,webm}` | 960×540, 6 s | 304726, 376175 | `render.mjs loop` |
-| `marketing/video/kurt-landscape.mp4` | 1920×1080, 40 s | 5533773 | `render.mjs landscape` |
-| `marketing/video/kurt-portrait.mp4` | 1080×1920, 40 s | 7590218 | `render.mjs portrait` |
+| `kurt-loop.{mp4,webm}` (release) | 960×540, 6 s | 304726, 376175 | `render.mjs loop` |
+| `kurt-landscape.mp4` (release) | 1920×1080, 40 s | 5533773 | `render.mjs landscape` |
+| `kurt-portrait.mp4` (release) | 1080×1920, 40 s | 7590218 | `render.mjs portrait` |
 | `marketing/video/kurt-readme.webp` | 1660×960, 12 s | 1840788 | `readme.mjs` |
 | `marketing/video/kurt-readme-still.webp` | 1660×960 | 73140 | `readme.mjs` |
 
-Both promos use German on-screen captions. The MP4 and WebM videos run at 24 fps without audio. Use a generator argument to render just one format.
+The loop and the two promos are in the [`promo-videos` release](https://github.com/flix-wg/spaetkauf/releases/tag/promo-videos), not in git; `render.mjs` writes them to `marketing/video/`. Both promos use German on-screen captions. The MP4 and WebM videos run at 24 fps without audio. Use a generator argument to render just one format.
 
 The README animation is an animated WebP with English captions, 20 fps and transparent corners, because GitHub does not play a committed MP4 inline. The still replaces it for readers who prefer reduced motion. `readme.mjs 0 3.6 9` only writes those seconds as PNGs into the current directory.
 

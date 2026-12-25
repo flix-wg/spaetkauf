@@ -23,3 +23,5 @@ data/history.duckdb.wal
 frontend/public/data/
 
 frontend/public/duckdb/extensions/
+marketing/video/*.mp4
+marketing/video/*.webm
