@@ -6,6 +6,7 @@ import type { Leg as OddsLeg, Odds, Scope } from '../../frontend/src/core/odds'
 import { httpOddsSource } from '../../frontend/src/core/oddsSource.ts'
 import type { OddsSource } from '../../frontend/src/core/oddsSource'
 import { fetchPages, fillNames, resolve, rideInstead } from '../../frontend/src/core/picks.ts'
+import { PICK_MIN_P20 } from '../../frontend/src/core/rules.ts'
 import { mixedOdds, namesOneStation, newTimetable, tiedOdds, tripOdds, tripOnTimeOdds } from '../../frontend/src/core/similar.ts'
 import { createTransitous } from '../../frontend/src/core/transitous.ts'
 import type { Transitous } from '../../frontend/src/core/transitous'
@@ -19,7 +20,6 @@ export interface Result extends Omit<Odds, 'basis' | 'no_odds'> { i: number; no_
 export interface OddsResponse { to: string; date: string; kurt: number | null; link: string; results: Result[] }
 
 const TRANSIT_WAIT = 4000
-const KURT_MIN_P20 = 0.30
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const quotePlus = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%20/g, '+')
@@ -155,7 +155,7 @@ export async function extensionOdds(body: OddsRequest, deps: { odds: OddsSource;
     return result
   }))
   // Same rule as the app: a pick needs another train on this page to switch to.
-  const eligible = results.filter(r => !body.connections[r.i].posted && r.p20 !== null && r.p20 >= KURT_MIN_P20 && rideInstead(page[r.i], page.filter((_, i) => !excluded[i])))
+  const eligible = results.filter(r => !body.connections[r.i].posted && r.p20 !== null && r.p20 >= PICK_MIN_P20 && rideInstead(page[r.i], page.filter((_, i) => !excluded[i])))
   const kurt = eligible.length && !mixedOdds(results) ? eligible.reduce((best, r) => r.p20! > best.p20! ? r : best).i : null
   if (kurt !== null) {
     results[kurt].kurt = true

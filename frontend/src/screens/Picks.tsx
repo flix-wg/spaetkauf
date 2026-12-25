@@ -11,6 +11,7 @@ import { Kurt } from '../components/Kurt'
 import { CompactPick, KurtsPick, StrikeCall } from '../components/PickCard'
 import { ScreenHeader } from '../components/Shell'
 import { disruptions, SignalsArea, StrikeLine } from '../components/Signals'
+import { PICK_MIN_P20 } from '../core/rules'
 import { mixedOdds, newTimetable } from '../core/similar'
 import { onPick } from '../onroute'
 import { Empty, ErrorState, Loading } from '../components/States'
@@ -80,8 +81,8 @@ export function Picks() {
   const call = res?.kurt_call
   const strikeDay = call === 'strike'
   const hasKurts = !!res && res.picks.some((p) => p.is_kurts_pick)
-  // Depart mode also needs a train to switch to; 0.3 is KURT_MIN_P20 in backend/app/picks.py.
-  const lateNoSwitch = !!res && res.picks.some((p) => !p.already_posted && !p.ride_instead && (p.odds?.p20 ?? 0) >= 0.3)
+  // Depart mode also needs a train to switch to.
+  const lateNoSwitch = !!res && res.picks.some((p) => !p.already_posted && !p.ride_instead && (p.odds?.p20 ?? 0) >= PICK_MIN_P20)
   const mixed = !!res && mixedOdds(res.picks.map((p) => p.odds))
   const similar = !!res && res.picks.some((p) => p.odds?.basis === 'similar')
   const allNew = !!res && res.picks.every((p) => newTimetable(p.arr))

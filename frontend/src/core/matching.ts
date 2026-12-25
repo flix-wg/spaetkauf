@@ -1,9 +1,9 @@
 import { GE_COLUMNS } from './oddsSource.ts'
 import type { OddsSource, Rates } from './oddsSource'
+import { MIN_RUNS } from './rules.ts'
 
 export const LONG_DISTANCE_TYPES = ['ICE', 'IC', 'EC', 'ECE', 'EN', 'NJ', 'RJ', 'RJX', 'FLX', 'TGV', 'WB', 'ES', 'EST', 'EUR', 'D']
 export const STATION_ALIASES: Record<string, string> = { frankfurt: 'frankfurt main', 'an brandenburg der havel': 'brandenburg' }
-export const MIN_RUNS = 10
 const DROP = new Set(['hbf', 'hauptbahnhof', 'bahnhof', 'bf', 'am', 'tief'])
 const SPELL: Record<string, string> = { m: 'main', fernbf: 'fernbahnhof' }
 const FAMILIES = [['ICE', 'IC'], ['EC', 'ECE'], ['RJ', 'RJX'], ['EN', 'NJ']]

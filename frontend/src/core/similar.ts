@@ -1,13 +1,13 @@
 import { berlinDate, berlinLocal, weekdayBerlin } from './berlin.ts'
-import { MIN_RUNS, parseTrain, sameWords, STATION_ALIASES, stationKey, stationTokens, typeFamily } from './matching.ts'
-import { connectionOdds, missOdds, onTimeOdds, round4, shrink, SHRINK_M, WEEKDAYS } from './odds.ts'
+import { parseTrain, sameWords, STATION_ALIASES, stationKey, stationTokens, typeFamily } from './matching.ts'
+import { connectionOdds, missOdds, onTimeOdds, round4, shrink, WEEKDAYS } from './odds.ts'
 import type { Leg, Odds, OnTime, Scope } from './odds'
 import type { OddsIndex, OddsSource, SimilarRow } from './oddsSource'
+import { MIN_RUNS, NEAR_MIN, SHRINK_M } from './rules.ts'
 import timetable from './timetable.json' with { type: 'json' }
 
 // Train numbers change with the timetable: trips arriving on or after this Berlin date never use number odds.
 export const CUTOFF = timetable.cutoff
-export const NEAR_MIN = 120
 
 export const newTimetable = (arr: string) => berlinDate(arr) >= CUTOFF
 // Trips with changes get no odds in the new timetable for now.
