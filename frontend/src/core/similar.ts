@@ -65,6 +65,12 @@ async function similarRows(src: OddsSource, leg: Leg, read: (key: string) => Pro
   return rows ? { type, rows, minute: Number(time.slice(11, 13)) * 60 + Number(time.slice(14, 16)) } : null
 }
 
+// Loads the files that every search from this station needs, before the trains are known.
+export async function warmOdds(src: OddsSource, from: string) {
+  const [index] = await Promise.all([src.index(), src.similarMeta?.(), src.similarMissMeta?.()])
+  await Promise.all(keysOf(from).filter(key => Object.hasOwn(index.stations, key)).flatMap(key => [src.similar?.(key), src.similarMiss?.(key)]))
+}
+
 async function similarOdds(src: OddsSource, leg: Leg, none: Odds, now: Date): Promise<Odds> {
   if (!src.similar || !src.similarMeta) return none
   const [meta, found] = await Promise.all([src.similarMeta(), similarRows(src, leg, key => src.similar!(key))])

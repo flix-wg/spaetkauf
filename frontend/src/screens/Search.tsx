@@ -138,6 +138,11 @@ export function Search() {
   const [errs, setErrs] = useState<{ from?: string; to?: string }>({})
   const [busy, setBusy] = useState(false)
 
+  const start = from.station?.name
+  useEffect(() => {
+    if (start) api.warm(start)
+  }, [start])
+
   async function resolve(f: Field, who: 'from' | 'to') {
     if (f.station) return f.station
     const t = f.text.trim()

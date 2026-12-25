@@ -126,7 +126,9 @@ export function createTransitous(opts: { fetch?: typeof fetch; storage?: Storage
   }
   return {
     geocode: text => load('geocode', '/api/v1/geocode', { text }) as Promise<GeocodeHit[]>,
-    plan: q => load('plan', '/api/v1/plan', { fromPlace: q.from, toPlace: q.to, time: q.time, arriveBy: q.arriveBy ? 'true' : undefined, numItineraries: q.numItineraries, transitModes: modes }) as Promise<Record<string, unknown>>,
+    plan: q => load('plan', '/api/v1/plan', { fromPlace: q.from, toPlace: q.to, time: q.time, arriveBy: q.arriveBy ? 'true' : undefined, numItineraries: q.numItineraries, transitModes: modes,
+      // Leaves out the map lines, over 80% of the answer.
+      detailedLegs: 'false', detailedTransfers: 'false' }) as Promise<Record<string, unknown>>,
     trip: id => load('trip', '/api/v1/trip', { tripId: id }) as Promise<Record<string, unknown>>,
     stoptimes: (stopId, n = 40, radius = 200) => load('stoptimes', '/api/v1/stoptimes', { stopId, n, radius, mode: modes }) as Promise<Record<string, unknown>>,
   }

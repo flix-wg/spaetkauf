@@ -238,11 +238,12 @@ test('excluded operators are hidden and counted once; partner trains stay, with 
   for (const c of golden.picks) {
     const asked: (string | null)[] = []
     const tr = createTransitous({ storage: null, cacheStorage: null, fetch: async url => {
-      asked.push(new URL(String(url)).searchParams.get('numItineraries'))
+      const { searchParams } = new URL(String(url))
+      asked.push(searchParams.get('numItineraries'), searchParams.get('detailedLegs'))
       return Response.json({ ...golden.plan, itineraries })
     } })
     const res = await getPicks({ tr, odds, now: new Date(golden.now) }, c.query)
-    assert.deepEqual(asked, ['15'], c.query.mode)
+    assert.deepEqual(asked, ['15', 'false'], c.query.mode)
     assert.equal(res.hidden, 2, c.query.mode)
     assert.deepEqual(res.picks.map(p => p.legs[0].train).sort(), ['ICE 105', 'ICE 599', 'RJX 63'], c.query.mode)
     const find = (train: string) => res.picks.find(p => p.legs[0].train === train)!
