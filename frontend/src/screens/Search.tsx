@@ -148,7 +148,8 @@ export function Search() {
     const t = f.text.trim()
     if (!t) return who === 'from' ? Promise.reject(tr('whereDoYouStart')) : Promise.reject(tr('whereAreYouGoing'))
     const r = await api.stations(t).catch(() => [])
-    const exact = r.find((s) => s.name.toLowerCase() === t.toLowerCase()) ?? r[0]
+    const typed = t.toLowerCase()
+    const exact = r[0]?.name.toLowerCase().startsWith(typed) ? r[0] : r.find((s) => s.name.toLowerCase() === typed) ?? r[0]
     if (!exact) throw tr('kurtDoesNotKnowThatStation')
     return exact
   }

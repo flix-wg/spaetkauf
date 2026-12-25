@@ -173,6 +173,20 @@ test('invalid search times reject before contacting the source; station search f
   assert.deepEqual(await stationsSearch(tr, ' Hamburg '), [{ id: 'rail', name: 'Hamburg', lat: 1, lon: 2 }])
 })
 
+test('long-distance stations come first, and a known name helps when a search finds none', async () => {
+  const stop = (name: string, ...modes: string[]) => ({ type: 'STOP', id: name, name, lat: 1, lon: 2, modes })
+  const answers: Record<string, unknown[]> = {
+    Münster: [stop('Munster', 'REGIONAL_RAIL'), stop('Münster (Westf) Hbf', 'HIGHSPEED_RAIL')],
+    Halle: [stop('Halle', 'REGIONAL_RAIL')],
+    'Halle (Saale) Hbf': [stop('Halle (Saale) Hbf', 'LONG_DISTANCE'), stop('Naumburg (Saale) Hbf', 'LONG_DISTANCE')],
+    'Halle (Westf)': [stop('Halle (Westf)', 'REGIONAL_RAIL')],
+  }
+  const tr = createTransitous({ storage: null, cacheStorage: null, fetch: async url => Response.json(answers[new URL(String(url)).searchParams.get('text')!]) })
+  const names = async (q: string) => (await stationsSearch(tr, q, async () => ['Halle (Saale) Hbf', 'Halle (Westf)', 'Hamm (Westf) Hbf'])).map(s => s.name)
+  assert.deepEqual(await names('Münster'), ['Münster (Westf) Hbf', 'Munster'])
+  assert.deepEqual(await names('Halle'), ['Halle (Saale) Hbf', 'Halle'])
+})
+
 test('quota cleanup retries only response keys and keeps the persistent budget', async () => {
   const storage = memoryStorage(), cacheStorage = memoryStorage()
   const now = Date.parse('2027-03-27T12:00:00Z')
