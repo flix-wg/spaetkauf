@@ -48,7 +48,7 @@ function Why({ pick, news, id }: { pick: Pick; news: SignalItem[]; id: string })
       </>
     ),
     o?.change && tx('missRisk', percent(o.change.p_miss), shortStation(o.change.at)),
-    o?.n != null && tx(o.change ? 'basedOnEach' : 'basedOn', o.n),
+    o?.n != null && tx('basedOn', o.change ? `${o.n}+` : o.n),
     pick.odds_tie && tr('sameChance'),
     !pick.ride_instead && tr('noQuickerTrain'),
     ...cautions(pick),
@@ -99,17 +99,19 @@ export function KurtsPick({ pick, tz, by, news, onBook }: {
   )
 }
 
-export function TrainRow({ pick, tz, onBook }: { pick: Pick; tz: string; onBook: (p: Pick) => void }) {
+// `tip` is Kurt's pick: a likelier train that lost to it only for want of a backup says so.
+export function TrainRow({ pick, tip, tz, onBook }: { pick: Pick; tip?: Pick; tz: string; onBook: (p: Pick) => void }) {
   useT()
   const id = useId()
   const [open, setOpen] = useState(false)
   const ride = pick.ride_instead
   const late = pick.already_posted
+  const passedOver = tip?.ride_instead && !ride && (pick.odds?.p20 ?? 0) > (tip.odds?.p20 ?? 0)
   const row = (
     <>
       <span className="min-w-0">
         <span className="mono block whitespace-nowrap text-[17px] font-bold lg:text-[19px]">{times(pick, tz)}</span>
-        <span className="block text-[13px] leading-snug text-muted lg:text-[14px]">{late ? tr('alreadyLate') : legsLine(pick.legs)}</span>
+        <span className="block text-[13px] leading-snug text-muted lg:text-[14px]">{late ? tr('alreadyLate') : legsLine(pick.legs)}{!late && passedOver && <>, <b className="whitespace-nowrap">{tr('noBackup')}</b></>}</span>
       </span>
       {!late && (hasOdds(pick.odds)
         ? <span className="mono shrink-0 text-[17px] font-bold lg:text-[19px]">{percent(pick.odds.p20)}</span>

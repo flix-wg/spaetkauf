@@ -112,7 +112,7 @@ export function Picks() {
           {res && others.length > 0 && (
             <section aria-labelledby="others">
               <h2 id="others" className="pb-1 font-display text-[18px] font-bold lg:flex lg:min-h-[44px] lg:items-center lg:text-[20px]">{tr(pick ? 'otherTrains' : 'trains')}</h2>
-              <ul>{(all ? others : others.slice(0, SHOWN)).map((p) => <TrainRow key={p.id} pick={p} tz={res.tz} onBook={setBooking} />)}</ul>
+              <ul>{(all ? others : others.slice(0, SHOWN)).map((p) => <TrainRow key={p.id} pick={p} tip={pick} tz={res.tz} onBook={setBooking} />)}</ul>
               {!all && <button type="button" onClick={() => setAllFor(route)} className="min-h-[48px] text-[15px] font-semibold underline underline-offset-[3px]">{tr('showAll')}</button>}
               {all && !!res.hidden && <p className="pt-3 text-[13px] text-muted">{tx('hiddenTrips', res.hidden)}</p>}
             </section>
