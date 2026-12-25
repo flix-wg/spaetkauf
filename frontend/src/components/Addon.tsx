@@ -1,12 +1,15 @@
-import { tr, useT } from '../i18n'
+import { tr, tx, useT } from '../i18n'
 import { ADDON_SOURCE, ADDON_STORE, onPhone } from '../addon'
+import { percent } from '../format'
 import { IconExternal } from './Icons'
 
 // What the badge looks like on bahn.de, so people know what to look for.
 function SampleBadge() {
   useT()
   return (
-    <span className="self-start rounded-full bg-accent px-3 py-1.5 text-[13px] font-semibold text-page">{tr('kurtSPick63ChanceOf20')} </span>
+    <span className="on-accent self-start rounded-2xl bg-accent px-3 py-1.5 text-[13px] leading-snug">
+      <b className="block text-[14px]">{tr('bookThisOne')}</b>{tx('aboutChance', percent(0.63))}
+    </span>
   )
 }
 
