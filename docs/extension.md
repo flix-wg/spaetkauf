@@ -16,7 +16,7 @@ Run `npm ci && npm run build` in `extension/` (this bundles the app's odds code 
 
 ## How it works
 
-The service worker computes the odds with the same code as the app. It fetches `/data/odds/index-v2.json` and one file per train from the Kurt site (for trips arriving from 13 December 2026, one file per boarding station from `odds/similar-v1/` instead, see `docs/odds.md`), and looks the route up on Transitous (`api.transitous.org`) to count a missed change, at most 60 `/plan` calls a day. A session `declarativeNetRequest` rule sets `User-Agent: kurt-extension/<version> (+https://github.com/flix-wg/spaetkauf)` on those Transitous requests, since extension requests carry no Referer. Odds are cached for ten minutes. A custom Kurt site must be rebuilt with this version's `export_static.py` first; without `index-v2.json` it counts as unreachable. A missing train file means no odds on that card; an unreachable site shows an error and the page retries.
+The service worker computes the odds with the same code as the app. It fetches `/data/odds/index-v2.json` and one file per train from the Kurt site (for trips arriving from 13 December 2026, one file per boarding station from `odds/similar-v1/` instead, and one from `odds/similar-miss-v1/` for a change, see `docs/odds.md`), and looks the route up on Transitous (`api.transitous.org`) to count a missed change, at most 60 `/plan` calls a day. A session `declarativeNetRequest` rule sets `User-Agent: kurt-extension/<version> (+https://github.com/flix-wg/spaetkauf)` on those Transitous requests, since extension requests carry no Referer. Odds are cached for ten minutes. A custom Kurt site must be rebuilt with this version's `export_static.py` first; without `index-v2.json` it counts as unreachable. A missing train file means no odds on that card; an unreachable site shows an error and the page retries.
 
 ## What it sends
 
@@ -28,7 +28,7 @@ From `extension/`: `npm test` (builds the bundle; golden cases in `test/golden.j
 
 ## Limits
 
-The static version has not been tried on live bahn.de yet. The pick only sees backups shown on the page, so it can miss one the app would find. A bahn.de layout change can break the built-in parser. An excluded operator is only found by its name or train label on the card; a notice that names one flags the card too. For trips arriving before 13 December 2026: when Transitous fails, takes over 4 seconds or the start station is unknown, only the last train's history counts. From 13 December, such trips get no odds.
+The static version has not been tried on live bahn.de yet. The pick only sees backups shown on the page, so it can miss one the app would find. A bahn.de layout change can break the built-in parser. An excluded operator is only found by its name or train label on the card; a notice that names one flags the card too. For trips arriving before 13 December 2026: when Transitous fails, takes over 4 seconds or the start station is unknown, only the last train's history counts. From 13 December, trips with a change then get no odds, because the change station comes from Transitous: it has to list the same two trains with the same departure and arrival. Direct trips need clear station names on the page.
 
 ## Data
 

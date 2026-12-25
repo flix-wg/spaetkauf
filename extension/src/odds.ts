@@ -36,10 +36,10 @@ function valid(body: OddsRequest): boolean {
       Array.isArray(c.trains) && c.trains.length <= 12 && c.trains.every(t => text(t, 20)))
 }
 
-// Transitous legs for the page's route, keyed by local departure and last train, so a change counts
+// Transitous trips for the page's route, keyed by local departure and last train, so a change counts
 // as in the app. Empty without a start station, or when Transitous fails or takes over TRANSIT_WAIT.
-async function routeLegs(tr: Transitous, body: OddsRequest): Promise<Map<string, Leg[]>> {
-  const out = new Map<string, Leg[]>()
+async function routeLegs(tr: Transitous, body: OddsRequest): Promise<Map<string, Leg[][]>> {
+  const out = new Map<string, Leg[][]>()
   if (!body.from || !body.connections.length) return out
   const first = body.connections.reduce((a, c) => {
     const ka = a.date || body.date, kc = c.date || body.date
@@ -54,14 +54,14 @@ async function routeLegs(tr: Transitous, body: OddsRequest): Promise<Map<string,
       fillNames(p.legs, srcName || body.from!, dstName || body.to)
       const last = parseTrain(p.legs.at(-1)!.train)
       const key = `${berlinLocal(p.dep).slice(11, 16)} ${last?.join(' ')}`
-      if (last && !out.has(key)) out.set(key, p.legs)
+      if (last) out.set(key, [...(out.get(key) ?? []), p.legs])
     }
     return out
   }
   let timer: ReturnType<typeof setTimeout> | undefined
-  const late = new Promise<Map<string, Leg[]>>(done => { timer = setTimeout(() => done(new Map()), TRANSIT_WAIT) })
+  const late = new Promise<Map<string, Leg[][]>>(done => { timer = setTimeout(() => done(new Map()), TRANSIT_WAIT) })
   // Any failure keeps the last train's odds.
-  try { return await Promise.race([look().catch(() => new Map<string, Leg[]>()), late]) }
+  try { return await Promise.race([look().catch(() => new Map<string, Leg[][]>()), late]) }
   finally { clearTimeout(timer) }
 }
 
@@ -89,6 +89,11 @@ function times(day: string, { dep, arr, duration }: Connection): [string, string
 
 const sameTrip = (leg: OddsLeg, found?: Leg[]) =>
   found?.length === 1 && Date.parse(found[0].dep) === Date.parse(leg.dep) && Date.parse(found[0].arr) === Date.parse(leg.arr)
+
+// The same two trains, leaving and arriving when the card says.
+const sameChange = (leg: OddsLeg, names: string[], found: Leg[]) =>
+  found.length === 2 && found.every((l, i) => parseTrain(l.train)?.join(' ') === names[i]) &&
+  Date.parse(found[0].dep) === Date.parse(leg.dep) && Date.parse(found[1].arr) === Date.parse(leg.arr)
 
 // A direct train's real stations: those of the same trip on Transitous (same times), else the page's search
 // names, if they clearly mean one station each. Null when they don't.
@@ -121,14 +126,21 @@ export async function extensionOdds(body: OddsRequest, deps: { odds: OddsSource;
       const train = last.join(' ')
       // Only a direct train boards at the page's start; a change's boarding stop comes from Transitous.
       let counted: OddsLeg[] = [{ train, to: stop, dep, arr, ...(trains.length === 1 && body.from ? { from: body.from } : {}) }]
-      const byTrain = byRoute.get(`${connection.dep} ${train}`)
+      const trips = byRoute.get(`${connection.dep} ${train}`)
+      const byTrain = trips?.[0]
       if (newTimetable(arr)) {
         // The page may show a change whose train the parser doesn't know.
         const changes = Math.max(trains.length - 1, connection.changes ?? 0)
         if (!changes && connection.changes == null && !sameTrip(counted[0], byTrain)) return result
-        const leg = changes ? counted[0] : await optional(directLeg(odds, body, counted[0], byTrain))
-        if (!leg) return Object.assign(result, { no_odds: 'station' })
-        const similar = await tripOdds(odds, [leg], new Date(), changes)
+        let legs: OddsLeg[] | undefined = counted
+        if (!changes) {
+          const leg = await optional(directLeg(odds, body, counted[0], byTrain))
+          legs = leg ? [leg] : undefined
+        } else if (changes === 1 && trains.length === 2 && trains.every(t => t && LONG_DISTANCE_TYPES.includes(t[0]))) {
+          legs = trips?.find(found => sameChange(counted[0], names, found))
+        }
+        if (!legs) return Object.assign(result, { no_odds: 'station' })
+        const similar = await tripOdds(odds, legs, new Date(), changes)
         return Object.assign(result, similar, similar.p20 === null ? {} : { train })
       }
       const history = await optional(tripOdds(odds, counted))

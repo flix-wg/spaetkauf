@@ -221,15 +221,16 @@ const offline=()=>createTransitous({fetch:transitous.down,storage:null,cacheStor
 const direct={dep:'06:00',arr:'12:00',trains:['ICE 1'],changes:0}, later={...direct,dep:'06:30',trains:['ICE 2']};
 const trip=(extra,connections=[direct,later])=>({from:'Hamburg Hbf',to:'München Hbf',date:'2026-12-14',connections,...extra});
 
-test('new-timetable badges use similar trains for direct trips only, and need one clear station',async()=>{
+test('new-timetable badges use similar trains and need one clear station',async()=>{
   const run=(...a)=>extensionOdds(trip(...a),{odds:similar(),tr:offline()});
   const {kurt,results:[first]}=await run({on_time:true,on_time_scope:'route'});
   assert.deepEqual([kurt,first.kurt_tie,first.basis,first.n,first.late,first.p60,first.on_time],[0,true,'similar',140,null,null,undefined]);
   const [other]=(await run({},[{...direct,trains:['ICE 9999']}])).results;
   assert.deepEqual([other.p20,other.n],[first.p20,first.n]);
-  for(const connection of [{...direct,trains:['ICE 1','ICE 2']},{...direct,trains:['RE 1','ICE 2']},{...direct,changes:1}]) {
+  // Without Transitous the change station is unknown.
+  for(const [connection,reason] of [[{...direct,trains:['ICE 1','ICE 2']},'station'],[{...direct,trains:['RE 1','ICE 2']},'changes'],[{...direct,changes:1},'changes'],[{...direct,changes:2,trains:['ICE 1','ICE 2']},'changes']]) {
     const [r]=(await run({on_time:true},[connection])).results;
-    assert.deepEqual([r.p20,r.basis,r.no_odds,r.on_time],[null,'none','changes',undefined]);
+    assert.deepEqual([r.p20,r.basis,r.no_odds,r.on_time],[null,'none',reason,undefined]);
   }
   for(const names of [{from:'Hamburg'},{from:null},{to:'München'}]) {
     const response=await run(names);
@@ -239,7 +240,7 @@ test('new-timetable badges use similar trains for direct trips only, and need on
   // A card that doesn't say it's direct may hide a change; a 26-hour trip on 12 December arrives in the new timetable.
   assert.equal((await run({},[{...direct,changes:null}])).results[0].p20,null);
   const long=(await run({date:'2026-12-12'},[{dep:'08:00',arr:'10:00',duration:1560,changes:1,trains:['ICE 1','ICE 2']}])).results[0];
-  assert.deepEqual([long.weekday,long.p20,long.no_odds],['Sunday',null,'changes']);
+  assert.deepEqual([long.weekday,long.p20,long.no_odds],['Sunday',null,'station']);
   // 23 h 30 min over the spring clock change: 08:00 to 08:30 the next day.
   assert.equal((await run({date:'2027-03-27'},[{...direct,dep:'08:00',arr:'08:30',duration:1410}])).results[0].weekday,'Sunday');
   // 20 minutes in the repeated hour of the autumn clock change: 02:50 to 02:10 the same Sunday.
@@ -260,6 +261,34 @@ test('the boarding station comes from the same trip on Transitous, never from an
   assert.equal((await run('2026-12-14',[direct])).basis,'similar');
   assert.equal((await run('2026-12-14',[{...direct,changes:null}])).basis,'similar');
   assert.equal((await run('2026-12-14',[direct,{...direct,date:'2026-12-15'}])).no_odds,'station');
+});
+
+test('one change gives the app’s number when Transitous has the same trains and times',async()=>{
+  const {getPicks}=await import('../../frontend/src/core/picks.ts');
+  // The golden route (ICE 591 to Fulda, ICE 599 on to München) in the new timetable, on another Friday.
+  const plan=JSON.parse(JSON.stringify(golden.plan).replaceAll('2026-11-20','2027-01-15'));
+  let plans=0;
+  const tr=()=>createTransitous({storage:null,cacheStorage:null,fetch:async url=>{
+    const u=new URL(url);
+    if(u.pathname!=='/api/v1/geocode') plans++;
+    return Response.json(u.pathname==='/api/v1/geocode'?golden.geocode[u.searchParams.get('text')]:plan);
+  }});
+  const rows=late=>({IC:[[360,...Array(7).fill(20),...Array(7).fill(late)],[540,...Array(7).fill(20),...Array(7).fill(late)]]});
+  const source=similar({similar:async key=>key==='fulda'?{muenchen:rows(12)}:null,
+    similarMiss:async key=>key==='hamburg'?{fulda:{IC:[[360,100,60,40,30,20,10,5]]}}:null,
+    similarMissMeta:async()=>({type_rates:{ICE:[0.5,0.4,0.35,0.3,0.2,0.1]}})});
+  const {picks}=await getPicks({tr:tr(),odds:source,now:new Date('2027-01-14T12:00:00Z')},{from:'Hamburg Hbf',to:'München Hbf',date:'2027-01-15',time:'06:00'});
+  const app=picks.find(p=>p.changes===1), clock=t=>new Date(t).toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'});
+  const card={dep:clock(app.dep),arr:clock(app.arr),trains:app.legs.map(l=>l.train),changes:1};
+  const run=async connection=>(await extensionOdds(trip({date:'2027-01-15'},[connection]),{odds:source,tr:tr()})).results[0];
+  const before=plans, got=await run(card);
+  assert.equal(plans-before,1);
+  assert.ok(app.odds.p20>0);
+  assert.deepEqual([got.p20,got.n,got.change,got.basis],[app.odds.p20,app.odds.n,app.odds.change,'similar']);
+  for(const other of [{trains:['ICE 1',card.trains[1]]},{arr:'23:59'}]) {
+    const r=await run({...card,...other});
+    assert.deepEqual([r.p20,r.no_odds],[null,'station']);
+  }
 });
 
 test('a page with trips on both sides of the timetable change gets no pick',async()=>{
