@@ -116,7 +116,7 @@ export function BacktestSheet() {
       {gap && <p className="rounded-xl bg-tint p-3 font-semibold">{gap}</p>}
       <p className="text-muted">
         {b.runs.toLocaleString(locale())} {tr('runsScoredOddsCountPastRunsOf')} </p>
-      <p className="text-[12px] text-muted lg:text-[14px]">{tr('data')} {b.source}.</p>
+      <p className="text-[12px] text-muted [overflow-wrap:anywhere] lg:text-[14px]">{tr('data')} {b.source}</p>
     </div>
   )
 }

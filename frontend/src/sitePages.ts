@@ -1,7 +1,8 @@
-// Build step: writes the indexable pages (landing DE/EN, legal, 404) and sitemap, llms.txt, robots.txt and
+// Build step: writes the indexable pages (landing DE/EN, legal, 404) and sitemap, llms.txt, licenses.txt, robots.txt and
 // _redirects from the built index.html, so crawlers get real text without running JavaScript.
 import type { Plugin } from 'vite'
 import type { Lang } from './i18n-core.ts'
+import { licensesTxt } from './licenses.ts'
 import { COPY, LLMS_TXT, META, ORIGIN, esc, jsonLd, landingHtml, landingPath, legalPageHtml, type LegalPage } from './site.ts'
 
 // Screens that only make sense in the running app. They get the app shell, kept out of the index.
@@ -79,6 +80,7 @@ export function sitePages(): Plugin {
         name: env.VITE_OPERATOR_NAME ?? '',
         address: (env.VITE_OPERATOR_ADDRESS ?? '').split(';').map((line) => line.trim()).filter(Boolean),
         email: env.VITE_OPERATOR_EMAIL ?? '',
+        stats: !!env.VITE_ANALYTICS_TOKEN,
       }
       const landing = (lang: Lang): Page => ({
         lang, ...META[lang], path: landingPath(lang), alternates: true, body: landingHtml(lang), ld: jsonLd(lang),
@@ -101,6 +103,7 @@ ${(['de', 'en'] as Lang[]).map((lang) => `  <url><loc>${ORIGIN}${landingPath(lan
 </urlset>
 `,
         'llms.txt': LLMS_TXT,
+        'licenses.txt': licensesTxt(),
         'robots.txt': robotsTxt(),
         // Pages serves 404.html for unknown paths once it exists, so the app's own routes are rewritten to the shell.
         '_redirects': APP_ROUTES.map((route) => `${route} /app 200`).join('\n') + '\n',

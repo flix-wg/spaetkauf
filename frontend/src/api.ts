@@ -337,6 +337,7 @@ export interface LegalInfo {
   hosting: string
   cdn: string
   adapter: boolean
+  stats?: boolean
 }
 
 export const api = {
@@ -347,6 +348,7 @@ export const api = {
     hosting: 'Cloudflare Pages',
     cdn: 'cloudflare',
     adapter: false,
+    stats: !!env.VITE_ANALYTICS_TOKEN,
   })),
   stations: (q: string) => run<Station[]>(['GET', `/api/stations${qs({ q })}`], () => stationsSearch(transitous(), q)),
   picks: (p: { from: string; to: string; date: string; time: string; mode?: 'arrive'; before?: string }) =>

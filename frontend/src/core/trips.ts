@@ -163,7 +163,7 @@ export function tripClaim(t: SavedTrip, now = new Date()): Claim {
 async function notifyLocal(level: Level, t: SavedTrip) {
   if (globalThis.Notification?.permission !== 'granted') return
   const delay = t.snaps.at(-1)?.delay_min ?? 0
-  const what = { '20': tr('thresholdUnlocked'), '60': tr('25Back501'), '120': tr('50Back502') }
+  const what = { '20': tr('onceDbShowsIt'), '60': tr('25Back501'), '120': tr('50Back502') }
   const body = level === 'cancelled' ? tr('yourTrainIsCancelledTicketUnlockedRide') : tx('tripAlert', t.pick.legs[0].train, delay, what[level])
   const options = { body, icon: '/icon-192.png', tag: `trip-${t.id}`, data: { url: `/trip/${t.id}` } }
   try {

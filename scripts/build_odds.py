@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from app.matching import LONG_DISTANCE_TYPES, station_key
 from data_release import sha256, upstream
+from export_static import CREDIT
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -174,7 +175,7 @@ def main() -> None:
     db.executemany(f"INSERT INTO train_stop_stats VALUES ({', '.join('?' * 19)})", rows)
     db.execute("CREATE INDEX idx_train_weekday ON train_stop_stats (train_type, train_number, weekday)")
     meta = {
-        "source": "piebro/deutsche-bahn-data (Hugging Face), CC BY 4.0",
+        "source": CREDIT,
         "files": ",".join(f.name for f in files),
         "window": f"{start},{end}",
         "upstream": json.dumps(months) if all(months.values()) else "",

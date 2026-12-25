@@ -80,7 +80,7 @@ jobs:
           python3 -I scripts/data_release.py write "$tag"
           range=$(python3 -I -c 'import json; r = json.load(open("data/release.json")); print(r["date_from"], "to", r["date_to"])')
           gh release create "$tag" data/odds.sqlite data/history.duckdb data/release.json \
-            --title "Data $tag" --notes "Odds and history for arrivals from $range, built from piebro/deutsche-bahn-data (CC BY 4.0)." \
+            --title "Data $tag" --notes "Odds and history for arrivals from $range. Data: Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, aggregated by Kurt. https://kurtfaehrt.de/impressum" \
             --latest=false
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

@@ -1,8 +1,9 @@
 import { useT, type Lang, type Theme } from '../i18n'
 import { IconSettings } from './Icons'
 import { useSheet } from '../sheets'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { landingPath, pathLang } from '../site'
+import { setStats, statsOffered, useStatsChoice, type StatsChoice } from '../stats'
 export function SettingsButton({ label = false }: { label?: boolean }) {
   const { t } = useT()
   const { open } = useSheet()
@@ -12,6 +13,7 @@ export function Settings() {
   const { t, lang, setLang, theme, setTheme } = useT()
   const { pathname, search } = useLocation()
   const nav = useNavigate()
+  const stats = useStatsChoice()
   // On a landing page the URL carries the language, so switching it moves between / and /en/.
   const pick = (value: Lang) => {
     setLang(value)
@@ -24,5 +26,8 @@ export function Settings() {
     <fieldset><legend className="mb-2 font-semibold">{t.appearance}</legend><div className="grid grid-cols-3 gap-1 rounded-xl bg-surface p-1">
       {(['system', 'light', 'dark'] as Theme[]).map(value => <button key={value} type="button" aria-pressed={theme === value} onClick={() => setTheme(value)} className={`min-h-11 rounded-lg px-3 font-semibold ${theme === value ? 'bg-page text-ink ring-1 ring-ink' : 'text-muted'}`}>{t[value]}</button>)}
     </div></fieldset>
+    {statsOffered() && <fieldset><legend className="mb-2 font-semibold">{t.statsSetting}</legend><div className="grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
+      {(['no', 'yes'] as StatsChoice[]).map(value => <button key={value} type="button" aria-pressed={stats === value} onClick={() => setStats(value)} className={`min-h-11 rounded-lg px-3 font-semibold ${stats === value ? 'bg-page text-ink ring-1 ring-ink' : 'text-muted'}`}>{t[value]}</button>)}
+    </div><p className="mt-2 text-[13px] leading-snug text-muted">{t.statsSettingNote} <Link to="/datenschutz" className="whitespace-nowrap font-semibold text-ink underline">{t.statsMore}</Link></p></fieldset>}
   </div>
 }

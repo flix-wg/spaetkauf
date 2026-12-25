@@ -3,6 +3,8 @@ import { getLang } from './i18n-core.ts'
 // German for the English text the core returns, ported from backend i18n.py (strings the static core can produce).
 const STRINGS: Record<string, string> = {
   'Deutsche Bahn arrival data via piebro/deutsche-bahn-data, CC BY 4.0': 'Ankunftsdaten der Deutschen Bahn über piebro/deutsche-bahn-data, CC BY 4.0',
+  'Deutsche Bahn (DB InfraGO Timetables API) via piebro/deutsche-bahn-data, CC BY 4.0, aggregated by Kurt. https://kurtfaehrt.de/impressum':
+    'Deutsche Bahn (DB InfraGO, Timetables-API) über piebro/deutsche-bahn-data, CC BY 4.0, zusammengefasst von Kurt. https://kurtfaehrt.de/impressum',
   'Ticket unlocked': 'Zugbindung aufgehoben',
   '25 % back': '25 % zurück',
   '50 % back': '50 % zurück',
