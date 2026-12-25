@@ -14,6 +14,7 @@ import { InlinePrice } from '../components/PriceForm'
 import { ScreenHeader } from '../components/Shell'
 import { Banners } from '../components/Signals'
 import { Empty, ErrorState, Loading } from '../components/States'
+import { PICK_MIN_P20 } from '../core/rules'
 import { newTimetable } from '../core/similar'
 import { changesLabel, dayLabel, eur, hhmm, longDate, minLabel, pctNum, signedMin, stopName, timeAgo } from '../format'
 import { useAsync } from '../hooks'
@@ -340,18 +341,13 @@ function Zugbindung({ t, dest, full, setFull }: { t: Trip; dest: string; full: b
   const asOf = t.updated_at ? hhmm(t.updated_at) : null
   return (
     <section aria-label={tr('trainBinding')} className="flex flex-col gap-2 rounded-2xl border-2 border-ink bg-page p-3.5 lg:p-5">
-      <span className="tag">{tr('zugbindungLiftedAt20Min')}</span>
-      <p className="text-[14px] font-semibold leading-snug lg:text-[17px]">
-        {cancelled
-          ? tr('yourTrainIsCancelledUnderDbS')
-          : tx('bindingRule', d, dest)}
-      </p>
-      <p className="mono text-[13px]">
-        {trains} {tr('due')} {hhmm(b.arr)}{t.expected_arr && !cancelled ? tx('bindingExpectedAt', hhmm(t.expected_arr)) : ''}
-      </p>
-      <p className="text-[12px] text-muted">
-        {asOf ? tx('readingAsOf', asOf) : ''}{tr('transitousRealTimeDataNotDbS')} </p>
+      {!cancelled && <p className="font-semibold leading-snug lg:text-[17px]">{tr('otherTrainOnceDb')}</p>}
       <button type="button" className="btn-primary" onClick={() => setFull(true)}>{tr('showToConductor')}</button>
+      <details className="text-[13px] leading-snug text-muted lg:text-[15px]">
+        <summary className="flex min-h-[44px] cursor-pointer list-none items-center font-semibold text-ink underline underline-offset-[3px] [&::-webkit-details-marker]:hidden">{tr('ruleAndSource')}</summary>
+        <p>{cancelled ? tr('yourTrainIsCancelledUnderDbS') : tx('bindingRule', d, dest)}</p>
+        <p className="mt-2">{asOf ? tx('readingAsOf', asOf) : ''}{tr('transitousRealTimeDataNotDbS')}</p>
+      </details>
       {full && createPortal(
         <Modal
           onClose={() => setFull(false)}
@@ -414,12 +410,9 @@ function SwitchOrStay({ t, ref_, reload }: { t: Trip; ref_: TripRef; reload: () 
         : [tx('stayOnTrain', train), tx('refundAt60', a60 !== null ? eur(a60) : '25 %')]
   return (
     <section className="flex flex-col gap-2.5 rounded-[22px] border-2 border-ink p-3.5 lg:gap-3.5 lg:rounded-[28px] lg:border-[3px] lg:p-6" aria-label={tr('switchOrStay')}>
-      <h2 className="font-display text-[20px] font-bold lg:text-[30px]">{tr('switchOrStay466')}</h2>
-      <p className="text-[13px] leading-snug text-muted lg:text-[16px]">
-        {cancelled
-          ? tr('yourTicketNowWorksOnTheseTrains')
-          : tr('switchingToAnEarlierArrivalGivesUp')}
-      </p>
+      {!cancelled && <h2 className="font-display text-[20px] font-bold lg:text-[30px]">{tr('switchOrStay466')}</h2>}
+      {!cancelled && <p className="text-[13px] leading-snug text-muted lg:text-[16px]">{tr('switchingToAnEarlierArrivalGivesUp')}</p>}
+      {alts.length > 0 && <p className="text-[13px] leading-snug lg:text-[16px]">{tr('tapTheOneYouTake')}</p>}
       {alts.length === 0 && (
         <p className="text-[13px] leading-snug lg:text-[16px]">
           {t.is_replay
@@ -461,7 +454,6 @@ function SwitchOrStay({ t, ref_, reload }: { t: Trip; ref_: TripRef; reload: () 
           <span className="text-[12px] text-muted lg:text-[18px] lg:font-semibold lg:text-ink">{stay[1]}</span>
         </div>
       )}
-      <p className="text-[12px] text-muted lg:text-[14px]">{tr('basedOnLiveDataCheckTheDb')}</p>
     </section>
   )
 }
@@ -498,7 +490,7 @@ function PushButton() {
         <IconBell size={18} /> {res === 'ok' ? tr('notificationsOn') : tr('notifyMeAboutThisTrip')}
       </button>
       {res && <p className="text-[12px] leading-snug text-muted" role="status">{msg[res]}</p>}
-      <Interested feature="push" />
+      {res && <Interested />}
     </div>
   )
 }
@@ -520,8 +512,9 @@ function DeleteButton({ onDelete }: { onDelete: () => void }) {
 function OnTime({ t }: { t: Trip }) {
   useT()
   const wasUnlocked = t.peak_delay_min !== null && t.peak_delay_min >= 20
-  const kurts = t.is_replay || t.booked.is_kurts_pick
   const o = t.booked.odds ?? null
+  // A tip below the bar said "likely on time", so it wasn't wrong.
+  const kurts = t.is_replay || (t.booked.is_kurts_pick && (o?.p20 ?? 0) >= PICK_MIN_P20)
   // Odds saved for a trip in the new timetable may still come from its old train number.
   const p = hasOdds(o) && !newTimetable(t.booked.arr) ? pctNum(o.p20) : null
   const onTime = p === null ? 0 : Math.round((100 - p) / 10)

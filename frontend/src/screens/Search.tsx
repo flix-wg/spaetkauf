@@ -2,14 +2,12 @@ import { tr, useT } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api, type Station } from '../api'
-import { Platform } from '../components/Platform'
-import { HowItWorks, Rules } from '../components/HowItWorks'
-import { IconChevron, IconSearch, IconSwap } from '../components/Icons'
-import { ScreenHeader } from '../components/Shell'
+import { IconSearch, IconSwap } from '../components/Icons'
+import { Kurt } from '../components/Kurt'
+import { CornerSettings } from '../components/Shell'
 import { useSheet } from '../sheets'
 import { useDebounced } from '../hooks'
 import { nowHHMM, todayISO } from '../format'
-import { loadTrips } from '../store'
 import { Faq, LangHint } from '../components/Faq'
 
 interface Field {
@@ -127,21 +125,9 @@ function StationField({
   )
 }
 
-const SEEN = 'spaetkauf.seen'
-
-// Someone who has searched or booked before knows the idea; on a phone they get the form first.
-function seenBefore() {
-  try {
-    return localStorage.getItem(SEEN) === '1' || loadTrips().length > 0
-  } catch {
-    return false
-  }
-}
-
 export function Search() {
   useT()
   const nav = useNavigate()
-  const [seen] = useState(seenBefore)
   const { open } = useSheet()
   const [sp] = useSearchParams()
   const [from, setFrom] = useState<Field>({ text: sp.get('fn') ?? '', station: null })
@@ -180,109 +166,77 @@ export function Search() {
     const path = `/picks?${p}`
     try {
       sessionStorage.setItem('spaetkauf.lastSearch', path)
-      localStorage.setItem(SEEN, '1')
     } catch {
       /* ignore */
     }
     nav(path)
   }
 
-  const quick = (a: string, b: string) => {
-    setFrom({ text: a, station: null })
-    setTo({ text: b, station: null })
-    setErrs({})
-  }
-
   return (
     <>
-      <ScreenHeader title={tr('kurt')} />
+      <CornerSettings />
       <LangHint />
-      <div className="flex flex-col gap-5 px-5 pb-8 pt-4 lg:pt-0 lg:grid lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:items-start lg:gap-x-14 lg:px-10 lg:pb-12">
-        <div className="contents lg:flex lg:flex-col lg:gap-6">
-          <div className={`${seen ? 'hidden lg:flex' : 'flex'} flex-col gap-3 rounded-[22px] bg-tint p-4 lg:p-6`}>
-            <Platform />
-            <p className="text-[15px] font-semibold leading-snug lg:text-[20px]">{tr('buyTheCheapTicketForTheTrain')}</p>
-            <div className="flex flex-col gap-2 lg:hidden">
-              <Rules />
-              <button type="button" onClick={() => open('sources')} className="min-h-[36px] self-start text-[14px] font-semibold text-accent-text underline">{tr('howItWorksAndExceptions')} </button>
-            </div>
+      <div className="flex flex-col gap-4 px-5 pb-8 pt-4 lg:max-w-[600px] lg:gap-5 lg:px-10 lg:pt-6">
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-balance font-display text-[26px] font-bold leading-[1.15] lg:text-[38px]">{tr('homeTitle')}</h1>
+          <Kurt width={64} className="shrink-0" />
         </div>
+        <p className="-mt-2 leading-snug lg:text-[18px]">{tr('homeWhat')}</p>
         <search>
-<form onSubmit={go} className="flex flex-col gap-3">
-          <div className="relative flex flex-col gap-3">
-            <StationField label={tr('from')} field={from} onChange={setFrom} error={errs.from} />
-            <StationField label={tr('to335')} field={to} onChange={setTo} error={errs.to} />
-            <button
-              type="button"
-              aria-label={tr('swapFromAndTo')}
-              onClick={() => {
-                setFrom(to)
-                setTo(from)
-              }}
-              className="absolute right-3 top-[58px] flex h-11 w-11 items-center justify-center rounded-full border border-line bg-page text-muted hover:bg-surface"
-            >
-              <IconSwap size={20} className="rotate-90" />
-            </button>
-          </div>
-          <div role="radiogroup" aria-label={tr('theTimeIsWhenYou')} className="grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
-            {(['depart', 'arrive'] as const).map((m) => (
+          <form onSubmit={go} className="flex flex-col gap-3">
+            <div className="relative flex flex-col gap-3">
+              <StationField label={tr('from')} field={from} onChange={setFrom} error={errs.from} />
+              <StationField label={tr('to335')} field={to} onChange={setTo} error={errs.to} />
               <button
-                key={m}
                 type="button"
-                role="radio"
-                aria-checked={mode === m}
-                onClick={() => setMode(m)}
-                className={`min-h-[44px] rounded-lg text-[15px] font-semibold ${mode === m ? 'bg-page text-ink shadow-[0_1px_2px_var(--color-shadow)]' : 'text-muted hover:text-ink'}`}
+                aria-label={tr('swapFromAndTo')}
+                onClick={() => {
+                  setFrom(to)
+                  setTo(from)
+                }}
+                className="absolute right-3 top-[58px] flex h-11 w-11 items-center justify-center rounded-full border border-line bg-page text-muted hover:bg-surface"
               >
-                {m === 'depart' ? tr('departAt') : tr('arriveBy392')}
+                <IconSwap size={20} className="rotate-90" />
               </button>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="date" className="mb-1 block text-[13px] font-semibold text-muted">{tr('date')}</label>
-              <input id="date" type="date" required value={date} onChange={(e) => setDate(e.target.value)}
-                className="h-[52px] w-full min-w-0 rounded-xl border-[1.5px] border-line bg-page px-3 text-[16px] font-semibold focus:border-ink" />
             </div>
-            <div>
-              <label htmlFor="time" className="mb-1 block text-[13px] font-semibold text-muted">{mode === 'arrive' ? tr('arriveBy392') : tr('departAt')}</label>
-              <input id="time" type="time" required value={time} onChange={(e) => setTime(e.target.value)}
-                className="h-[52px] w-full min-w-0 rounded-xl border-[1.5px] border-line bg-page px-3 text-[16px] font-semibold focus:border-ink" />
+            <div role="radiogroup" aria-label={tr('theTimeIsWhenYou')} className="grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
+              {(['depart', 'arrive'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === m}
+                  onClick={() => setMode(m)}
+                  className={`min-h-[44px] rounded-lg text-[15px] font-semibold ${mode === m ? 'bg-page text-ink shadow-[0_1px_2px_var(--color-shadow)]' : 'text-muted hover:text-ink'}`}
+                >
+                  {m === 'depart' ? tr('departAt') : tr('arriveBy392')}
+                </button>
+              ))}
             </div>
-          </div>
-          <button type="submit" disabled={busy} className="btn-primary mt-1 !min-h-[54px] !text-[16px]">
-            <IconSearch size={20} /> {busy ? tr('looking') : tr('findLateTrains')}
-          </button>
-        </form>
-</search>
-        <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold text-muted">{tr('tryABusyRoute')}</span>
-          <div className="flex flex-wrap gap-2">
-            {[['Hamburg Hbf', 'München Hbf'], ['Berlin Hbf', 'Köln Hbf'], ['Frankfurt(Main)Hbf', 'Hannover Hbf']].map(([a, b]) => (
-              <button key={a} type="button" onClick={() => quick(a, b)}
-                className="min-h-[44px] rounded-full border border-line px-4 text-[14px] font-semibold hover:bg-surface">
-                {a.replace(' Hbf', '').replace('(Main)Hbf', '')} → {b.replace(' Hbf', '')}
-              </button>
-            ))}
-          </div>
-        </div>
-        {seen && (
-          <details className="group rounded-[22px] bg-tint lg:hidden">
-            <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between px-4 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">{tr('whatADelayGetsYou')} <IconChevron size={18} className="text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none" />
-            </summary>
-            <div className="flex flex-col gap-2 px-4 pb-4">
-              <Rules untitled />
-              <button type="button" onClick={() => open('sources')} className="min-h-[36px] self-start text-[14px] font-semibold text-accent-text underline">{tr('howItWorksAndExceptions')} </button>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="date" className="mb-1 block text-[13px] font-semibold text-muted">{tr('date')}</label>
+                <input id="date" type="date" required value={date} onChange={(e) => setDate(e.target.value)}
+                  className="h-[52px] w-full min-w-0 rounded-xl border-[1.5px] border-line bg-page px-3 text-[16px] max-[359px]:px-2 font-semibold focus:border-ink" />
+              </div>
+              <div>
+                <label htmlFor="time" className="mb-1 block text-[13px] font-semibold text-muted">{mode === 'arrive' ? tr('arriveBy392') : tr('departAt')}</label>
+                <input id="time" type="time" required value={time} onChange={(e) => setTime(e.target.value)}
+                  className="h-[52px] w-full min-w-0 rounded-xl border-[1.5px] border-line bg-page px-3 text-[16px] max-[359px]:px-2 font-semibold focus:border-ink" />
+              </div>
             </div>
-          </details>
-        )}
-        <button type="button" onClick={() => open('backtest')} className="min-h-[44px] self-start text-[14px] font-semibold text-accent-text underline">{tr('howGoodIsKurt')} </button>
+            <button type="submit" disabled={busy} className="btn-primary mt-1 !min-h-[54px] !text-[16px]">
+              <IconSearch size={20} /> {busy ? tr('looking') : tr('findLateTrains')}
+            </button>
+          </form>
+        </search>
+        <div className="flex flex-wrap gap-x-6">
+          {([['sources', 'howItWorks'], ['backtest', 'howGoodIsKurt']] as const).map(([sheet, label]) => (
+            <button key={sheet} type="button" onClick={() => open(sheet)} className="min-h-[44px] text-[15px] font-semibold underline underline-offset-[3px]">{tr(label)}</button>
+          ))}
         </div>
-        <div className="hidden rounded-[28px] bg-surface p-8 lg:block">
-          <HowItWorks big />
-        </div>
+        <Faq />
       </div>
-      <Faq />
     </>
   )
 }

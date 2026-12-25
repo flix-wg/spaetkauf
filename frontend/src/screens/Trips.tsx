@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import { api, ApiError, type TripRef } from '../api'
 import { Flap } from '../components/Flap'
 import { IconChevron } from '../components/Icons'
-import { Interested } from '../components/Interested'
 import { ScreenHeader } from '../components/Shell'
 import { Empty } from '../components/States'
 import { changesLabel, dayLabel, hhmm, minLabel, shortStation, signedMin } from '../format'
@@ -81,7 +80,6 @@ export function Trips() {
         ) : (
           trips.map((r) => <Row key={r.id} r={r} />)
         )}
-        <Interested feature="background" />
       </div>
     </>
   )

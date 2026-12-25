@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useT } from '../i18n'
 import { browserLang, changeLang, savedLang } from '../i18n-core'
@@ -23,22 +24,20 @@ export function LangHint() {
 export function Faq() {
   const { lang } = useT()
   return (
-    <section aria-labelledby="faq" className="px-5 pb-4 lg:max-w-[1000px] lg:px-10">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="faq" className="font-display text-[22px] font-bold lg:text-[30px]">{COPY[lang].faq}</h2>
-        <OtherLang className="text-[14px] font-semibold text-accent-text underline" />
-      </div>
-      <div className="mt-3 flex flex-col divide-y divide-line rounded-[22px] border border-line">
+    <details className="group border-y border-line">
+      <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+        {COPY[lang].faq}
+        <IconChevron size={18} className="shrink-0 text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+      </summary>
+      <dl className="flex flex-col gap-1 pb-4 text-[14px] leading-relaxed lg:text-[16px]">
         {FAQ[lang].map(([q, a]) => (
-          <details key={q} className="group">
-            <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-[15px] font-semibold lg:text-[17px] [&::-webkit-details-marker]:hidden">
-              {q}
-              <IconChevron size={18} className="shrink-0 text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none" />
-            </summary>
-            <p className="px-4 pb-4 text-[14px] leading-relaxed text-muted lg:text-[16px]">{a}</p>
-          </details>
+          <Fragment key={q}>
+            <dt className="mt-2 font-semibold">{q}</dt>
+            <dd className="text-muted">{a}</dd>
+          </Fragment>
         ))}
-      </div>
-    </section>
+      </dl>
+      <OtherLang className="mb-4 inline-flex min-h-[44px] items-center text-[14px] font-semibold underline" />
+    </details>
   )
 }
