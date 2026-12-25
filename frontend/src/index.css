@@ -316,8 +316,7 @@ dialog::backdrop {
 }
 
 .btn-primary,
-.btn-ghost,
-.btn-light {
+.btn-ghost {
   min-height: 48px;
   padding: 0 18px;
   border-radius: 14px;
@@ -341,14 +340,8 @@ dialog::backdrop {
   color: var(--color-ink);
   border: 1.5px solid var(--color-ink);
 }
-.btn-light {
-  background: color-mix(in srgb, var(--color-page) 85%, transparent);
-  color: var(--color-ink);
-  border: 0;
-}
 .btn-primary:active,
-.btn-ghost:active,
-.btn-light:active {
+.btn-ghost:active {
   transform: translateY(1px);
 }
 .mono {
@@ -381,7 +374,7 @@ dialog::backdrop {
 .on-accent .text-accent-text { color: #14161a; }
 .on-accent .border-ink { border-color: #14161a; }
 .on-accent .btn-primary { background: #14161a; color: #fff; }
-.on-accent .btn-ghost, .on-accent .btn-light { color: var(--color-ink); }
+.on-accent .btn-ghost { color: var(--color-ink); }
 .on-accent :focus-visible { outline-color: #14161a; }
 .conductor { color-scheme: light; --color-ink: #14161a; --color-page: #fff; }
 .bg-accent.text-page { color: #14161a; }
