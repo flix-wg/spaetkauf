@@ -4,6 +4,7 @@ import { lateNow } from './core/board.ts'
 import { historyRoute, historyRuns, historyTrain, NotFound as HistoryNotFound } from './core/history.ts'
 import { httpOddsSource } from './core/oddsSource.ts'
 import { BadRequest, getPicks, NotFound as PicksNotFound } from './core/picks.ts'
+import { warmOdds } from './core/similar.ts'
 import { BudgetSpent, createTransitous, OutsideTimetable, SourceUnavailable, stationsSearch, type Transitous } from './core/transitous.ts'
 import { deleteTrip, getTrip, saveTrip, StorageUnavailable, tripClaim, tripView, updateTrip, subscribeTrips, watchTrips } from './core/trips.ts'
 // The static build computes the screen contracts in src/core.
@@ -349,6 +350,7 @@ export const api = {
     stats: !!env.VITE_ANALYTICS_TOKEN,
   })),
   stations: (q: string) => run<Station[]>(['GET', `/api/stations${qs({ q })}`], () => stationsSearch(transitous(), q)),
+  warm: (from: string) => { if (!MOCK) warmOdds(odds, from).catch(() => undefined) },
   picks: (p: { from: string; to: string; date: string; time: string; mode?: 'arrive'; before?: string; direct?: string }) =>
     run<PicksResponse>(['GET', `/api/picks${qs(p)}`], async () => localize(await getPicks({ tr: transitous(), odds }, {
       from: p.from, to: p.to, date: p.date, time: p.time || undefined, mode: p.mode, before: p.before ? Number(p.before) : undefined, direct: !!p.direct,

@@ -40,13 +40,13 @@ export function Picks() {
   const direct = useSetting('direct')
   const before = useSetting('before')
 
-  const [picks, retry] = useAsync(
-    () => api.picks({ from, to, date, time, mode: arrive ? 'arrive' : undefined, before: before ? '60' : undefined, direct: direct ? '1' : undefined }),
-    [from, to, date, time, arrive, before, direct],
-  )
   // Signals search by city name; ids would make a useless news query.
   const fn = sp.get('fn') || from
   const tn = sp.get('tn') || to
+  const [picks, retry] = useAsync(
+    () => (api.warm(fn), api.picks({ from, to, date, time, mode: arrive ? 'arrive' : undefined, before: before ? '60' : undefined, direct: direct ? '1' : undefined })),
+    [from, to, date, time, arrive, before, direct],
+  )
   const [signals] = useAsync(() => api.signals({ from: fn, to: tn, date }), [fn, tn, date])
 
   const route = search.replace(/[?&]sheet=\w+/, '')
