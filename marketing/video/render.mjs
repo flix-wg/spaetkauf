@@ -1,8 +1,6 @@
 // Run from anywhere after capture.mjs. Each frame uses a fixed timeline, independent of render speed.
-import { spawn } from 'node:child_process'
-import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
-import { art, brand, chromium, file, image, layout } from '../common.mjs'
+import { art, brand, chromium, encode, file, image, layout } from '../common.mjs'
 
 const scenes = [
   { seconds: 4, title: 'Würdest du extra einen Zug buchen, der oft zu spät kommt?', intro: true },
@@ -126,29 +124,24 @@ async function render(browser, kind) {
   const [width, height] = portrait ? [720, 1280] : [1280, 720]
   const page = await browser.newPage({ deviceScaleFactor: short ? .75 : 1.5 })
   const output = short ? file('video/kurt-loop') : file('video/kurt-' + kind)
-  const args = ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
-    '-an', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-crf', short ? '24' : '18', '-movflags', '+faststart', output + '.mp4']
+  const args = ['-an', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-crf', short ? '24' : '18', '-movflags', '+faststart', output + '.mp4']
   if (short) args.push('-an', '-pix_fmt', 'yuv420p', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '32', '-row-mt', '1', output + '.webm')
-  const ff = spawn(process.env.FFMPEG || 'ffmpeg', args, { stdio: ['pipe', 'ignore', 'inherit'] })
-  await once(ff, 'spawn')
-  const done = once(ff, 'close')
   let elapsed = 0
   try {
-    for (const scene of short ? [loop] : scenes) {
-      await layout(page, width, height, html(scene))
-      for (let i = 0; i < fps * scene.seconds; i++) {
-        await page.evaluate(animate, { scene, portrait, elapsed, t: i / fps })
-        const frame = await page.screenshot()
-        if (!ff.stdin.write(frame)) await once(ff.stdin, 'drain')
+    await encode(page, fps, args, async frame => {
+      for (const scene of short ? [loop] : scenes) {
+        await layout(page, width, height, html(scene))
+        for (let i = 0; i < fps * scene.seconds; i++) {
+          await page.evaluate(animate, { scene, portrait, elapsed, t: i / fps })
+          await frame()
+        }
+        elapsed += scene.seconds
+        console.log(kind, elapsed, scene.title)
       }
-      elapsed += scene.seconds
-      console.log(kind, elapsed, scene.title)
-    }
+    })
   } finally {
-    ff.stdin.end()
     await page.close()
   }
-  if ((await done)[0]) throw Error('FFmpeg failed')
 }
 
 const kinds = ['loop', 'landscape', 'portrait']
