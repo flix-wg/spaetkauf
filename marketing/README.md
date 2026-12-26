@@ -18,7 +18,7 @@ node marketing/video/render.mjs
 node marketing/video/readme.mjs
 ```
 
-The SVGs in `frontend/src/brand/` are the editable originals. `kurt.svg` and `compact.svg` use an 80×60 viewBox, `wordmark.svg` uses 186×60. The icon command also syncs the inline splash and extension badge.
+The SVGs in `frontend/src/brand/` are the editable originals. `kurt.svg` and `compact.svg` use an 80×60 viewBox, `wordmark.svg` uses 186×60. The icon command also syncs the extension badge.
 
 ## Exports
 

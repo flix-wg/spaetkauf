@@ -49,7 +49,7 @@ async function phones(browser, lang) {
     await page.screenshot({ path: `${dir}/${name}.png`, animations: 'disabled' })
   }
   await page.goto(`https://kurt.test/${lang === 'de' ? '' : 'en/'}?date=${date}&time=11:30`)
-  await page.locator('#splash').waitFor({ state: 'detached' })
+  await page.locator('[data-start]').waitFor({ state: 'detached' })
   await page.locator('search').waitFor()
   await page.getByRole('combobox').first().fill(from.name)
   await page.getByRole('combobox').last().fill(to.name)

@@ -128,27 +128,15 @@ summary {
   }
 }
 
-/* First load: Kurt until the app is there. */
-#splash {
+/* Shown while the app loads on pages that can't be written into the HTML (src/sitePages.ts). */
+.loading-kurt {
   --glint: var(--color-page);
-  position: fixed;
-  inset: 0;
-  z-index: 100;
   display: grid;
+  height: 100%;
   place-items: center;
-  background: var(--color-page);
-  color: var(--color-ink);
 }
-#splash svg {
+.loading-kurt svg {
   width: 110px;
-  height: auto;
-}
-.splash-skip #splash {
-  display: none;
-}
-#splash.out {
-  opacity: 0;
-  transition: opacity 0.15s;
 }
 
 /* Split-flap tile: two half cards on a hinge, sized by the tile's font size. */
@@ -399,5 +387,3 @@ dialog::backdrop {
 .seo ul { list-style: disc; padding-left: 22px; }
 .seo a { text-decoration: underline; }
 .seo footer { margin-top: 32px; font-size: 14px; }
-/* Returning in the same session skips the splash; keep the text from flashing before the app paints. */
-.splash-skip .seo { visibility: hidden; }

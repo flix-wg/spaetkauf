@@ -787,7 +787,7 @@ const deLabels: { [K in keyof typeof enLabels]: typeof enLabels[K] } = {
 }
 
 // `/en/` is the English landing page and `/` the German one; elsewhere the saved choice or the browser decides.
-// index.html repeats this rule for the splash.
+// index.html repeats this rule to pick the page language before the app loads.
 export const pathLang = (path: string): Lang | null => (/^\/en(?:\/|$)/.test(path) ? 'en' : path === '/' ? 'de' : null)
 export const browserLang = (): Lang =>
   typeof navigator !== 'undefined' && navigator.languages?.[0]?.toLowerCase().startsWith('de') ? 'de' : 'en'

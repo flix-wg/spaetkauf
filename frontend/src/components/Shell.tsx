@@ -1,7 +1,6 @@
 import { tr, useT } from '../i18n'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import QRCode from 'qrcode'
 import { Settings, SettingsButton } from './Settings'
 import { Kurt, Wordmark } from './Kurt'
 import { IconTicket, IconTrain } from './Icons'
@@ -10,20 +9,9 @@ import { SourcesSheet, BacktestSheet } from './InfoSheets'
 import { AddonSheet } from './Addon'
 import { useSheet } from '../sheets'
 import { MOCK } from '../api'
-import { pathLang } from '../site'
+import { ORIGIN, pathLang } from '../site'
 import { statsOffered, useStatsChoice } from '../stats'
 import { StatsBar } from './StatsBar'
-
-function useMedia(q: string) {
-  const [m, setM] = useState(() => window.matchMedia(q).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(q)
-    const f = () => setM(mq.matches)
-    mq.addEventListener('change', f)
-    return () => mq.removeEventListener('change', f)
-  }, [q])
-  return m
-}
 
 export function lastSearchPath() {
   try {
@@ -58,7 +46,7 @@ export const CornerSettings = () => <div className="relative hidden lg:block"><d
 function TopBar() {
   useT()
   return (
-    <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-line bg-page px-5">
+    <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-line bg-page px-5 lg:hidden">
       <NavLink to="/" aria-label={tr('kurtHome')} className="flex items-center gap-2.5 no-underline">
         <Kurt width={48} motion="blink" />
         <Wordmark width={72} />
@@ -79,7 +67,7 @@ function Nav() {
   const { pathname } = useLocation()
   const items = navItems(pathname)
   return (
-    <nav aria-label={tr('main')} className="grid shrink-0 grid-cols-2 border-t border-line bg-page pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label={tr('main')} className="grid shrink-0 grid-cols-2 border-t border-line bg-page pb-[env(safe-area-inset-bottom)] lg:hidden">
       {items.map(({ to, label, on }) => (
         <NavLink
           key={label}
@@ -100,10 +88,12 @@ function SideNav() {
   const { pathname } = useLocation()
   const [qr, setQr] = useState('')
   useEffect(() => {
-    QRCode.toString(window.location.origin, { type: 'svg', margin: 1, color: { dark: '#14161A', light: '#FFFFFF' } }).then(setQr)
+    import('qrcode').then((qrcode) =>
+      qrcode.default.toString(window.location.origin, { type: 'svg', margin: 1, color: { dark: '#14161A', light: '#FFFFFF' } }).then(setQr),
+    ).catch(() => undefined)
   }, [])
   return (
-    <aside className="flex w-[264px] shrink-0 flex-col gap-8 border-r border-line bg-surface px-5 py-7">
+    <aside className="hidden w-[264px] shrink-0 flex-col gap-8 border-r border-line bg-surface px-5 py-7 lg:flex">
       <div className="flex items-center gap-3 px-2">
         <Kurt width={60} motion="blink" />
         <Wordmark width={88} />
@@ -129,7 +119,7 @@ function SideNav() {
           aria-label={tr('qrCodeThatOpensThisSiteOn')}
           dangerouslySetInnerHTML={{ __html: qr }}
         />
-        <span className="mono break-all text-[14px]">{window.location.host}</span>
+        <span className="mono break-all text-[14px]">{(globalThis.location ?? new URL(ORIGIN)).host}</span>
         {MOCK && <span className="tag w-fit rounded-md bg-tint px-2 py-1 text-accent-text">{tr('mockData')}</span>}
       </div>
     </aside>
@@ -151,11 +141,21 @@ function Footer() {
 
 export function Shell() {
   useT()
-  const desk = useMedia('(min-width: 1024px)')
   const { current, close } = useSheet()
   const asking = useStatsChoice() === null && statsOffered()
-  const sheets = (
-    <>
+  // One layout for both sizes, switched in CSS, so the page written into the HTML at build time fits every screen.
+  return (
+    <div className="desk-fit relative mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-page lg:max-w-none lg:flex-row">
+      <SideNav />
+      <TopBar />
+      <main className={`scroll-y min-h-0 min-w-0 flex-1 ${asking ? 'lg:pb-60' : ''}`}>
+        <div className="mx-auto w-full max-w-[1680px]">
+          <Outlet />
+          <Footer />
+        </div>
+      </main>
+      {asking && <StatsBar className="shrink-0 border-t border-line px-5 pb-4 pt-3.5 lg:absolute lg:bottom-6 lg:right-6 lg:z-10 lg:w-[340px] lg:rounded-[22px] lg:border lg:p-5 lg:shadow-[0_10px_30px_var(--color-shadow)]" />}
+      <Nav />
       {current === 'settings' && <Sheet title={tr('settings')} onClose={close}><Settings /></Sheet>}
       {current === 'sources' && (
         <Sheet title={tr('howItWorks')} onClose={close}>
@@ -172,34 +172,6 @@ export function Shell() {
           <AddonSheet />
         </Sheet>
       )}
-    </>
-  )
-  if (desk)
-    return (
-      <div className="desk-fit relative flex h-dvh w-full overflow-hidden bg-page">
-        <SideNav />
-        <main className={`scroll-y min-h-0 min-w-0 flex-1 ${asking ? 'pb-60' : ''}`}>
-          <div className="mx-auto w-full max-w-[1680px]">
-            <Outlet />
-            <Footer />
-          </div>
-        </main>
-        {asking && <StatsBar className="absolute bottom-6 right-6 z-10 w-[340px] rounded-[22px] border border-line p-5 shadow-[0_10px_30px_var(--color-shadow)]" />}
-        {sheets}
-      </div>
-    )
-  return (
-    <div className="relative mx-auto h-dvh w-full max-w-[480px] overflow-hidden bg-page">
-      <div className="flex h-full flex-col">
-        <TopBar />
-        <main className="scroll-y min-h-0 flex-1">
-          <Outlet />
-          <Footer />
-        </main>
-        {asking && <StatsBar className="shrink-0 border-t border-line px-5 pb-4 pt-3.5" />}
-        <Nav />
-      </div>
-      {sheets}
     </div>
   )
 }

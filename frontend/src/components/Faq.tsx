@@ -17,7 +17,7 @@ function OtherLang({ className }: { className: string }) {
 export function LangHint() {
   const { lang } = useT()
   const { pathname } = useLocation()
-  if (!pathLang(pathname) || savedLang() || browserLang() === lang) return null
+  if (typeof document === 'undefined' || !pathLang(pathname) || savedLang() || browserLang() === lang) return null
   return <OtherLang className="mx-5 mt-3 block w-fit rounded-full border border-line px-4 py-2 text-[14px] font-semibold no-underline hover:bg-surface lg:mx-10" />
 }
 

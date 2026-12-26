@@ -73,4 +73,4 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => void listeners.delete(listener)
 }
-export const useStatsChoice = () => useSyncExternalStore(subscribe, statsChoice)
+export const useStatsChoice = () => useSyncExternalStore(subscribe, statsChoice, () => null)
