@@ -33,10 +33,7 @@ head.writeUInt16LE(1, 2); head.writeUInt16LE(1, 4); head[6] = head[7] = 32
 head.writeUInt16LE(1, 10); head.writeUInt16LE(32, 12); head.writeUInt32LE(png.length, 14); head.writeUInt32LE(22, 18)
 writeFileSync('public/favicon.ico', Buffer.concat([head, png]))
 
-// Keep the first paint and the extension's isolated badge in sync without runtime fetches.
-const splash = mark.replace('<svg ', '<svg class="kurt kurt-crawl" aria-hidden="true" ')
-const html = readFileSync('index.html', 'utf8')
-writeFileSync('index.html', html.replace(/<svg class="kurt kurt-crawl"[\s\S]*?<\/svg>/, splash.replaceAll('\n', '\n          ')))
+// Keep the extension's isolated badge in sync without runtime fetches.
 const badge = compact.replace('<svg ', '<svg width="24" height="18" style="color:#14161a;--shell:white" aria-hidden="true" ').replace(/\n */g, '')
 const overlay = '../extension/src/overlay.js'
 writeFileSync(overlay, readFileSync(overlay, 'utf8').replace(/const snail = .*;/, `const snail = '${badge}';`))

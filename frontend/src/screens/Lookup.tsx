@@ -16,7 +16,7 @@ const label = 'mb-1 block text-[13px] font-semibold text-muted'
 
 function Share({ v }: { v: number }) {
   useT()
-  return <span className="mono shrink-0 rounded-full bg-tint px-2.5 py-1 text-[14px] font-bold lg:text-[17px]">{pctNum(v)}%</span>
+  return <span className="mono shrink-0 rounded-full bg-tint px-2.5 py-1 text-[14px] font-bold lg:fs-17">{pctNum(v)}%</span>
 }
 
 function Row({ title, sub, share, onClick }: { title: React.ReactNode; sub: string; share: number; onClick: () => void }) {
@@ -25,8 +25,8 @@ function Row({ title, sub, share, onClick }: { title: React.ReactNode; sub: stri
     <li>
       <button type="button" onClick={onClick} className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-2xl border border-line bg-page px-3.5 py-2.5 text-left hover:border-ink lg:px-5">
         <span className="flex min-w-0 flex-col">
-          <span className="text-[16px] font-semibold leading-snug lg:text-[18px]">{title}</span>
-          <span className="text-[12px] leading-snug text-muted lg:text-[14px]">{sub}</span>
+          <span className="text-[16px] font-semibold leading-snug lg:fs-18">{title}</span>
+          <span className="text-[12px] leading-snug text-muted lg:fs-14">{sub}</span>
         </span>
         <span className="flex shrink-0 items-center gap-2">
           <Share v={share} />
@@ -78,9 +78,9 @@ export function Lookup() {
   return (
     <>
       <ScreenHeader title={tr('lookup')} />
-      <div className="flex flex-col gap-4 px-5 pb-8 lg:grid lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:px-10 lg:pb-12">
+      <div className="flex flex-col gap-4 px-5 pb-8 lg:grid lg:grid-cols-[minmax(0,calc(460*var(--s)))_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:on-axis lg:pb-12">
         <div className="flex flex-col gap-4">
-          <p className="text-[15px] leading-snug text-muted lg:text-[17px]">{tr('lookUpATrainOrARoute')} </p>
+          <p className="text-[15px] leading-snug text-muted lg:fs-17">{tr('lookUpATrainOrARoute')} </p>
           <div role="radiogroup" aria-label={tr('lookUpBy')} className="grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
             {(['train', 'route'] as const).map((m) => (
               <button
@@ -137,9 +137,9 @@ export function Lookup() {
           {res.status === 'error' && <Missing error={res.error} retry={retry} />}
           {res.status === 'ok' && res.data?.kind === 'train' && (
             <>
-              <h2 className="font-display text-[20px] font-bold lg:text-[26px]">
+              <h2 className="font-display text-[20px] font-bold lg:fs-26">
                 {res.data.d.train}
-                <span className="block font-sans text-[13px] font-normal text-muted lg:text-[15px]">{tr('shareOf')} {days} {tr('20MinLateOrCancelledAtEach')}</span>
+                <span className="block font-sans text-[13px] font-normal text-muted lg:fs-15">{tr('shareOf')} {days} {tr('20MinLateOrCancelledAtEach')}</span>
               </h2>
               <ul className="flex flex-col gap-2">
                 {res.data.d.stops.map((s) => {
@@ -150,14 +150,14 @@ export function Lookup() {
                   )
                 })}
               </ul>
-              <p className="text-[12px] leading-snug text-muted lg:text-[13px]">{res.data.d.source}</p>
+              <p className="text-[12px] leading-snug text-muted lg:fs-13">{res.data.d.source}</p>
             </>
           )}
           {res.status === 'ok' && res.data?.kind === 'route' && (
             <>
-              <h2 className="font-display text-[20px] font-bold lg:text-[26px]">
+              <h2 className="font-display text-[20px] font-bold lg:fs-26">
                 {stopName(res.data.d.from) || res.data.d.from} → {stopName(res.data.d.to) || res.data.d.to}
-                <span className="block font-sans text-[13px] font-normal text-muted lg:text-[15px]">{tr('shareOf')} {days} {tr('20LateOrCancelledAt')} {stopName(res.data.d.to) || res.data.d.to}
+                <span className="block font-sans text-[13px] font-normal text-muted lg:fs-15">{tr('shareOf')} {days} {tr('20LateOrCancelledAt')} {stopName(res.data.d.to) || res.data.d.to}
                 </span>
               </h2>
               {res.data.d.trains.length === 0 ? (
@@ -178,7 +178,7 @@ export function Lookup() {
                   })}
                 </ul>
               )}
-              <p className="text-[12px] leading-snug text-muted lg:text-[13px]">{res.data.d.source}</p>
+              <p className="text-[12px] leading-snug text-muted lg:fs-13">{res.data.d.source}</p>
             </>
           )}
         </div>

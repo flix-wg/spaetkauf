@@ -1,6 +1,7 @@
 // Build step: writes the indexable pages (landing DE/EN, legal, 404) and sitemap, llms.txt, licenses.txt, robots.txt and
 // _redirects from the built index.html, so crawlers get real text without running JavaScript.
-import type { Plugin } from 'vite'
+import { readFileSync } from 'node:fs'
+import { createServer, type Plugin, type ResolvedConfig } from 'vite'
 import type { Lang } from './i18n-core.ts'
 import { licensesTxt } from './licenses.ts'
 import { COPY, LLMS_TXT, META, ORIGIN, esc, jsonLd, landingHtml, landingPath, legalPageHtml, type LegalPage } from './site.ts'
@@ -61,16 +62,31 @@ function render(shell: string, p: Page) {
     .replace('<div id="root"></div>', () => `<div id="root">${p.body}</div>`)
 }
 
+// Renders the real start page through Vite, so it can never drift from the app.
+async function startPages(config: ResolvedConfig) {
+  const server = await createServer({
+    configFile: false, root: config.root, mode: config.mode, appType: 'custom', logLevel: 'error',
+    server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true },
+  })
+  try {
+    const { startPage } = await server.ssrLoadModule('/src/prerender.tsx')
+    return { de: startPage('de') as string, en: startPage('en') as string }
+  } finally {
+    await server.close()
+  }
+}
+
 export function sitePages(): Plugin {
-  let env: Record<string, string> = {}
+  let config: ResolvedConfig
   return {
     name: 'site-pages',
     apply: 'build',
     enforce: 'post',
-    configResolved(config) {
-      env = config.env
+    configResolved(resolved) {
+      config = resolved
     },
-    generateBundle(_, bundle) {
+    async generateBundle(_, bundle) {
+      const env: Record<string, string> = config.env
       const index = bundle['index.html']
       if (!index || index.type !== 'asset') throw new Error('sitePages: index.html not in bundle')
       const shell = String(index.source)
@@ -82,8 +98,10 @@ export function sitePages(): Plugin {
         email: env.VITE_OPERATOR_EMAIL ?? '',
         stats: !!env.VITE_ANALYTICS_TOKEN,
       }
+      const start = await startPages(config)
       const landing = (lang: Lang): Page => ({
-        lang, ...META[lang], path: landingPath(lang), alternates: true, body: landingHtml(lang), ld: jsonLd(lang),
+        lang, ...META[lang], path: landingPath(lang), alternates: true, ld: jsonLd(lang),
+        body: `<div data-start="${lang}">${start[lang]}</div><noscript><style>[data-start] { display: none }</style>${landingHtml(lang)}</noscript>`,
       })
       // Legal pages carry the operator's name, which the law requires there but nowhere else: no path, so noindex.
       const legal = (page: LegalPage, title: string, description: string): Page => ({
@@ -96,7 +114,7 @@ export function sitePages(): Plugin {
         'impressum.html': render(shell, legal('impressum', 'Impressum – Kurt', 'Wer Kurt betreibt und woher die Daten kommen.')),
         'datenschutz.html': render(shell, legal('datenschutz', 'Datenschutzerklärung – Kurt', 'Welche Daten bei Kurt verarbeitet werden: keine Cookies, kein Konto, Fahrten bleiben in deinem Browser.')),
         '404.html': render(shell, { lang: 'de', title: 'Seite nicht gefunden – Kurt', description: META.de.description, body: notFound }),
-        'app.html': render(shell, { lang: 'de', title: 'Kurt', description: META.de.description, body: '' }),
+        'app.html': render(shell, { lang: 'de', title: 'Kurt', description: META.de.description, body: `<div class="loading-kurt">${readFileSync('src/brand/kurt.svg', 'utf8')}</div>` }),
         'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${(['de', 'en'] as Lang[]).map((lang) => `  <url><loc>${ORIGIN}${landingPath(lang)}</loc>${(['de', 'en'] as Lang[]).map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${ORIGIN}${landingPath(l)}"/>`).join('')}</url>`).join('\n')}

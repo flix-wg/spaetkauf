@@ -132,7 +132,7 @@ function TripBody({ ref_ }: { ref_: TripRef }) {
   return (
     <>
       <ScreenHeader title={tr('yourTrip')} back={<BackLink />} />
-      <div className="flex flex-col gap-3 px-4 pb-8 lg:px-10 lg:pb-12">
+      <div className="flex flex-col gap-3 px-4 pb-8 lg:on-axis lg:pb-12">
         {state.status === 'loading' && <Loading label={tr('kurtIsCheckingYourTrain')} />}
         {state.status === 'error' && <ErrorState error={state.error} retry={retry} />}
         {deleteError && <p role="alert">{deleteError}</p>}
@@ -193,7 +193,7 @@ function TripView({
   const alertBox = (show: string) =>
     alert && (
       <div role="status" aria-live="polite" className={`${show} items-start justify-between gap-2 rounded-xl border-2 border-ink bg-page p-3 lg:rounded-2xl lg:border-[3px] lg:p-4`}>
-        <span className="flex gap-2 text-[14px] font-semibold leading-snug lg:gap-3 lg:text-[19px]">
+        <span className="flex gap-2 text-[14px] font-semibold leading-snug lg:gap-3 lg:fs-19">
           <IconBell size={20} className="mt-0.5 shrink-0 lg:h-6 lg:w-6" /> {alert}
         </span>
         <button type="button" onClick={dismiss} aria-label={tr('dismiss')} className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center">
@@ -207,28 +207,28 @@ function TripView({
       <div className="contents lg:flex lg:flex-col lg:gap-4">
         {t.is_replay && (
           <div className="flex flex-col gap-0.5 rounded-xl bg-ink px-3 py-2.5 text-page lg:gap-1 lg:rounded-2xl lg:px-5 lg:py-4" role="note">
-            <span className="text-[14px] font-bold lg:text-[18px]">{tr('replayOf')} {t.replay_of ? longDate(`${t.replay_of}T12:00:00Z`) : tr('aRecordedTrip')}
+            <span className="text-[14px] font-bold lg:fs-18">{tr('replayOf')} {t.replay_of ? longDate(`${t.replay_of}T12:00:00Z`) : tr('aRecordedTrip')}
               {atStop ? tr('pastRun') : tr('recordedLive')}
             </span>
-            <span className="text-[12px] leading-snug opacity-80 lg:text-[15px]">
+            <span className="text-[12px] leading-snug opacity-80 lg:fs-15">
               {atStop
                 ? tr('delayMeasuredAtEachStopPlayedBack')
                 : tx('replayForecast', dest)}
             </span>
-            {atStop && <span className="text-[11px] opacity-60 lg:text-[13px]">{tr('delayHistoryPiebroDeutscheBahnDataCc')}</span>}
+            {atStop && <span className="text-[11px] opacity-60 lg:fs-13">{tr('delayHistoryPiebroDeutscheBahnDataCc')}</span>}
           </div>
         )}
         {alertBox('flex lg:hidden')}
 
         <div className="flex items-center justify-between rounded-2xl bg-surface px-3.5 py-3 lg:px-5 lg:py-4">
           <span className="flex min-w-0 flex-col lg:gap-0.5">
-            <span className="mono font-bold lg:text-[22px]">
+            <span className="mono font-bold lg:fs-22">
               {dayLabel(b.arr, tz)} {depKnown ? `${hhmm(b.dep, tz)} → ${hhmm(b.arr, tz)}` : tx('tripDueAt', hhmm(b.arr, tz))}
             </span>
-            <span className="text-[13px] leading-snug text-muted lg:text-[16px]">
+            <span className="text-[13px] leading-snug text-muted lg:fs-16">
               {stopName(first.from) || '…'} → {dest} · {changesLabel(b.changes)}
             </span>
-            <span className="text-[13px] text-muted lg:text-[16px]">
+            <span className="text-[13px] text-muted lg:fs-16">
               {b.legs.map((l) => l.train).join(' + ')} · {t.price_eur !== null ? tx('ticketPriceAmount', eur(t.price_eur)) : tr('noPriceEntered')}
             </span>
           </span>
@@ -237,8 +237,8 @@ function TripView({
         <section className={`${card} flex flex-col gap-3 rounded-[22px] p-4 lg:gap-5 lg:rounded-[28px] lg:p-7`} aria-label={tr('liveDelay')}>
           <div className="flex items-center justify-between gap-2">
             <span className="flex min-w-0 flex-col gap-0.5 lg:gap-1.5">
-              <span className="tag lg:!text-[16px]">{t.booking_delay_excluded && !cancelled ? tr('delayKnownAtBooking') : waiting ? (t.is_replay ? tr('replayStarting') : tr('waitingForLiveData')) : doneOk ? tr('arrivedOnTime') : done ? tx('arrivedState', LABEL()[t.state]) : LABEL()[t.state]}</span>
-              <span className="text-[13px] lg:text-[18px] lg:leading-snug">
+              <span className="tag lg:!fs-16">{t.booking_delay_excluded && !cancelled ? tr('delayKnownAtBooking') : waiting ? (t.is_replay ? tr('replayStarting') : tr('waitingForLiveData')) : doneOk ? tr('arrivedOnTime') : done ? tx('arrivedState', LABEL()[t.state]) : LABEL()[t.state]}</span>
+              <span className="text-[13px] lg:fs-18 lg:leading-snug">
                 {done
                   ? finalDelay < 0 ? tx('earlyArrival', -finalDelay, dest) : tx('finalDelayAt', dest)
                   : atStop
@@ -247,15 +247,15 @@ function TripView({
               </span>
             </span>
             {waiting ? (
-              <span className="font-display text-[20px] font-bold lg:text-[44px]">–</span>
+              <span className="font-display text-[20px] font-bold lg:fs-44">–</span>
             ) : t.state === 'cancelled' ? (
-              <span className="font-display text-[22px] font-bold lg:text-[40px]">{tr('cancelled')}</span>
+              <span className="font-display text-[22px] font-bold lg:fs-40">{tr('cancelled')}</span>
             ) : (
               <Flap text={signedMin(done ? finalDelay : delay)} label={minLabel(done ? finalDelay : delay)} />
             )}
           </div>
           {waiting ? (
-            <p className="text-[14px] leading-snug lg:text-[17px]">
+            <p className="text-[14px] leading-snug lg:fs-17">
               {t.is_replay
                 ? tr('theRecordingStartsInAMoment')
                 : notYet
@@ -263,20 +263,20 @@ function TripView({
                 : tr('noLiveDataYetThisUpdatesBy')}
             </p>
           ) : cancelled ? (
-            <p className="text-[14px] font-semibold leading-snug lg:text-[18px]">{tr('rideAnyTrainTo')} {dest}{tr('orAskDbForAFullRefund')}</p>
+            <p className="text-[14px] font-semibold leading-snug lg:fs-18">{tr('rideAnyTrainTo')} {dest}{tr('orAskDbForAFullRefund')}</p>
           ) : doneOk || t.booking_delay_excluded ? null : (
             <Meter delay={done ? finalDelay : delay} thresholds={t.thresholds} />
           )}
           {t.stale && !done && !waiting ? (
-            <p className="rounded-lg bg-page text-ink px-3 py-2 text-[13px] font-semibold lg:text-[16px]" role="alert">{tr('liveDataIsStaleLast')} {t.updated_at ? hhmm(t.updated_at) : tr('unknown')}{tr('checkTheDbApp')} </p>
+            <p className="rounded-lg bg-page text-ink px-3 py-2 text-[13px] font-semibold lg:fs-16" role="alert">{tr('liveDataIsStaleLast')} {t.updated_at ? hhmm(t.updated_at) : tr('unknown')}{tr('checkTheDbApp')} </p>
           ) : atStop ? (
             t.at_stop && (
-              <p className="text-[12px] lg:text-[16px]">
+              <p className="text-[12px] lg:fs-16">
                 {done ? tr('arrived') : tr('reached')} {stop} {hhmm(t.at_stop.actual_arr, 'UTC')}{tr('timetable')} {hhmm(t.at_stop.planned_arr, 'UTC')}
               </p>
             )
           ) : (
-            <p className="text-[12px] lg:text-[16px]">
+            <p className="text-[12px] lg:fs-16">
               {t.updated_at ? tx('updatedAgo', timeAgo(t.updated_at)) : ''}
               {t.expected_arr && !done ? tx('nowExpectedAt', hhmm(t.expected_arr)) : ''}
             </p>
@@ -286,7 +286,7 @@ function TripView({
           )}
           {doneOk && !t.booking_delay_excluded && <OnTime t={t} />}
           {done && !waiting && !t.booking_delay_excluded && !doneOk && finalDelay < 60 && (
-            <p className="text-[14px] font-semibold leading-snug lg:text-[18px]">{tr('unlockedButUnder60LatePaysNothing')}</p>
+            <p className="text-[14px] font-semibold leading-snug lg:fs-18">{tr('unlockedButUnder60LatePaysNothing')}</p>
           )}
         </section>
         {((wonUnlocked && !done && !t.is_replay) || conductor) && <Zugbindung t={t} dest={dest} full={conductor} setFull={setConductor} />}
@@ -296,18 +296,18 @@ function TripView({
         {alertBox('hidden lg:flex')}
 
         {t.connection_at_risk && !done && (
-          <p className="rounded-xl border-2 border-ink p-3 text-[14px] font-semibold leading-snug lg:text-[17px]" role="alert">{tr('yourChangeIsAtRisk')} </p>
+          <p className="rounded-xl border-2 border-ink p-3 text-[14px] font-semibold leading-snug lg:fs-17" role="alert">{tr('yourChangeIsAtRisk')} </p>
         )}
 
         {showSwitch && <SwitchOrStay t={t} ref_={ref_} reload={reload} />}
 
         {t.switched && (
-          <p className="rounded-xl bg-surface p-3 text-[13px] lg:text-[15px]">{tr('switchedMoneyBackOnlyAt60Late')} </p>
+          <p className="rounded-xl bg-surface p-3 text-[13px] lg:fs-15">{tr('switchedMoneyBackOnlyAt60Late')} </p>
         )}
 
         {t.price_eur === null && !done && (
           <div className="rounded-2xl border border-line p-3 lg:p-4">
-            <p className="mb-2 text-[13px] text-muted lg:text-[15px]">{tr('addThePriceToSeeAmountsIn')}</p>
+            <p className="mb-2 text-[13px] text-muted lg:fs-15">{tr('addThePriceToSeeAmountsIn')}</p>
             <InlinePrice cta={tr('save')} onSave={async (n) => { await api.patchTrip(ref_, { price_eur: n }); reload() }} />
           </div>
         )}
@@ -341,9 +341,9 @@ function Zugbindung({ t, dest, full, setFull }: { t: Trip; dest: string; full: b
   const asOf = t.updated_at ? hhmm(t.updated_at) : null
   return (
     <section aria-label={tr('trainBinding')} className="flex flex-col gap-2 rounded-2xl border-2 border-ink bg-page p-3.5 lg:p-5">
-      {!cancelled && <p className="font-semibold leading-snug lg:text-[17px]">{tr('otherTrainOnceDb')}</p>}
+      {!cancelled && <p className="font-semibold leading-snug lg:fs-17">{tr('otherTrainOnceDb')}</p>}
       <button type="button" className="btn-primary" onClick={() => setFull(true)}>{tr('showToConductor')}</button>
-      <details className="text-[13px] leading-snug text-muted lg:text-[15px]">
+      <details className="text-[13px] leading-snug text-muted lg:fs-15">
         <summary className="flex min-h-[44px] cursor-pointer list-none items-center font-semibold text-ink underline underline-offset-[3px] [&::-webkit-details-marker]:hidden">{tr('ruleAndSource')}</summary>
         <p>{cancelled ? tr('yourTrainIsCancelledUnderDbS') : tx('bindingRule', d, dest)}</p>
         <p className="mt-2">{asOf ? tx('readingAsOf', asOf) : ''}{tr('transitousRealTimeDataNotDbS')}</p>
@@ -410,11 +410,11 @@ function SwitchOrStay({ t, ref_, reload }: { t: Trip; ref_: TripRef; reload: () 
         : [tx('stayOnTrain', train), tx('refundAt60', a60 !== null ? eur(a60) : '25 %')]
   return (
     <section className="flex flex-col gap-2.5 rounded-[22px] border-2 border-ink p-3.5 lg:gap-3.5 lg:rounded-[28px] lg:border-[3px] lg:p-6" aria-label={tr('switchOrStay')}>
-      {!cancelled && <h2 className="font-display text-[20px] font-bold lg:text-[30px]">{tr('switchOrStay466')}</h2>}
-      {!cancelled && <p className="text-[13px] leading-snug text-muted lg:text-[16px]">{tr('switchingToAnEarlierArrivalGivesUp')}</p>}
-      {alts.length > 0 && <p className="text-[13px] leading-snug lg:text-[16px]">{tr('tapTheOneYouTake')}</p>}
+      {!cancelled && <h2 className="font-display text-[20px] font-bold lg:fs-30">{tr('switchOrStay466')}</h2>}
+      {!cancelled && <p className="text-[13px] leading-snug text-muted lg:fs-16">{tr('switchingToAnEarlierArrivalGivesUp')}</p>}
+      {alts.length > 0 && <p className="text-[13px] leading-snug lg:fs-16">{tr('tapTheOneYouTake')}</p>}
       {alts.length === 0 && (
-        <p className="text-[13px] leading-snug lg:text-[16px]">
+        <p className="text-[13px] leading-snug lg:fs-16">
           {t.is_replay
             ? tr('aReplayDoesNotLookUpOther')
             : t.switching_before_departure_only
@@ -438,20 +438,20 @@ function SwitchOrStay({ t, ref_, reload }: { t: Trip; ref_: TripRef; reload: () 
           {i === 0 && (a.delta_vs_expected_min ?? 0) < 0 && (
             <span className="tag absolute -top-2.5 right-3 rounded bg-ink px-1.5 py-0.5 text-page">{tr('kurtSTip')}</span>
           )}
-          <span className="text-[15px] font-bold lg:text-[19px]">{tr('switch')} {hhmm(a.dep)} {a.trains.join(' + ')} → {hhmm(a.arr)}
+          <span className="text-[15px] font-bold lg:fs-19">{tr('switch')} {hhmm(a.dep)} {a.trains.join(' + ')} → {hhmm(a.arr)}
           </span>
-          <span className="text-[12px] leading-snug text-muted lg:text-[15px]">
+          <span className="text-[12px] leading-snug text-muted lg:fs-15">
             {vsExpected(a.delta_vs_expected_min)}{tr('leavesIn')} {a.catchable_min} {tr('min475')} {changesLabel(a.changes)}
           </span>
           {a.forfeits_compensation === false && a.compensation_eur ? (
-            <span className="text-[12px] font-semibold lg:text-[15px]">{tr('still')} {eur(a.compensation_eur)} {tr('stillLateBack')}</span>
+            <span className="text-[12px] font-semibold lg:fs-15">{tr('still')} {eur(a.compensation_eur)} {tr('stillLateBack')}</span>
           ) : null}
         </button>
       ))}
       {!cancelled && (
         <div className="flex flex-col gap-0.5 rounded-xl bg-tint px-3.5 py-2.5 lg:gap-1 lg:rounded-2xl lg:px-5 lg:py-4">
-          <span className="text-[15px] font-bold lg:text-[22px] lg:leading-tight">{stay[0]}</span>
-          <span className="text-[12px] text-muted lg:text-[18px] lg:font-semibold lg:text-ink">{stay[1]}</span>
+          <span className="text-[15px] font-bold lg:fs-22 lg:leading-tight">{stay[0]}</span>
+          <span className="text-[12px] text-muted lg:fs-18 lg:font-semibold lg:text-ink">{stay[1]}</span>
         </div>
       )}
     </section>
@@ -522,9 +522,9 @@ function OnTime({ t }: { t: Trip }) {
     <div className="flex items-start gap-2.5 lg:gap-3.5">
       <Kurt width={44} className="mt-0.5 shrink-0" />
       <div className="flex flex-col gap-1 lg:gap-1.5">
-        <p className="text-[15px] font-bold leading-snug lg:text-[20px]">{tr('arrivedOnTime490')}{!wasUnlocked && kurts && tr('kurtWasWrongOnThisOne')}
+        <p className="text-[15px] font-bold leading-snug lg:fs-20">{tr('arrivedOnTime490')}{!wasUnlocked && kurts && tr('kurtWasWrongOnThisOne')}
         </p>
-        <p className="text-[13px] leading-snug lg:text-[17px]">
+        <p className="text-[13px] leading-snug lg:fs-17">
           {wasUnlocked ? tx('previouslyUnlocked', t.peak_delay_min) : tr('nothingComesBack')}
           {!wasUnlocked && kurts && p !== null && tx('onTimeFrequency', onTime < 1 ? tr('fewerThan1') : onTime)}
         </p>

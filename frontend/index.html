@@ -13,17 +13,15 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Kurt</title>
-    <noscript><style>#splash { display: none !important; }</style></noscript>
     <script>
-      try {
-        if (sessionStorage.getItem('spaetkauf.splash')) document.documentElement.classList.add('splash-skip')
-      } catch {}
       let pref = 'system'
       // Same rule as initialLang in src/i18n-core.ts.
       const path = location.pathname
-      let lang = path === '/' || navigator.languages?.[0]?.toLowerCase().startsWith('de') ? 'de' : 'en'
+      const browserLang = navigator.languages?.[0]?.toLowerCase().startsWith('de') ? 'de' : 'en'
+      let saved
+      let lang = path === '/' ? 'de' : browserLang
       try {
-        const saved = localStorage.getItem('spaetkauf.lang')
+        saved = localStorage.getItem('spaetkauf.lang')
         if (saved === 'de' || saved === 'en') lang = saved
         const theme = localStorage.getItem('spaetkauf.theme')
         if (theme === 'light' || theme === 'dark') pref = theme
@@ -33,26 +31,52 @@
       document.documentElement.dataset.theme = resolved
       document.documentElement.lang = lang
       document.documentElement.style.colorScheme = resolved
-      document.documentElement.style.backgroundColor = resolved === 'dark' ? '#121316' : '#FD4F00'
+      document.documentElement.style.backgroundColor = resolved === 'dark' ? '#121316' : '#ffffff'
       document.querySelector('meta[name="theme-color"]').content = resolved === 'dark' ? '#121316' : '#ffffff'
       document.querySelector('meta[name="color-scheme"]').content = resolved
     </script>
   </head>
   <body>
-    <div id="splash" role="status" aria-label="Kurt">
-      <svg class="kurt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 60" fill="currentColor">
-        <path class="kurt-body" d="M17 56C8 56 3 51 3 43V32a10 10 0 0 1 20 0v5c0 5 3 7 9 7h27c9 0 12 6 17 7 2 .5 2 3 0 4-3 1-7 1-11 1Z"/>
-        <g class="kurt-head">
-          <path d="m10 27-3-14m10 14 5-16" stroke="currentColor" stroke-width="3.5"/>
-          <g class="kurt-eye"><circle cx="7" cy="12" r="5.5"/><circle cx="5.5" cy="10.5" r="2" fill="var(--glint,#fff)"/></g>
-          <g class="kurt-eye"><circle cx="22" cy="9" r="5.5"/><circle cx="20.5" cy="7.5" r="2" fill="var(--glint,#fff)"/></g>
-          <path d="M8 33q3 4 8-1" fill="none" stroke="var(--glint,#fff)" stroke-width="2.4" stroke-linecap="round"/>
-        </g>
-        <circle cx="47" cy="27" r="21" fill="var(--shell,#FD4F00)" stroke="currentColor" stroke-width="4"/>
-        <path class="kurt-spiral" d="M47 27c0 4 6 4 6-1 0-8-15-9-15 1 0 14 22 15 22-1 0-13-16-18-25-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-      </svg>
-    </div>
     <div id="root"></div>
+    <script>
+      // The start page is already in the HTML (src/prerender.tsx). Only the browser knows the time and the saved language.
+      const start = document.querySelector('[data-start]')
+      if (start && start.dataset.start !== document.documentElement.lang) start.remove()
+      else if (start) {
+        const now = (parts) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin', ...parts }).format()
+        document.getElementById('date').defaultValue = now()
+        document.getElementById('time').defaultValue = now({ hour: '2-digit', minute: '2-digit' })
+        document.getElementById('lang-hint').hidden = !!saved || browserLang === lang
+        let answered = true // also when the storage is blocked
+        try {
+          answered = localStorage.getItem('spaetkauf.stats')
+          // Returning visitor: keep the space of their own routes (src/components/RouteCards.tsx) free until the app shows them.
+          const own = JSON.parse(localStorage.getItem('spaetkauf.recent') ?? '[]')
+          const routes = document.getElementById('routes')
+          const list = routes.querySelector('ul')
+          const cards = own.filter((r) => r?.from?.trim && r.to?.trim).slice(0, 4).map(({ from, to }) => {
+            const card = list.firstElementChild.cloneNode(true)
+            const [a, b] = card.querySelectorAll('.stop > span')
+            const short = (name) => name.replace(/(,? | ?\(Main\) ?)(Hbf|Hauptbahnhof)$/, '')
+            a.textContent = short(from)
+            b.textContent = short(to)
+            return card
+          })
+          if (cards.length) {
+            list.replaceChildren(...cards)
+            list.dataset.own = ''
+            routes.style.visibility = 'hidden'
+          }
+        } catch {}
+        if (answered) document.getElementById('stats')?.remove()
+        // Too early for a click or a search: src/main.tsx repeats the last one, and the answer about statistics, once the app is there.
+        start.addEventListener('submit', (e) => e.preventDefault())
+        start.addEventListener('click', (e) => {
+          const early = e.target.closest('[data-early]')
+          if (early) start.dataset[early.closest('#stats') ? 'answered' : 'pressed'] = early.dataset.early
+        })
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

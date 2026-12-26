@@ -5,7 +5,6 @@ import { api, ApiError, type Pick, type PicksResponse } from '../api'
 import { BookSheet } from '../components/BookSheet'
 import { Kurt } from '../components/Kurt'
 import { KurtsPick, noNumber, TrainRow } from '../components/PickCard'
-import { CornerSettings } from '../components/Shell'
 import { disruptions, StrikeLine } from '../components/Signals'
 import { Empty, ErrorState, Loading } from '../components/States'
 import { dayLabel, hhmm, shortStation } from '../format'
@@ -63,6 +62,7 @@ export function Picks() {
   const res = picks.status === 'ok' ? picks.data : null
   const pick = res?.picks.find((p) => p.is_kurts_pick)
   const others = res?.picks.filter((p) => p !== pick).toSorted((a, b) => Number(a.already_posted) - Number(b.already_posted)) ?? []
+  const span = res?.picks.length ? '' : 'lg:col-span-full lg:empty:hidden'
   const all = allFor === route || others.length <= SHOWN
   const by = res?.arrive_by ? hhmm(res.arrive_by, res.tz) : time
   const strike = res?.strike
@@ -73,25 +73,24 @@ export function Picks() {
 
   return (
     <>
-      <CornerSettings />
-      {/* Phone: one column. Desktop: the route and Kurt's tip on the left, the other trains on the right. */}
-      <div className="flex flex-col gap-3.5 px-4 pb-8 pt-1.5 lg:pt-6 lg:grid lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:px-10 lg:pb-12">
-        <div className="flex flex-col gap-3.5">
-          <Link to={back} className="flex min-h-[44px] items-center justify-between gap-3 no-underline lg:text-[18px]">
-            <h1 className="min-w-0 font-semibold leading-snug">{title}, <span className="whitespace-nowrap">{when}</span></h1>
-            <span className="shrink-0 text-[14px] text-muted underline underline-offset-[3px]">{tr('change')}</span>
-          </Link>
+      {/* Phone: one column. Desktop: Kurt's tip on the left, the other trains on the right. */}
+      <div className="flex flex-col gap-3.5 px-4 pb-8 pt-1.5 lg:grid lg:grid-cols-[minmax(0,calc(460*var(--s)))_minmax(0,1fr)] lg:items-start lg:gap-x-[calc(56*var(--s))] lg:gap-y-5 lg:on-axis lg:pb-12 lg:pt-7">
+        <Link to={back} className="flex min-h-[44px] items-center justify-between gap-3 no-underline lg:col-span-full lg:justify-start lg:gap-5">
+          <h1 className="min-w-0 font-semibold leading-snug lg:font-display lg:fs-30 lg:font-bold lg:leading-[1.2]">{title}, <span className="whitespace-nowrap">{when}</span></h1>
+          <span className="shrink-0 text-[14px] text-muted underline underline-offset-[3px] lg:fs-16">{tr('change')}</span>
+        </Link>
+        <div className={`contents lg:flex lg:flex-col lg:gap-3.5 ${span}`}>
           {strike && (strike.covers_date || !strike.dates) && <StrikeLine s={strike} />}
           {res && pick && <KurtsPick key={pick.id} pick={pick} tz={res.tz} by={by} news={onPick(disruptions(signals.status === 'ok' ? signals.data : null), pick)} onBook={setBooking} />}
           {res && !pick && res.picks.length > 0 && (
             <section className="relative rounded-[22px] bg-surface p-4 lg:p-6">
               <Kurt width={54} className="absolute right-4 top-3.5 lg:right-6 lg:top-5" />
-              <h2 className="pr-[70px] font-display text-[22px] font-bold leading-[1.15] lg:text-[26px]">{tr('noTipHere')}</h2>
-              <p className="mt-1.5 pr-[70px] text-[14px] leading-snug lg:text-[16px]">{noTip(res, by)}</p>
+              <h2 className="pr-[70px] font-display text-[22px] font-bold leading-[1.15] lg:fs-26">{tr('noTipHere')}</h2>
+              <p className="mt-1.5 pr-[70px] text-[14px] leading-snug lg:fs-16">{noTip(res, by)}</p>
             </section>
           )}
         </div>
-        <div className="flex flex-col">
+        <div className={`flex flex-col ${span}`}>
           {picks.status === 'loading' && <Loading label={tr('kurtIsLookingUpLateTrains')} />}
           {picks.status === 'error' &&
             (picks.error instanceof ApiError && picks.error.status === 429 ? (
@@ -111,12 +110,12 @@ export function Picks() {
           )}
           {res && others.length > 0 && (
             <section aria-labelledby="others">
-              <h2 id="others" className="font-display text-[18px] font-bold lg:flex lg:min-h-[44px] lg:items-center lg:text-[20px]">{tr(pick ? 'otherTrains' : 'trains')}</h2>
-              <p className="text-[13px] text-muted lg:text-[14px]">{tr('chanceOfLate')}</p>
+              <h2 id="others" className="font-display text-[18px] font-bold lg:flex lg:min-h-[44px] lg:items-center lg:fs-20">{tr(pick ? 'otherTrains' : 'trains')}</h2>
+              <p className="text-[13px] text-muted lg:fs-14">{tr('chanceOfLate')}</p>
               <ul>{(all ? others : others.slice(0, SHOWN)).map((p) => <TrainRow key={p.id} pick={p} tip={pick} tz={res.tz} onBook={setBooking} />)}</ul>
-              {!all && <button type="button" onClick={() => setAllFor(route)} className="min-h-[48px] text-[15px] font-semibold underline underline-offset-[3px]">{tr('showAll')}</button>}
-              {all && !!res.hidden && <p className="pt-3 text-[13px] text-muted">{tx('hiddenTrips', res.hidden)}</p>}
-              {!!res.indirect && <p className="pt-3 text-[13px] text-muted">{tx('changesHidden', res.indirect)}</p>}
+              {!all && <button type="button" onClick={() => setAllFor(route)} className="min-h-[48px] text-[15px] font-semibold underline underline-offset-[3px] lg:fs-15">{tr('showAll')}</button>}
+              {all && !!res.hidden && <p className="pt-3 text-[13px] text-muted lg:fs-14">{tx('hiddenTrips', res.hidden)}</p>}
+              {!!res.indirect && <p className="pt-3 text-[13px] text-muted lg:fs-14">{tx('changesHidden', res.indirect)}</p>}
             </section>
           )}
         </div>

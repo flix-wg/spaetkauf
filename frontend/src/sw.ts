@@ -9,12 +9,13 @@ import { ADDON_ZIP } from './addon'
 declare const self: ServiceWorkerGlobalScope
 
 cleanupOutdatedCaches()
-precacheAndRoute(self.__WB_MANIFEST)
-const appShell = createHandlerBoundToURL('/index.html')
+// The start page reads its query itself, so `/?fn=…` is the same file and opens offline too.
+precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/./] })
+const appShell = createHandlerBoundToURL('/app.html')
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url)
   if (event.request.mode === 'navigate' && url.origin === self.location.origin
-      && url.pathname !== '/' && !getCacheKeyForURL(url.origin + url.pathname)
+      && url.pathname !== '/' && url.pathname !== '/en/' && !getCacheKeyForURL(url.origin + url.pathname)
       && !/^\/(?:data|duckdb)\//.test(url.pathname) && url.pathname !== '/licenses.txt' && url.pathname !== ADDON_ZIP) {
     event.respondWith(appShell({ event, request: event.request, url }))
   }

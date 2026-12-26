@@ -18,8 +18,6 @@ const I = (children: ReactNode) => (p: { size?: number; className?: string }) =>
 )
 
 export const IconSearch = I(<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>)
-export const IconTrain = I(<><rect x="5" y="3" width="14" height="14" rx="4" /><path d="M5 11h14M9 21l2-4M15 21l-2-4M9 14h.01M15 14h.01" /></>)
-export const IconTicket = I(<><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6Z" /><path d="M14 5v3M14 11v2M14 16v3" /></>)
 export const IconClock = I(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>)
 export const IconExternal = I(<><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>)
 export const IconBell = I(<><path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15Z" /><path d="M10 21h4" /></>)
@@ -32,4 +30,5 @@ export const IconBack = I(<path d="m15 6-6 6 6 6" />)
 export const IconSwap = I(<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />)
 export const IconAlert = I(<><path d="M12 3 2.5 20h19Z" /><path d="M12 10v5M12 17.5v.01" /></>)
 
+export const IconPhone = I(<><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 17.5h2" /></>)
 export const IconSettings = I(<><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="3" /><circle cx="8" cy="17" r="3" /></>)

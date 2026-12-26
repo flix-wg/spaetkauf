@@ -73,6 +73,7 @@ jobs:
           for page in ("index.html", "en/index.html"):
               assert 'rel="canonical"' in (dist / page).read_text(), page
               assert "FAQPage" in (dist / page).read_text(), page
+              assert 'data-start="' in (dist / page).read_text() and 'id="date"' in (dist / page).read_text(), page
           for page in ("404.html", "app.html", "impressum.html", "datenschutz.html"):
               assert "noindex" in (dist / page).read_text(), page
           for name in ("sitemap.xml", "llms.txt", "licenses.txt", "robots.txt", "_redirects", "og.png", "og-en.png", "favicon.ico"):

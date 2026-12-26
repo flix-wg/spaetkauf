@@ -32,12 +32,12 @@ function Row({ r }: { r: TripRef }) {
           <>
             {/* On a narrow phone the day drops under the times instead of running into the delay. */}
             <span className="flex flex-wrap items-baseline gap-x-1.5">
-              <span className="mono whitespace-nowrap text-[15px] font-bold lg:text-[20px]">
+              <span className="mono whitespace-nowrap text-[15px] font-bold lg:fs-20">
                 {b.legs[0].dep ? `${hhmm(b.dep, tz)} → ${hhmm(b.arr, tz)}` : tx('savedTripDueAt', hhmm(b.arr, tz))}
               </span>
-              <span className="whitespace-nowrap text-[12px] font-semibold text-muted lg:text-[15px]">{dayLabel(b.arr, tz)}</span>
+              <span className="whitespace-nowrap text-[12px] font-semibold text-muted lg:fs-15">{dayLabel(b.arr, tz)}</span>
             </span>
-            <span className="truncate text-[12px] text-muted lg:text-[15px]">
+            <span className="truncate text-[12px] text-muted lg:fs-15">
               {shortStation(b.legs[0].from) || '…'} → {shortStation(b.legs[b.legs.length - 1].to)} · {changesLabel(b.changes)}
             </span>
             {t!.is_replay && (
@@ -54,7 +54,7 @@ function Row({ r }: { r: TripRef }) {
         ) : t && d !== null ? (
           <span className="flex flex-col items-end gap-1">
             <Flap size="sm" text={signedMin(d)} label={minLabel(d)} />
-            <span className="text-[11px] font-semibold text-muted lg:text-[14px]">
+            <span className="text-[11px] font-semibold text-muted lg:fs-14">
               {t.state === 'on_time' ? (t.finished ? tr('finished') : tr('onTime')) : t.state === 'unlocked' ? tr('ticketUnlocked') : t.state === 'cancelled' ? tr('cancelled') : t.state === 'cash25' ? tr('25Back501') : tr('50Back502')}
             </span>
           </span>
@@ -72,15 +72,15 @@ export function Trips() {
   const [trips] = useState(loadTrips)
 
   return (
-    <>
+    <div className="lg:axis-720">
       <ScreenHeader title={tr('myTrips')} />
-      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-3 px-4 pb-8 lg:px-10 lg:pb-12">
+      <div className="flex flex-col gap-3 px-4 pb-8 lg:on-axis lg:pb-12">
         {trips.length === 0 ? (
           <Empty title={tr('noTripsYet')} action={<Link to="/" className="btn-primary">{tr('findLateTrains')}</Link>}>{tr('bookOneOfKurtSPicksAnd')} </Empty>
         ) : (
           trips.map((r) => <Row key={r.id} r={r} />)
         )}
       </div>
-    </>
+    </div>
   )
 }

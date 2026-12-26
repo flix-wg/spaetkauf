@@ -62,7 +62,7 @@ function Proof({ c }: { c: Claim }) {
   const [copied, setCopied] = useState(false)
   return (
     <details className="rounded-2xl border border-line p-3.5">
-      <summary className="cursor-pointer font-display text-[16px] font-bold lg:text-[20px]">{tr('proofOfTheDelay')}</summary>
+      <summary className="cursor-pointer font-display text-[16px] font-bold lg:fs-20">{tr('proofOfTheDelay')}</summary>
       <div className="mt-3 flex flex-col gap-3">
         <p className="mono text-[14px] font-semibold">{tr('scheduled')} {pasteable(ev.scheduled_arr)}
           {ev.observed_arr && <><br />{c.provisional ? tr('expected') : tr('observed')} {pasteable(ev.observed_arr)} ({signedMin(ev.delay_min)} {tr('min')}</>}
@@ -132,7 +132,7 @@ export function ClaimScreen() {
   return (
     <>
       <ScreenHeader title={tr('claimHelper')} back={back} />
-      <div className={`flex flex-col gap-3 px-4 pb-8 lg:px-10 lg:pb-12 ${c ? 'lg:grid lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-start lg:gap-x-10' : ''}`}>
+      <div className={`flex flex-col gap-3 px-4 pb-8 lg:on-axis lg:pb-12 ${c ? 'lg:grid lg:grid-cols-[minmax(0,calc(460*var(--s)))_minmax(0,1fr)] lg:items-start lg:gap-x-10' : ''}`}>
         {state.status === 'loading' && <Loading label={tr('kurtIsDoingTheSums')} />}
         {state.status === 'error' && <ErrorState error={state.error} retry={retry} />}
         {c && (
@@ -144,15 +144,15 @@ export function ClaimScreen() {
                 aria-label={tr('compensation')}
               >
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="tag lg:!text-[15px]">{c.switched ? tr('actualArrivalNeeded') : c.provisional ? tr('compensationForecast') : noPayout ? tr('noPayoutDue') : needsPrice ? tx('percentOwed', c.pct) : tr('cashBack')}</span>
+                  <span className="tag lg:!fs-15">{c.switched ? tr('actualArrivalNeeded') : c.provisional ? tr('compensationForecast') : noPayout ? tr('noPayoutDue') : needsPrice ? tx('percentOwed', c.pct) : tr('cashBack')}</span>
                   {c.amount_eur !== null && !noPayout ? (
-                    <span className="mono text-[42px] font-bold leading-[1.1] lg:text-[64px]">{eur(c.amount_eur)}</span>
+                    <span className="mono text-[42px] font-bold leading-[1.1] lg:fs-64">{eur(c.amount_eur)}</span>
                   ) : needsPrice ? (
-                    <span className="mono text-[42px] font-bold leading-[1.1] lg:text-[64px]">{c.pct} %</span>
+                    <span className="mono text-[42px] font-bold leading-[1.1] lg:fs-64">{c.pct} %</span>
                   ) : (
                     <span className="font-display text-[24px] font-bold leading-tight">{c.switched ? tr('checkYourArrival') : c.provisional ? tr('noPayoutForecast') : tr('nothingToClaim')}</span>
                   )}
-                  <span className="text-[13px] leading-snug lg:text-[16px]">{c.reason}</span>
+                  <span className="text-[13px] leading-snug lg:fs-16">{c.reason}</span>
                   {c.provisional && !c.switched && <p className="mt-2 text-[13px]">{tr('thisAmountIsAForecastUntilKurt')}</p>}
                 </div>
                 <Kurt width={72} shell="#FFFFFF" body={noPayout ? 'var(--color-ink)' : '#14161A'} glint={noPayout ? undefined : '#FFFFFF'} className="shrink-0" />
@@ -207,8 +207,8 @@ export function ClaimScreen() {
               {c.evidence && (c.due || Math.abs(c.evidence.delay_min - 60) <= 10) && <Proof c={c} />}
 
               <div className="flex flex-col gap-2 rounded-2xl bg-surface p-3.5">
-                <h2 className="font-display text-[16px] font-bold lg:text-[20px]">{tr('whereToFile')}</h2>
-                <p className="text-[13px] leading-snug lg:text-[15px]">{c.where}</p>
+                <h2 className="font-display text-[16px] font-bold lg:fs-20">{tr('whereToFile')}</h2>
+                <p className="text-[13px] leading-snug lg:fs-15">{c.where}</p>
                 {c.due && !c.is_replay && !c.provisional && (
                   <a href="https://www.bahn.de/service/fahrgastrechte" target="_blank" rel="noopener noreferrer" className="btn-primary mt-1">{tr('openDbSRefundPage')} <IconExternal size={18} />
                   </a>

@@ -193,6 +193,10 @@ const enLabels = {
   "date": "Date",
   "looking": "Looking…",
   "findLateTrains": "Find my train",
+  "exampleRoutes": "For example",
+  "recentRoutes": "Recent searches",
+  "clearRecent": "Clear",
+  "recentCleared": "Recent searches cleared",
   "onTimeSoFar": "ON TIME SO FAR",
   "ticketUnlocked": "20+ MIN LATE",
   "25Back": "25 % BACK",
@@ -351,7 +355,7 @@ const enLabels = {
   "bookThisOne": "Book this one",
   "bestBetOnTime": "Best bet, but likely on time",
   "bestBetNoBackup": "Best bet, but no backup train",
-  "ifLateTake": "If DB shows 20+ min late at your destination, take",
+  "ifLateTake": "If it’s late, take",
   "whyThisTrain": "Why this train?",
   "iBookedIt": "I booked it",
   "otherTrains": "Other trains",
@@ -372,7 +376,7 @@ const enLabels = {
   "sameChance": "Another train has the same chance.",
   "noQuickerTrain": "No quicker train to switch to if this one is late.",
   "backupLeavesFirst": "The backup leaves first, so it only helps if the delay shows up in time.",
-  "onlyDelayAfterBuying": "The delay must show up after you buy. Trips abroad: 60+ min.",
+  "onlyDelayAfterBuying": "Only counts if DB shows 20+ min after you buy (abroad 60+).",
   "findATrain": "Find a train",
   "changeSearch": "Change search",
   "noDirectTrains": "No direct trains",
@@ -586,6 +590,10 @@ const deLabels: { [K in keyof typeof enLabels]: typeof enLabels[K] } = {
   "date": "Datum",
   "looking": "Suche…",
   "findLateTrains": "Zug finden",
+  "exampleRoutes": "Zum Beispiel",
+  "recentRoutes": "Zuletzt gesucht",
+  "clearRecent": "Löschen",
+  "recentCleared": "Letzte Suchen gelöscht",
   "onTimeSoFar": "BISHER PÜNKTLICH",
   "ticketUnlocked": "20+ MIN. ZU SPÄT",
   "25Back": "25 % ZURÜCK",
@@ -744,7 +752,7 @@ const deLabels: { [K in keyof typeof enLabels]: typeof enLabels[K] } = {
   "bookThisOne": "Buch diesen Zug",
   "bestBetOnTime": "Bester Tipp, aber wohl pünktlich",
   "bestBetNoBackup": "Bester Tipp, aber ohne Ersatzzug",
-  "ifLateTake": "Zeigt die DB 20+ Min. Verspätung am Ziel, nimm",
+  "ifLateTake": "Ist er zu spät, nimm",
   "whyThisTrain": "Warum dieser Zug?",
   "iBookedIt": "Hab ich gebucht",
   "otherTrains": "Andere Züge",
@@ -765,7 +773,7 @@ const deLabels: { [K in keyof typeof enLabels]: typeof enLabels[K] } = {
   "sameChance": "Ein anderer Zug hat die gleiche Chance.",
   "noQuickerTrain": "Ist er zu spät, gibt es keinen schnelleren Zug.",
   "backupLeavesFirst": "Der Ersatzzug fährt vor deinem, hilft also nur, wenn die Verspätung früh genug angezeigt wird.",
-  "onlyDelayAfterBuying": "Die Verspätung muss nach dem Kauf auftauchen. Ins Ausland: ab 60 Min.",
+  "onlyDelayAfterBuying": "Zählt nur, wenn die DB nach dem Kauf 20+ Min. zeigt (Ausland 60+).",
   "findATrain": "Zug finden",
   "changeSearch": "Suche ändern",
   "noDirectTrains": "Keine direkten Züge",
@@ -787,7 +795,7 @@ const deLabels: { [K in keyof typeof enLabels]: typeof enLabels[K] } = {
 }
 
 // `/en/` is the English landing page and `/` the German one; elsewhere the saved choice or the browser decides.
-// index.html repeats this rule for the splash.
+// index.html repeats this rule to pick the page language before the app loads.
 export const pathLang = (path: string): Lang | null => (/^\/en(?:\/|$)/.test(path) ? 'en' : path === '/' ? 'de' : null)
 export const browserLang = (): Lang =>
   typeof navigator !== 'undefined' && navigator.languages?.[0]?.toLowerCase().startsWith('de') ? 'de' : 'en'
