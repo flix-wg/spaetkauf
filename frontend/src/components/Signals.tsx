@@ -17,7 +17,7 @@ const TestTag = ({ className = '' }: { className?: string }) => (
 export function StrikeLine({ s }: { s: Strike }) {
   useT()
   return (
-    <p role="note" className="flex items-start gap-2 text-[14px] font-semibold leading-snug lg:text-[16px]">
+    <p role="note" className="flex items-start gap-2 text-[14px] font-semibold leading-snug lg:fs-16">
       <IconAlert size={18} className="mt-px shrink-0" />
       <span>
         {s.test && <TestTag className="mr-1.5" />}

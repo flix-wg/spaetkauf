@@ -4,27 +4,34 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api, type Station } from '../api'
 import { IconSearch, IconSwap } from '../components/Icons'
 import { Kurt } from '../components/Kurt'
-import { CornerSettings } from '../components/Shell'
+import { RouteCards } from '../components/RouteCards'
 import { useSheet } from '../sheets'
 import { useDebounced } from '../hooks'
 import { nowHHMM, todayISO } from '../format'
+import { addRecent, type Route, type Stop } from '../recent'
 import { Faq, LangHint } from '../components/Faq'
+import { COPY } from '../site'
 
 interface Field {
   text: string
-  station: Station | null
+  station: Stop | null
 }
+
+const LABEL = 'mb-1 block text-[13px] font-semibold text-muted lg:mb-0 lg:flex lg:h-(--lab) lg:items-center lg:pb-2 lg:fs-14'
+const WHEN = 'h-[52px] w-full min-w-0 rounded-xl border-[1.5px] border-line bg-page px-3 text-[16px] font-semibold focus:border-ink max-[359px]:px-2 lg:h-(--h) lg:border-field lg:focus:border-ink lg:fs-16 xl:max-[87.5rem]:px-2.5'
 
 function StationField({
   label,
   field,
   onChange,
   error,
+  inset,
 }: {
   label: string
   field: Field
   onChange: (f: Field) => void
   error?: string
+  inset: string
 }) {
   useT()
   const [list, setList] = useState<Station[] | null>(null)
@@ -46,13 +53,14 @@ function StationField({
   }, [q, focus, field.station])
 
   return (
-    <div className="relative">
-      <label htmlFor={id} className="mb-1 block text-[13px] font-semibold text-muted">
+    <div className="relative min-w-0">
+      <label htmlFor={id} className={LABEL}>
         {label}
       </label>
       <input
         id={id}
         value={field.text}
+        title={field.text}
         autoComplete="off"
         autoCapitalize="words"
         autoCorrect="off"
@@ -90,9 +98,10 @@ function StationField({
         aria-autocomplete="list"
         aria-activedescendant={focus && list && active >= 0 ? `${id}-option-${active}` : undefined}
         aria-controls={`${id}-list`}
-        className={`h-[52px] w-full rounded-xl border-[1.5px] bg-page pl-4 pr-14 text-[17px] font-semibold focus:border-ink ${error ? 'border-accent-text' : 'border-line'}`}
+        aria-invalid={!!error}
+        className={`h-[52px] w-full text-ellipsis rounded-xl border-[1.5px] bg-page pl-4 pr-14 text-[17px] font-semibold focus:border-ink lg:h-(--h) lg:placeholder:font-medium lg:placeholder:text-muted lg:fs-17 xl:max-[87.5rem]:text-[16px] ${inset} ${error ? 'border-accent-text' : 'border-line lg:border-field lg:focus:border-ink'}`}
       />
-      {error && <p className="mt-1 text-[13px] text-accent-text" role="alert">{error}</p>}
+      {error && <p className="mt-1 text-[13px] text-accent-text lg:absolute lg:top-full lg:mt-0 lg:text-[14px]" role="alert">{error}</p>}
       {focus && list && (
         <ul
           id={`${id}-list`}
@@ -126,7 +135,7 @@ function StationField({
 }
 
 export function Search() {
-  useT()
+  const { lang } = useT()
   const nav = useNavigate()
   const { open } = useSheet()
   const [sp] = useSearchParams()
@@ -154,8 +163,8 @@ export function Search() {
     return exact
   }
 
-  async function go(e: React.FormEvent) {
-    e.preventDefault()
+  async function search(from: Field, to: Field, date: string, time: string, mode: string) {
+    if (busy) return
     setBusy(true)
     const [a, b] = await Promise.allSettled([resolve(from, 'from'), resolve(to, 'to')])
     const next = {
@@ -167,6 +176,7 @@ export function Search() {
     if (a.status !== 'fulfilled' || b.status !== 'fulfilled') return
     setFrom({ text: a.value.name, station: a.value })
     setTo({ text: b.value.name, station: b.value })
+    addRecent(a.value, b.value)
     const p = new URLSearchParams({ from: a.value.id, to: b.value.id, fn: a.value.name, tn: b.value.name, date, time })
     if (mode === 'arrive') p.set('mode', 'arrive')
     const path = `/picks?${p}`
@@ -178,21 +188,39 @@ export function Search() {
     nav(path)
   }
 
+  // A route is searched at once, for trains from now on.
+  function pickRoute(route: Route) {
+    const [a, b] = [route.from, route.to].map((s) => ({ text: s.name, station: s.id ? s : null }))
+    const [today, now] = [todayISO(), nowHHMM()]
+    setFrom(a)
+    setTo(b)
+    setDate(today)
+    setTime(now)
+    setMode('depart')
+    void search(a, b, today, now, 'depart')
+  }
+
   return (
     <>
-      <CornerSettings />
       <LangHint />
-      <div className="flex flex-col gap-4 px-5 pb-8 pt-4 lg:max-w-[600px] lg:gap-5 lg:px-10 lg:pt-6">
-        <div className="flex items-start justify-between gap-3">
-          <h1 className="text-balance font-display text-[26px] font-bold leading-[1.15] lg:text-[38px]">{tr('homeTitle')}</h1>
-          <Kurt width={64} className="shrink-0" />
+      <div className="flex flex-col gap-4 px-5 pb-8 pt-4 lg:shrink-0 lg:grow lg:on-axis lg:gap-0 lg:pb-1 lg:before:flex-[5] lg:after:flex-[6] xl:pb-3 xl:pt-6">
+        <div className="flex items-start justify-between gap-3 lg:justify-center">
+          <h1 className="text-balance font-display text-[26px] font-bold leading-[1.15] lg:text-center lg:fs-42 lg:leading-[1.1] lg:tracking-[-0.01em] xl:fs-50">{tr('homeTitle')}</h1>
+          <Kurt width={64} className="shrink-0 lg:!hidden" />
         </div>
-        <p className="-mt-2 leading-snug lg:text-[18px]">{tr('homeWhat')}</p>
+        <p className="-mt-2 leading-snug lg:mx-auto lg:mt-[calc(14*var(--s))] lg:w-[calc(660*var(--s))] lg:text-balance lg:text-center lg:fs-18 lg:leading-[1.45]">{tr('homeWhat')}</p>
         <search>
-          <form onSubmit={go} className="flex flex-col gap-3">
-            <div className="relative flex flex-col gap-3">
-              <StationField label={tr('from')} field={from} onChange={setFrom} error={errs.from} />
-              <StationField label={tr('to335')} field={to} onChange={setTo} error={errs.to} />
+          {/* Desktop: one line, or two below 1280 px. --h is the height of a field, --lab of the row of labels above it. */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              void search(from, to, date, time, mode)
+            }}
+            className="flex flex-col gap-3 [--h:calc(56*var(--s))] [--lab:40px] lg:mt-[18px] lg:grid lg:grid-cols-[1fr_210px] lg:gap-y-0 xl:mt-[calc(34*var(--s))] xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:gap-x-[calc(12*var(--s))]"
+          >
+            <div className="relative flex flex-col gap-3 lg:max-xl:col-span-2 lg:max-xl:[--lab:32px] lg:grid lg:grid-cols-2 lg:pb-6">
+              <StationField label={tr('from')} field={from} onChange={setFrom} error={errs.from} inset="lg:pr-[30px]" />
+              <StationField label={tr('to335')} field={to} onChange={setTo} error={errs.to} inset="lg:pl-[30px] lg:pr-4" />
               <button
                 type="button"
                 aria-label={tr('swapFromAndTo')}
@@ -200,45 +228,48 @@ export function Search() {
                   setFrom(to)
                   setTo(from)
                 }}
-                className="absolute right-3 top-[58px] flex h-11 w-11 items-center justify-center rounded-full border border-line bg-page text-muted hover:bg-surface"
+                className="absolute right-3 top-[58px] flex h-11 w-11 items-center justify-center rounded-full border border-line bg-page text-muted hover:bg-surface lg:left-[calc(50%-22px)] lg:right-auto lg:top-[calc(var(--lab)+var(--h)/2-22px)] lg:border-field lg:text-ink"
               >
-                <IconSwap size={20} className="rotate-90" />
+                <IconSwap size={20} className="rotate-90 lg:rotate-none" />
               </button>
             </div>
-            <div role="radiogroup" aria-label={tr('theTimeIsWhenYou')} className="grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
-              {(['depart', 'arrive'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === m}
-                  onClick={() => setMode(m)}
-                  className={`min-h-[44px] rounded-lg text-[15px] font-semibold ${mode === m ? 'bg-page text-ink shadow-[0_1px_2px_var(--color-shadow)]' : 'text-muted hover:text-ink'}`}
-                >
-                  {m === 'depart' ? tr('departAt') : tr('arriveBy392')}
-                </button>
-              ))}
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="date" className="mb-1 block text-[13px] font-semibold text-muted">{tr('date')}</label>
-                <input id="date" type="date" required value={date} onChange={(e) => setDate(e.target.value)}
-                  className="h-[52px] w-full min-w-0 rounded-xl border-[1.5px] border-line bg-page px-3 text-[16px] max-[359px]:px-2 font-semibold focus:border-ink" />
+            <div className="grid grid-cols-2 gap-3 lg:content-start lg:gap-y-0 xl:grid-cols-[calc(154*var(--s))_calc(128*var(--s))] xl:gap-x-[calc(12*var(--s))] xl:max-[87.5rem]:grid-cols-[146px_118px]">
+              <div role="radiogroup" aria-label={tr('theTimeIsWhenYou')} className="col-span-2 grid grid-cols-2 gap-1 rounded-xl bg-surface p-1 lg:mb-1.5 lg:h-[34px] lg:gap-0.5 lg:rounded-[10px] lg:p-[3px]">
+                {(['depart', 'arrive'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    role="radio"
+                    aria-checked={mode === m}
+                    onClick={() => setMode(m)}
+                    className={`relative min-h-[44px] rounded-lg text-[15px] font-semibold lg:min-h-7 lg:rounded-[7px] lg:fs-14 lg:after:absolute lg:after:inset-x-0 lg:after:-inset-y-2 ${mode === m ? 'bg-page text-ink shadow-[0_1px_2px_var(--color-shadow)]' : 'text-muted hover:text-ink'}`}
+                  >
+                    {m === 'depart' ? tr('departAt') : tr('arriveBy392')}
+                  </button>
+                ))}
               </div>
               <div>
-                <label htmlFor="time" className="mb-1 block text-[13px] font-semibold text-muted">{mode === 'arrive' ? tr('arriveBy392') : tr('departAt')}</label>
-                <input id="time" type="time" required value={time} onChange={(e) => setTime(e.target.value)}
-                  className="h-[52px] w-full min-w-0 rounded-xl border-[1.5px] border-line bg-page px-3 text-[16px] max-[359px]:px-2 font-semibold focus:border-ink" />
+                <label htmlFor="date" className="mb-1 block text-[13px] font-semibold text-muted lg:sr-only">{tr('date')}</label>
+                <input id="date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={WHEN} />
+              </div>
+              <div>
+                <label htmlFor="time" className="mb-1 block text-[13px] font-semibold text-muted lg:sr-only">{mode === 'arrive' ? tr('arriveBy392') : tr('departAt')}</label>
+                <input id="time" type="time" required value={time} onChange={(e) => setTime(e.target.value)} className={WHEN} />
               </div>
             </div>
-            <button type="submit" disabled={busy} className="btn-primary mt-1 !min-h-[54px] !text-[16px]">
-              <IconSearch size={20} /> {busy ? tr('looking') : tr('findLateTrains')}
-            </button>
+            <div className="relative mt-1 grid lg:mt-(--lab) lg:content-start">
+              {/* Desktop: Kurt sits on the button. */}
+              <Kurt motion={busy ? 'crawl' : 'blink'} className="pointer-events-none absolute bottom-[calc(100%-5.5*var(--s))] left-1/2 !w-[calc(88*var(--s))] -translate-x-1/2 max-lg:!hidden" />
+              <button type="submit" data-early="search" disabled={busy} className="btn-primary !min-h-[54px] !text-[16px] lg:!min-h-(--h) lg:!rounded-xl lg:!fs-17 xl:min-w-[calc(158*var(--s))] xl:max-[87.5rem]:min-w-[148px] xl:max-[87.5rem]:!px-3">
+                <IconSearch size={20} /> {busy ? tr('looking') : tr('findLateTrains')}
+              </button>
+            </div>
           </form>
         </search>
-        <div className="flex flex-wrap gap-x-6">
-          {([['sources', 'howItWorks'], ['backtest', 'howGoodIsKurt']] as const).map(([sheet, label]) => (
-            <button key={sheet} type="button" onClick={() => open(sheet)} className="min-h-[44px] text-[15px] font-semibold underline underline-offset-[3px]">{tr(label)}</button>
+        <RouteCards onPick={pickRoute} />
+        <div className="flex flex-wrap gap-x-6 lg:mt-1.5 lg:justify-center lg:gap-x-7 xl:mt-[calc(18*var(--s))]">
+          {([['sources', tr('howItWorks')], ['backtest', tr('howGoodIsKurt')], ['faq', COPY[lang].faq]] as const).map(([sheet, label]) => (
+            <button key={sheet} type="button" onClick={() => open(sheet)} className={`min-h-[44px] text-[15px] font-semibold underline underline-offset-[3px] lg:fs-15 ${sheet === 'faq' ? 'max-lg:hidden' : ''}`}>{label}</button>
           ))}
         </div>
         <Faq />

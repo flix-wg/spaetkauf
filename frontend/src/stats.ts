@@ -67,7 +67,8 @@ export function setStats(value: StatsChoice) {
   apply()
 }
 
-export const statsOffered = () => token !== ''
+// The start page written at build time carries the question too.
+export const statsOffered = () => token !== '' || (typeof document === 'undefined' && !!import.meta.env?.VITE_ANALYTICS_TOKEN?.trim())
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener)

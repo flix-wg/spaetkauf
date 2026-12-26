@@ -77,10 +77,10 @@ export function Flap({
 }) {
   const dims =
     size === 'sm'
-      ? 'w-[22px] h-[32px] text-[21px] rounded-[5px] max-[359px]:w-[19px] max-[359px]:h-[28px] max-[359px]:text-[18px] lg:w-[28px] lg:h-[40px] lg:text-[27px] lg:rounded-md'
+      ? 'w-[22px] h-[32px] text-[21px] rounded-[5px] max-[359px]:w-[19px] max-[359px]:h-[28px] max-[359px]:text-[18px] lg:w-[calc(28*var(--s))] lg:h-[calc(40*var(--s))] lg:fs-27 lg:rounded-md'
       : text.length > 3
-        ? 'w-[32px] h-[50px] text-[32px] lg:w-[64px] lg:h-[96px] lg:text-[64px] lg:rounded-xl 2xl:w-[80px] 2xl:h-[118px] 2xl:text-[80px]'
-        : 'w-[38px] h-[56px] text-[38px] lg:w-[76px] lg:h-[112px] lg:text-[76px] lg:rounded-xl 2xl:w-[92px] 2xl:h-[136px] 2xl:text-[92px]'
+        ? 'w-[32px] h-[50px] text-[32px] lg:w-[calc(64*var(--s))] lg:h-[calc(96*var(--s))] lg:fs-64 lg:rounded-xl'
+        : 'w-[38px] h-[56px] text-[38px] lg:w-[calc(76*var(--s))] lg:h-[calc(112*var(--s))] lg:fs-76 lg:rounded-xl'
   return (
     <span className={`inline-flex ${size === 'sm' ? 'gap-[3px]' : 'gap-1 lg:gap-1.5'}`} role="img" aria-label={label ?? text}>
       {[...text].map((ch, i) => (

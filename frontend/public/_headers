@@ -16,6 +16,6 @@
   Content-Type: application/octet-stream
   ! Content-Encoding
 /*
-  Content-Security-Policy: default-src 'self'; connect-src 'self' blob: https://api.transitous.org https://cloudflareinsights.com; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval' 'sha256-OjOZsv1/dTuJvkHPzO7bhRhy8iUSmYTrEA5Z5BJgMV0=' 'sha256-Z12KFK3rUzFPLyyQR9oLmLRguVwtd3rFImWW/cPKsPA='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; connect-src 'self' blob: https://api.transitous.org https://cloudflareinsights.com; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval' 'sha256-OjOZsv1/dTuJvkHPzO7bhRhy8iUSmYTrEA5Z5BJgMV0=' 'sha256-QP9mFNTxtGt4xyYOXkfjsvQl8CkZBJYITdYIYJQIJfM='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

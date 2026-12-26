@@ -47,8 +47,33 @@
         document.getElementById('date').defaultValue = now()
         document.getElementById('time').defaultValue = now({ hour: '2-digit', minute: '2-digit' })
         document.getElementById('lang-hint').hidden = !!saved || browserLang === lang
-        // Too early to search: src/main.tsx does it once the app is there.
-        start.addEventListener('submit', (e) => { e.preventDefault(); start.dataset.submitted = '' })
+        let answered = true // also when the storage is blocked
+        try {
+          answered = localStorage.getItem('spaetkauf.stats')
+          // Returning visitor: keep the space of their own routes (src/components/RouteCards.tsx) free until the app shows them.
+          const own = JSON.parse(localStorage.getItem('spaetkauf.recent') ?? '[]')
+          const routes = document.getElementById('routes')
+          const list = routes.querySelector('ul')
+          const cards = own.slice(0, 4).map(({ from, to }) => {
+            const card = list.firstElementChild.cloneNode(true)
+            const [a, b] = card.querySelectorAll('.stop > span')
+            a.textContent = from.name.replace(/(,? |\(Main\))Hbf$/, '')
+            b.textContent = to.name.replace(/(,? |\(Main\))Hbf$/, '')
+            return card
+          })
+          if (cards.length) {
+            list.replaceChildren(...cards)
+            list.dataset.own = ''
+            routes.style.visibility = 'hidden'
+          }
+        } catch {}
+        if (answered) document.getElementById('stats')?.remove()
+        // Too early for a click or a search: src/main.tsx repeats the last one once the app is there.
+        start.addEventListener('submit', (e) => e.preventDefault())
+        start.addEventListener('click', (e) => {
+          const early = e.target.closest('[data-early]')
+          if (early) start.dataset.pressed = early.dataset.early
+        })
       }
     </script>
     <script type="module" src="/src/main.tsx"></script>

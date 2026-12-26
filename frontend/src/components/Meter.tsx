@@ -25,8 +25,8 @@ export function Meter({ delay, thresholds }: { delay: number; thresholds: Thresh
             className={`absolute flex flex-col whitespace-nowrap ${i === thresholds.length - 1 ? 'right-[-12px] items-end text-right lg:right-[-20px]' : '-translate-x-1/2 items-center text-center'}`}
             style={i === thresholds.length - 1 ? undefined : { left: POS(t.at) }}
           >
-            <span className={`font-mono text-[13px] font-bold lg:text-[20px] ${t.reached ? '' : 'opacity-90'}`}>+{t.at}</span>
-            <span className="text-[11px] leading-tight lg:text-[16px] lg:font-semibold">{t.amount_eur !== null ? eur(t.amount_eur) : t.at === 20 ? tr('trainBinding') : t.label}</span>
+            <span className={`font-mono text-[13px] font-bold lg:fs-20 ${t.reached ? '' : 'opacity-90'}`}>+{t.at}</span>
+            <span className="text-[11px] leading-tight lg:fs-16 lg:font-semibold">{t.amount_eur !== null ? eur(t.amount_eur) : t.at === 20 ? tr('trainBinding') : t.label}</span>
           </div>
         ))}
       </div>

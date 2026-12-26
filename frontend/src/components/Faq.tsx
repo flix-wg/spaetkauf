@@ -20,25 +20,34 @@ export function LangHint() {
   // In the prerendered page it is there but hidden: index.html knows the visitor's language.
   const prerender = typeof document === 'undefined'
   if (!pathLang(pathname) || (!prerender && (savedLang() || browserLang() === lang))) return null
-  return <OtherLang id="lang-hint" hidden={prerender} className="mx-5 mt-3 block w-fit rounded-full border border-line px-4 py-2 text-[14px] font-semibold no-underline hover:bg-surface lg:mx-10" />
+  // Desktop: in the top bar, beside the icons.
+  return <OtherLang id="lang-hint" hidden={prerender} className="mx-5 mt-3 block w-fit rounded-full border border-line px-4 py-2 text-[14px] font-semibold no-underline hover:bg-surface lg:fixed lg:right-[calc((100%-var(--w))/2+94px)] lg:top-[13.5px] lg:m-0 lg:flex lg:min-h-11 lg:items-center" />
 }
 
+export function FaqList() {
+  const { lang } = useT()
+  return (
+    <dl className="flex flex-col gap-1 pb-4 text-[14px] leading-relaxed lg:fs-16">
+      {FAQ[lang].map(([q, a]) => (
+        <Fragment key={q}>
+          <dt className="mt-2 font-semibold">{q}</dt>
+          <dd className="text-muted">{a}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  )
+}
+
+// Phone: folds out in the page. Desktop opens the same text as a sheet, but it stays in the HTML for search engines.
 export function Faq() {
   const { lang } = useT()
   return (
-    <details className="group border-y border-line">
+    <details className="group border-y border-line lg:hidden">
       <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
         {COPY[lang].faq}
         <IconChevron size={18} className="shrink-0 text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none" />
       </summary>
-      <dl className="flex flex-col gap-1 pb-4 text-[14px] leading-relaxed lg:text-[16px]">
-        {FAQ[lang].map(([q, a]) => (
-          <Fragment key={q}>
-            <dt className="mt-2 font-semibold">{q}</dt>
-            <dd className="text-muted">{a}</dd>
-          </Fragment>
-        ))}
-      </dl>
+      <FaqList />
       <OtherLang className="mb-4 inline-flex min-h-[44px] items-center text-[14px] font-semibold underline" />
     </details>
   )

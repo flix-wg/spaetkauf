@@ -26,12 +26,12 @@ export function HistorySheet({ q, onClose }: { q: HistoryQuery; onClose: () => v
               ] as const
             ).map(([label, v]) => (
               <div key={label} className="flex flex-col">
-                <span className="mono text-[20px] font-bold leading-tight lg:text-[26px]">{v}</span>
-                <span className="text-[12px] leading-snug text-muted lg:text-[14px]">{label}</span>
+                <span className="mono text-[20px] font-bold leading-tight lg:fs-26">{v}</span>
+                <span className="text-[12px] leading-snug text-muted lg:fs-14">{label}</span>
               </div>
             ))}
           </div>
-          <p className="-mt-2 text-[13px] text-muted lg:text-[15px]">{days[0].toUpperCase() + days.slice(1)}{tr('newestFirst')}</p>
+          <p className="-mt-2 text-[13px] text-muted lg:fs-15">{days[0].toUpperCase() + days.slice(1)}{tr('newestFirst')}</p>
           {res.data.runs.length === 0 ? (
             <p className="text-[14px] text-muted">{tr('noRunsOnRecordForThisStop')}{q.weekday === undefined ? '' : tr('onThatWeekday')}.</p>
           ) : (
@@ -39,7 +39,7 @@ export function HistorySheet({ q, onClose }: { q: HistoryQuery; onClose: () => v
               {res.data.runs.slice(0, SHOWN).map((r) => {
                 const late = r.cancelled || (r.delay_min ?? 0) >= 20
                 return (
-                  <li key={r.planned} className="flex min-h-[44px] items-center justify-between gap-3 text-[14px] lg:text-[16px]">
+                  <li key={r.planned} className="flex min-h-[44px] items-center justify-between gap-3 text-[14px] lg:fs-16">
                     <span className="flex items-baseline gap-3">
                       <span className="w-[92px] font-semibold lg:w-[110px]">{dayLabel(`${r.date}T12:00:00Z`)}</span>
                       <span className="mono text-muted">{hhmm(r.planned)}</span>
@@ -55,7 +55,7 @@ export function HistorySheet({ q, onClose }: { q: HistoryQuery; onClose: () => v
           {res.data.runs.length > SHOWN && (
             <p className="text-[13px] text-muted">{res.data.runs.length - SHOWN} {tr('olderRunsNotShown')}</p>
           )}
-          <p className="text-[12px] leading-snug text-muted lg:text-[13px]">{res.data.source}</p>
+          <p className="text-[12px] leading-snug text-muted lg:fs-13">{res.data.source}</p>
         </div>
       )}
     </Sheet>
@@ -67,7 +67,7 @@ export function Missing({ error, retry }: { error: Error; retry: () => void }) {
   useT()
   const status = error instanceof ApiError ? error.status : 0
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4 text-[14px] leading-snug lg:text-[16px]">
+    <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4 text-[14px] leading-snug lg:fs-16">
       <p className="font-semibold">
         {status === 404 ? tr('kurtHasNoRunHistoryForThis') : status === 503 ? tr('theRunHistoryIsNotLoadedRight') : tr('kurtCouldNotReachTheRunHistory')}
       </p>

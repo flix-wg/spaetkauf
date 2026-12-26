@@ -26,7 +26,7 @@ export function HowItWorks() {
         ))}
       </ol>
       <p className="text-muted">{tr('skipTheFlexpreisItCostsMoreAnd')}</p>
-      <h3 className="mt-2 font-display text-[18px] font-bold lg:text-[20px]">{tr('whatADelayGetsYou')}</h3>
+      <h3 className="mt-2 font-display text-[18px] font-bold lg:fs-20">{tr('whatADelayGetsYou')}</h3>
       <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line">
         {RULES().map(([d, what]) => (
           <li key={d} className="flex items-baseline gap-3 px-3 py-2">
@@ -35,7 +35,7 @@ export function HowItWorks() {
           </li>
         ))}
       </ul>
-      <p className="text-[13px] text-muted lg:text-[14px]">{tr('lateMeansExpectedOrActualAtYour')}{tr('amountsUnder4AreNotPaidNo')}</p>
+      <p className="text-[13px] text-muted lg:fs-14">{tr('lateMeansExpectedOrActualAtYour')}{tr('amountsUnder4AreNotPaidNo')}</p>
     </>
   )
 }

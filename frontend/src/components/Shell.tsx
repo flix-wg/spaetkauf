@@ -1,15 +1,16 @@
 import { tr, useT } from '../i18n'
-import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Settings, SettingsButton } from './Settings'
 import { Kurt, Wordmark } from './Kurt'
-import { IconTicket, IconTrain } from './Icons'
+import { IconPhone } from './Icons'
+import { FaqList } from './Faq'
 import { Sheet } from './Sheet'
 import { SourcesSheet, BacktestSheet } from './InfoSheets'
 import { AddonSheet } from './Addon'
 import { useSheet } from '../sheets'
 import { MOCK } from '../api'
-import { ORIGIN, pathLang } from '../site'
+import { COPY, ORIGIN, pathLang } from '../site'
 import { statsOffered, useStatsChoice } from '../stats'
 import { StatsBar } from './StatsBar'
 
@@ -21,108 +22,75 @@ export function lastSearchPath() {
   }
 }
 
-// Phone: the title scrolls with the page under the fixed top bar. Desktop: it sticks, since the logo is in the side bar.
 export function ScreenHeader({ title, back }: { title: string; back?: React.ReactNode }) {
   useT()
   return (
-    <header
-      className="flex items-center justify-between gap-2 bg-page px-5 pb-1 pt-4 lg:sticky lg:top-0 lg:z-10 lg:min-h-[96px] lg:px-10 lg:pb-3 lg:pt-6"
-    >
-      <div className="flex min-w-0 items-center gap-1">
-        {back}
-        <h1 className="truncate font-display text-[26px] font-bold leading-tight lg:text-[38px]">{title}</h1>
-      </div>
-      <div className="hidden lg:block">
-        <SettingsButton />
-      </div>
-    </header>
-  )
-}
-
-// For screens whose heading is part of the page: only the button, and only on desktop.
-export const CornerSettings = () => <div className="relative hidden lg:block"><div className="absolute right-10 top-6"><SettingsButton /></div></div>
-
-// Phone only. It sits outside the scrolling area, so neither scrolling nor a pull at the top can move it.
-function TopBar() {
-  useT()
-  return (
-    <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-line bg-page px-5 lg:hidden">
-      <NavLink to="/" aria-label={tr('kurtHome')} className="flex items-center gap-2.5 no-underline">
-        <Kurt width={48} motion="blink" />
-        <Wordmark width={72} />
-      </NavLink>
-      <SettingsButton />
+    <header className="flex shrink-0 items-center gap-1 px-5 pb-1 pt-4 lg:min-h-[92px] lg:on-axis lg:pb-5 lg:pt-7">
+      {back}
+      <h1 className="truncate font-display text-[26px] font-bold leading-tight lg:fs-30">{title}</h1>
     </header>
   )
 }
 
 // From another tab it returns to the last results, from the results to the search form.
-const navItems = (pathname: string) => [
-  { to: pathname.startsWith('/trip') ? lastSearchPath() : '/', label: tr('findATrain'), icon: IconTrain, on: !!pathLang(pathname) || pathname === '/picks' },
-  { to: '/trips', label: tr('myTrips'), icon: IconTicket, on: pathname.startsWith('/trip') },
-]
-
-function Nav() {
-  useT()
+function NavLinks({ className, on, off }: { className: string; on: string; off: string }) {
   const { pathname } = useLocation()
-  const items = navItems(pathname)
+  const trips = pathname.startsWith('/trip')
+  const items = [
+    { to: trips ? lastSearchPath() : '/', label: tr('findATrain'), current: !!pathLang(pathname) || pathname === '/picks' },
+    { to: '/trips', label: tr('myTrips'), current: trips },
+  ]
+  return items.map(({ to, label, current }) => (
+    <Link key={label} to={to} aria-current={current ? 'page' : undefined} className={`flex items-center font-semibold no-underline ${className} ${current ? on : off}`}>
+      {label}
+    </Link>
+  ))
+}
+
+// It sits outside the scrolling area, so neither scrolling nor a pull at the top can move it.
+function TopBar() {
+  useT()
   return (
-    <nav aria-label={tr('main')} className="grid shrink-0 grid-cols-2 border-t border-line bg-page pb-[env(safe-area-inset-bottom)] lg:hidden">
-      {items.map(({ to, label, on }) => (
-        <NavLink
-          key={label}
-          to={to}
-          aria-current={on ? 'page' : undefined}
-          className={`flex min-h-[50px] items-center justify-center text-[14px] font-semibold no-underline ${on ? 'text-ink shadow-[inset_0_3px_0_var(--color-accent)]' : 'text-muted'}`}
-        >
-          {label}
-        </NavLink>
-      ))}
-    </nav>
+    <header className="shrink-0 border-b border-line bg-page">
+      <div className="flex h-[59px] items-center justify-between px-5 lg:grid lg:h-[71px] lg:grid-cols-[1fr_auto_1fr] lg:on-axis">
+        <Link to="/" aria-label={tr('kurtHome')} className="flex items-center gap-2.5 justify-self-start no-underline">
+          <Kurt width={48} motion="blink" />
+          <Wordmark width={72} />
+        </Link>
+        <nav aria-label={tr('main')} className="flex gap-9 self-stretch max-lg:hidden">
+          <NavLinks className="px-1 lg:fs-16" on="shadow-[inset_0_-3px_0_var(--color-accent)]" off="text-muted hover:text-ink" />
+        </nav>
+        <div className="flex items-center gap-1 justify-self-end">
+          {MOCK && <span className="tag rounded-md bg-tint px-2 py-1 text-accent-text max-lg:hidden">{tr('mockData')}</span>}
+          <PhoneCode />
+          <SettingsButton />
+        </div>
+      </div>
+    </header>
   )
 }
 
-// Desktop: the bottom tab bar becomes a side bar, with the QR code so the audience can open it on a phone.
-function SideNav() {
-  useT()
-  const { pathname } = useLocation()
+// Desktop: a QR code to open the site on a phone. The library loads with the first click.
+function PhoneCode() {
   const [qr, setQr] = useState('')
-  useEffect(() => {
-    import('qrcode').then((qrcode) =>
-      qrcode.default.toString(window.location.origin, { type: 'svg', margin: 1, color: { dark: '#14161A', light: '#FFFFFF' } }).then(setQr),
-    ).catch(() => undefined)
-  }, [])
+  const load = async () => {
+    const { default: qrcode } = await import('qrcode')
+    setQr(await qrcode.toString(window.location.origin, { type: 'svg', margin: 0, color: { dark: '#14161A', light: '#FFFFFF' } }))
+  }
+  const label = tr('qrCodeThatOpensThisSiteOn')
   return (
-    <aside className="hidden w-[264px] shrink-0 flex-col gap-8 border-r border-line bg-surface px-5 py-7 lg:flex">
-      <div className="flex items-center gap-3 px-2">
-        <Kurt width={60} motion="blink" />
-        <Wordmark width={88} />
+    <>
+      <button type="button" popoverTarget="qr" aria-label={label} title={label} className="flex size-11 items-center justify-center rounded-full hover:bg-surface max-lg:hidden"><IconPhone /></button>
+      <div
+        id="qr"
+        popover="auto"
+        onBeforeToggle={() => void (qr || load().catch(() => undefined))}
+        className="inset-auto hidden lg:open:block right-[calc((100%-var(--w))/2+38px)] top-[66px] rounded-2xl border border-line bg-white p-4 text-center text-[#14161a] shadow-[0_10px_30px_var(--color-shadow)]"
+      >
+        <div role="img" aria-label={label} className="mb-2 size-[168px]" dangerouslySetInnerHTML={{ __html: qr }} />
+        <span className="mono text-[14px]">{(globalThis.location ?? new URL(ORIGIN)).host}</span>
       </div>
-      <nav aria-label={tr('main')} className="flex flex-col gap-1.5">
-        {navItems(pathname).map(({ to, label, icon: Icon, on }) => (
-          <NavLink
-            key={label}
-            to={to}
-            aria-current={on ? 'page' : undefined}
-            className={`relative flex min-h-[56px] items-center gap-3.5 rounded-2xl px-4 text-[18px] no-underline ${on ? 'bg-page font-bold text-ink shadow-[0_1px_2px_var(--color-shadow)]' : 'font-medium text-muted hover:bg-page/60'}`}
-          >
-            {on && <span className="absolute inset-y-0 left-0 my-auto h-7 w-1 rounded-r bg-accent" />}
-            <Icon size={24} />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-      <div className="mt-auto flex flex-col gap-3 px-2">
-        <div
-          className="h-[132px] w-[132px] rounded-2xl border border-line bg-white p-2 [&>svg]:h-full [&>svg]:w-full"
-          role="img"
-          aria-label={tr('qrCodeThatOpensThisSiteOn')}
-          dangerouslySetInnerHTML={{ __html: qr }}
-        />
-        <span className="mono break-all text-[14px]">{(globalThis.location ?? new URL(ORIGIN)).host}</span>
-        {MOCK && <span className="tag w-fit rounded-md bg-tint px-2 py-1 text-accent-text">{tr('mockData')}</span>}
-      </div>
-    </aside>
+    </>
   )
 }
 
@@ -130,7 +98,7 @@ function Footer() {
   useT()
   const link = 'flex min-h-[44px] items-center underline-offset-2 hover:text-ink hover:underline'
   return (
-    <footer className="px-5 pb-5 pt-9 text-[13px] text-muted">
+    <footer className="shrink-0 px-5 pb-5 pt-9 text-[13px] text-muted lg:mt-auto lg:pb-1 lg:pt-1 xl:pb-4 xl:pt-3">
       <nav className="mx-auto flex max-w-[640px] flex-wrap justify-center gap-x-5">
         <Link className={link} to="/impressum">{tr('impressum')}</Link>
         <Link className={link} to="/datenschutz">{tr('datenschutz')}</Link>
@@ -140,22 +108,21 @@ function Footer() {
 }
 
 export function Shell() {
-  useT()
+  const { lang } = useT()
   const { current, close } = useSheet()
   const asking = useStatsChoice() === null && statsOffered()
   // One layout for both sizes, switched in CSS, so the page written into the HTML at build time fits every screen.
   return (
-    <div className="desk-fit relative mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-page lg:max-w-none lg:flex-row">
-      <SideNav />
+    <div className="relative mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-page lg:max-w-none">
       <TopBar />
-      <main className={`scroll-y min-h-0 min-w-0 flex-1 ${asking ? 'lg:pb-60' : ''}`}>
-        <div className="mx-auto w-full max-w-[1680px]">
-          <Outlet />
-          <Footer />
-        </div>
+      <main className="scroll-y min-h-0 flex-1 lg:flex lg:flex-col">
+        <Outlet />
+        <Footer />
       </main>
-      {asking && <StatsBar className="shrink-0 border-t border-line px-5 pb-4 pt-3.5 lg:absolute lg:bottom-6 lg:right-6 lg:z-10 lg:w-[340px] lg:rounded-[22px] lg:border lg:p-5 lg:shadow-[0_10px_30px_var(--color-shadow)]" />}
-      <Nav />
+      {asking && <StatsBar />}
+      <nav aria-label={tr('main')} className="grid shrink-0 grid-cols-2 border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <NavLinks className="min-h-[50px] justify-center text-[14px]" on="shadow-[inset_0_3px_0_var(--color-accent)]" off="text-muted" />
+      </nav>
       {current === 'settings' && <Sheet title={tr('settings')} onClose={close}><Settings /></Sheet>}
       {current === 'sources' && (
         <Sheet title={tr('howItWorks')} onClose={close}>
@@ -167,6 +134,7 @@ export function Shell() {
           <BacktestSheet />
         </Sheet>
       )}
+      {current === 'faq' && <Sheet title={COPY[lang].faq} onClose={close}><FaqList /></Sheet>}
       {current === 'addon' && (
         <Sheet title={tr('kurtForBahnDe')} onClose={close}>
           <AddonSheet />

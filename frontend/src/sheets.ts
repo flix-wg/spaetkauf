@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
-export type SheetName = 'settings' | 'sources' | 'backtest' | 'addon'
-const NAMES: readonly string[] = ['settings', 'sources', 'backtest', 'addon']
+export type SheetName = 'settings' | 'sources' | 'backtest' | 'faq' | 'addon'
+const NAMES: readonly string[] = ['settings', 'sources', 'backtest', 'faq', 'addon']
 
 export function useSheet() {
   const [sp, setSp] = useSearchParams()

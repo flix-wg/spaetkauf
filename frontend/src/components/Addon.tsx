@@ -17,7 +17,7 @@ export function AddonSheet() {
   useT()
   const phone = onPhone()
   return (
-    <div className="flex flex-col gap-4 text-[14px] leading-snug lg:text-[16px]">
+    <div className="flex flex-col gap-4 text-[14px] leading-snug lg:fs-16">
       <p>{tr('showsKurtSOddsAndPickAs')}</p>
       <SampleBadge />
       {phone ? (
@@ -28,7 +28,7 @@ export function AddonSheet() {
           <p className="text-muted">{tr('thenOpenASearchOnBahnDe')} </p>
         </>
       )}
-      <p className="text-[12px] text-muted lg:text-[14px]"><a href={ADDON_SOURCE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-accent-text underline">{tr('sourceOnGithub')} <IconExternal size={14} />
+      <p className="text-[12px] text-muted lg:fs-14"><a href={ADDON_SOURCE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-accent-text underline">{tr('sourceOnGithub')} <IconExternal size={14} />
         </a>
       </p>
     </div>
