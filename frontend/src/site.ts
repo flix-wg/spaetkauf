@@ -136,7 +136,7 @@ ${operatorHtml(d)}
 <ul ${list}><li>Fahrpläne und Echtzeit: <a href="https://transitous.org/sources/">Transitous und seine Datenquellen</a>, Kartendaten © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>.</li>
 <li>Verspätungsstatistik: Deutsche Bahn (DB InfraGO, Timetables-API), über <a href="https://github.com/piebro/deutsche-bahn-data">piebro/deutsche-bahn-data</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Kurt hat die Daten zu Quoten pro Zug und Strecke zusammengefasst.</li></ul>
 <p><a href="/licenses.txt">Lizenzen der verwendeten Software und Schriften</a></p>`
-  return `<p>Stand: 25. Dezember 2026</p>
+  return `<p>Stand: 26. Dezember 2026</p>
 <h2>Verantwortlich</h2>
 ${operatorHtml(d)}
 <h2>Was verarbeitet wird</h2>
@@ -149,7 +149,7 @@ ${d.stats ? `<li><b>Statistik, nur mit deiner Einwilligung:</b> Cloudflare Web A
 <p>Rechtsgrundlage für Hosting und die Abfragen der Website bei Transitous ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: Website bereitstellen und verbessern). Für die Erweiterung ist es deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du widerrufst sie für die Zukunft, indem du die Erweiterung ausschaltest oder entfernst.</p>
 <p>Cloudflare ist unser Auftragsverarbeiter; Übermittlungen in die USA erfolgen nach dem EU-US und dem Swiss-US Data Privacy Framework. Die Hosting-Daten speichern wir selbst nicht; Cloudflare löscht sie, sobald sie für Betrieb und Sicherheit nicht mehr nötig sind.</p>
 <h2>Auf deinem Gerät</h2>
-<p>Fahrten, Einstellungen und Zwischenspeicher liegen im Speicher deines Browsers und der Erweiterung (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
+<p>Fahrten, letzte Suchen, Einstellungen und Zwischenspeicher liegen im Speicher deines Browsers und der Erweiterung (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
 <h2>Deine Rechte</h2>
 <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung und Datenübertragbarkeit. Schreib dafür an die oben genannte E-Mail-Adresse. Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
 <p><b>Widerspruchsrecht:</b> Du kannst der Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO jederzeit aus Gründen widersprechen, die sich aus deiner besonderen Situation ergeben (Art. 21 DSGVO).</p>`
