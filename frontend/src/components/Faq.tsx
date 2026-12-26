@@ -6,19 +6,21 @@ import { COPY, FAQ, landingPath, pathLang } from '../site'
 import { IconChevron } from './Icons'
 
 // A plain link, so the page loads in the other language the same way a search engine sees it.
-function OtherLang({ className }: { className: string }) {
+function OtherLang(props: { className: string; id?: string; hidden?: boolean }) {
   const { lang } = useT()
   const other = lang === 'de' ? 'en' : 'de'
   // Saved, so a choice made earlier in Settings doesn't switch `/` back. No re-render: the page reloads anyway.
-  return <a href={landingPath(other)} hrefLang={other} lang={other} onClick={() => changeLang(other)} className={className}>{COPY[lang].other}</a>
+  return <a href={landingPath(other)} hrefLang={other} lang={other} onClick={() => changeLang(other)} {...props}>{COPY[lang].other}</a>
 }
 
 // First visit on the landing page in a language the browser doesn't prefer: offer the other one.
 export function LangHint() {
   const { lang } = useT()
   const { pathname } = useLocation()
-  if (typeof document === 'undefined' || !pathLang(pathname) || savedLang() || browserLang() === lang) return null
-  return <OtherLang className="mx-5 mt-3 block w-fit rounded-full border border-line px-4 py-2 text-[14px] font-semibold no-underline hover:bg-surface lg:mx-10" />
+  // In the prerendered page it is there but hidden: index.html knows the visitor's language.
+  const prerender = typeof document === 'undefined'
+  if (!pathLang(pathname) || (!prerender && (savedLang() || browserLang() === lang))) return null
+  return <OtherLang id="lang-hint" hidden={prerender} className="mx-5 mt-3 block w-fit rounded-full border border-line px-4 py-2 text-[14px] font-semibold no-underline hover:bg-surface lg:mx-10" />
 }
 
 export function Faq() {

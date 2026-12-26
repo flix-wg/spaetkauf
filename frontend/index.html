@@ -17,9 +17,11 @@
       let pref = 'system'
       // Same rule as initialLang in src/i18n-core.ts.
       const path = location.pathname
-      let lang = path === '/' || navigator.languages?.[0]?.toLowerCase().startsWith('de') ? 'de' : 'en'
+      const browserLang = navigator.languages?.[0]?.toLowerCase().startsWith('de') ? 'de' : 'en'
+      let saved
+      let lang = path === '/' ? 'de' : browserLang
       try {
-        const saved = localStorage.getItem('spaetkauf.lang')
+        saved = localStorage.getItem('spaetkauf.lang')
         if (saved === 'de' || saved === 'en') lang = saved
         const theme = localStorage.getItem('spaetkauf.theme')
         if (theme === 'light' || theme === 'dark') pref = theme
@@ -44,7 +46,9 @@
         const now = (parts) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin', ...parts }).format()
         document.getElementById('date').defaultValue = now()
         document.getElementById('time').defaultValue = now({ hour: '2-digit', minute: '2-digit' })
-        start.addEventListener('submit', (e) => e.preventDefault())
+        document.getElementById('lang-hint').hidden = !!saved || browserLang === lang
+        // Too early to search: src/main.tsx does it once the app is there.
+        start.addEventListener('submit', (e) => { e.preventDefault(); start.dataset.submitted = '' })
       }
     </script>
     <script type="module" src="/src/main.tsx"></script>

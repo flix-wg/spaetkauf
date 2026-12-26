@@ -9,7 +9,8 @@ import { ADDON_ZIP } from './addon'
 declare const self: ServiceWorkerGlobalScope
 
 cleanupOutdatedCaches()
-precacheAndRoute(self.__WB_MANIFEST)
+// The start page reads its query itself, so `/?fn=…` is the same file and opens offline too.
+precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/./] })
 const appShell = createHandlerBoundToURL('/app.html')
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url)

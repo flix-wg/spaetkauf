@@ -9,22 +9,35 @@ import { I18nProvider } from './i18n'
 import { startStats } from './stats'
 
 if (import.meta.env.PROD) {
-  // A new version took over. Don't reload under someone who is already typing: wait until they look away.
+  // A new version took over: reload, but never under someone who is using the page or has something open or typed in.
   // The browser can find the update before registerSW runs, so listen for the switch itself.
-  if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!navigator.userActivation?.hasBeenActive) return location.reload()
-    document.addEventListener('visibilitychange', () => document.hidden && location.reload())
-  }, { once: true })
+  const reloadIfUnused = () => {
+    const used = navigator.userActivation?.hasBeenActive || document.querySelector('main')?.scrollTop
+    const open = document.querySelector('dialog[open]')
+      || [...document.querySelectorAll('input')].some((i) => !/date|time|checkbox|radio/.test(i.type) && i.value)
+    if (!open && (document.hidden || !used)) location.reload()
+  }
+  let controlled = !!navigator.serviceWorker?.controller
+  navigator.serviceWorker?.addEventListener('controllerchange', () => {
+    if (controlled) {
+      reloadIfUnused()
+      document.addEventListener('visibilitychange', reloadIfUnused)
+    }
+    controlled = true
+  })
   // Registers after the page has loaded, so storing the app for offline use doesn't slow down the first visit.
   registerSW({ onNeedReload() {} })
 }
 
 startStats()
 
-// The app replaces the page that came with the HTML. Keep what was typed there before this script arrived.
+// The app replaces the page that came with the HTML. Keep what was done there before this script arrived.
 const root = document.getElementById('root')!
 const typed = [...root.querySelectorAll<HTMLInputElement>('[data-start] input')]
   .filter((input) => input.value !== input.defaultValue).map(({ id, value }) => ({ id, value }))
+const scrolled = root.querySelector('main')?.scrollTop ?? 0
+const faqOpen = !!root.querySelector('details[open]')
+const submitted = !!root.querySelector('[data-submitted]')
 const focused = root.contains(document.activeElement) ? document.activeElement!.id : ''
 
 flushSync(() => createRoot(root).render(
@@ -41,3 +54,6 @@ for (const { id, value } of typed) {
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value)
   input.dispatchEvent(new Event('input', { bubbles: true }))
 }
+if (faqOpen) root.querySelector('details')!.open = true
+if (scrolled) root.querySelector('main')!.scrollTop = scrolled
+if (submitted) setTimeout(() => root.querySelector('form')?.requestSubmit())
