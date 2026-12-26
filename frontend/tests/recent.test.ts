@@ -15,28 +15,25 @@ Object.defineProperty(globalThis, 'localStorage', {
   },
 })
 
-const s = (name: string, id = name) => ({ id, name, lat: 1, lon: 2 })
-const names = () => recentRoutes().map((r) => `${r.from.name}-${r.to.name}`)
+const names = () => recentRoutes().map((r) => `${r.from}-${r.to}`)
 
-test('keeps the last four different routes, newest first, with id and name only', () => {
-  for (const to of ['B', 'C', 'D', 'E', 'F']) addRecent(s('A'), s(to))
-  addRecent(s('A'), s('D', 'new-id'))
+test('keeps the last four different routes, newest first', () => {
+  for (const to of ['B', 'C', 'D', 'E', 'F', 'D']) addRecent('A', to)
   assert.deepEqual(names(), ['A-D', 'A-F', 'A-E', 'A-C'])
-  assert.deepEqual(recentRoutes()[0], { from: { id: 'A', name: 'A' }, to: { id: 'new-id', name: 'D' } })
-  addRecent(s('D'), s('A'))
+  addRecent('D', 'A')
   assert.equal(names()[0], 'D-A')
   clearRecent()
   assert.deepEqual(names(), [])
 })
 
 test('broken or blocked storage counts as empty', () => {
-  for (const broken of ['{', 'null', '{"a":1}', '[null,1,{"from":{"id":1,"name":"A"},"to":{}}]']) {
+  for (const broken of ['{', 'null', '{"a":1}', '[null,1,{"from":{"name":"A"},"to":"B"},{"from":"A","to":""}]']) {
     store.set('spaetkauf.recent', broken)
     assert.deepEqual(names(), [])
   }
-  addRecent(s('A'), s('B'))
+  addRecent('A', 'B')
   assert.deepEqual(names(), ['A-B'])
   blocked = true
   assert.deepEqual(names(), [])
-  assert.doesNotThrow(() => (addRecent(s('A'), s('C')), clearRecent()))
+  assert.doesNotThrow(() => (addRecent('A', 'C'), clearRecent()))
 })

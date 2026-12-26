@@ -8,13 +8,13 @@ import { RouteCards } from '../components/RouteCards'
 import { useSheet } from '../sheets'
 import { useDebounced } from '../hooks'
 import { nowHHMM, todayISO } from '../format'
-import { addRecent, type Route, type Stop } from '../recent'
+import { addRecent, type Route } from '../recent'
 import { Faq, LangHint } from '../components/Faq'
 import { COPY } from '../site'
 
 interface Field {
   text: string
-  station: Stop | null
+  station: Station | null
 }
 
 const LABEL = 'mb-1 block text-[13px] font-semibold text-muted lg:mb-0 lg:flex lg:h-(--lab) lg:items-center lg:pb-2 lg:fs-14'
@@ -176,7 +176,7 @@ export function Search() {
     if (a.status !== 'fulfilled' || b.status !== 'fulfilled') return
     setFrom({ text: a.value.name, station: a.value })
     setTo({ text: b.value.name, station: b.value })
-    addRecent(a.value, b.value)
+    addRecent(a.value.name, b.value.name)
     const p = new URLSearchParams({ from: a.value.id, to: b.value.id, fn: a.value.name, tn: b.value.name, date, time })
     if (mode === 'arrive') p.set('mode', 'arrive')
     const path = `/picks?${p}`
@@ -190,7 +190,8 @@ export function Search() {
 
   // A route is searched at once, for trains from now on.
   function pickRoute(route: Route) {
-    const [a, b] = [route.from, route.to].map((s) => ({ text: s.name, station: s.id ? s : null }))
+    if (busy) return
+    const [a, b] = [route.from, route.to].map((text) => ({ text, station: null }))
     const [today, now] = [todayISO(), nowHHMM()]
     setFrom(a)
     setTo(b)

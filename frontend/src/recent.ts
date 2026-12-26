@@ -1,35 +1,24 @@
-// The last different searches, kept only on this device.
-import type { Station } from './api'
-
-export type Stop = Pick<Station, 'id' | 'name'>
-export interface Route { from: Stop; to: Stop }
+// The last different searches, kept only on this device. Names only: station ids change with the timetable.
+export interface Route { from: string; to: string }
 
 const KEY = 'spaetkauf.recent' // index.html reads it too
 const MAX = 4
 
-const stop = (s?: Stop): Stop | null =>
-  s && typeof s.id === 'string' && s.id && typeof s.name === 'string' && s.name ? { id: s.id, name: s.name } : null
+const isName = (value: unknown) => typeof value === 'string' && value !== ''
 
 export function recentRoutes(): Route[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]')
-    if (!Array.isArray(saved)) return []
-    return saved.flatMap((r) => {
-      const from = stop(r?.from)
-      const to = stop(r?.to)
-      return from && to ? [{ from, to }] : []
-    }).slice(0, MAX)
+    return Array.isArray(saved) ? saved.filter((r) => isName(r?.from) && isName(r?.to)).slice(0, MAX) : []
   } catch {
     return []
   }
 }
 
-export function addRecent(from: Stop, to: Stop) {
-  // Compared by name: the same station can come with another id after a timetable update.
-  const others = recentRoutes().filter((r) => r.from.name !== from.name || r.to.name !== to.name)
-  const pick = ({ id, name }: Stop) => ({ id, name })
+export function addRecent(from: string, to: string) {
+  const others = recentRoutes().filter((r) => r.from !== from || r.to !== to)
   try {
-    localStorage.setItem(KEY, JSON.stringify([{ from: pick(from), to: pick(to) }, ...others].slice(0, MAX)))
+    localStorage.setItem(KEY, JSON.stringify([{ from, to }, ...others].slice(0, MAX)))
   } catch {
     /* private mode or full: the examples stay */
   }

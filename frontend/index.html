@@ -54,11 +54,12 @@
           const own = JSON.parse(localStorage.getItem('spaetkauf.recent') ?? '[]')
           const routes = document.getElementById('routes')
           const list = routes.querySelector('ul')
-          const cards = own.slice(0, 4).map(({ from, to }) => {
+          const cards = own.filter((r) => r?.from?.trim && r.to?.trim).slice(0, 4).map(({ from, to }) => {
             const card = list.firstElementChild.cloneNode(true)
             const [a, b] = card.querySelectorAll('.stop > span')
-            a.textContent = from.name.replace(/(,? |\(Main\))Hbf$/, '')
-            b.textContent = to.name.replace(/(,? |\(Main\))Hbf$/, '')
+            const short = (name) => name.replace(/(,? | ?\(Main\) ?)(Hbf|Hauptbahnhof)$/, '')
+            a.textContent = short(from)
+            b.textContent = short(to)
             return card
           })
           if (cards.length) {
@@ -68,11 +69,11 @@
           }
         } catch {}
         if (answered) document.getElementById('stats')?.remove()
-        // Too early for a click or a search: src/main.tsx repeats the last one once the app is there.
+        // Too early for a click or a search: src/main.tsx repeats the last one, and the answer about statistics, once the app is there.
         start.addEventListener('submit', (e) => e.preventDefault())
         start.addEventListener('click', (e) => {
           const early = e.target.closest('[data-early]')
-          if (early) start.dataset.pressed = early.dataset.early
+          if (early) start.dataset[early.closest('#stats') ? 'answered' : 'pressed'] = early.dataset.early
         })
       }
     </script>

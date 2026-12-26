@@ -37,7 +37,7 @@ const typed = [...root.querySelectorAll<HTMLInputElement>('[data-start] input')]
   .filter((input) => input.value !== input.defaultValue).map(({ id, value }) => ({ id, value }))
 const scrolled = root.querySelector('main')?.scrollTop ?? 0
 const faqOpen = !!root.querySelector('details[open]')
-const pressed = root.querySelector<HTMLElement>('[data-pressed]')?.dataset.pressed
+const { answered, pressed } = root.querySelector<HTMLElement>('[data-start]')?.dataset ?? {}
 const focused = root.contains(document.activeElement) ? document.activeElement!.id : ''
 
 flushSync(() => createRoot(root).render(
@@ -56,4 +56,4 @@ for (const { id, value } of typed) {
 }
 if (faqOpen) root.querySelector('details')!.open = true
 if (scrolled) root.querySelector('main')!.scrollTop = scrolled
-if (pressed) setTimeout(() => root.querySelector<HTMLElement>(`[data-early="${pressed}"]`)?.click())
+for (const early of [answered, pressed]) if (early) setTimeout(() => root.querySelector<HTMLElement>(`[data-early="${early}"]`)?.click())

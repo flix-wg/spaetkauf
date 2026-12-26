@@ -6,7 +6,7 @@ import { setStats } from '../stats'
 export function StatsBar() {
   const { t } = useT()
   return (
-    // In the page flow, so it never covers anything. index.html hides it from visitors who have answered.
+    // In the page flow, so it never covers anything. index.html removes it for visitors who have answered.
     <section id="stats" aria-labelledby="stats-ask" className="shrink-0 border-t border-line px-5 pb-4 pt-3.5 lg:px-0 lg:pb-3.5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:on-axis">
         <div className="flex flex-col gap-1 lg:max-w-[760px] lg:gap-0.5">

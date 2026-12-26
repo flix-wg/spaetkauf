@@ -80,7 +80,7 @@ function PhoneCode() {
   const label = tr('qrCodeThatOpensThisSiteOn')
   return (
     <>
-      <button type="button" popoverTarget="qr" aria-label={label} title={label} className="flex size-11 items-center justify-center rounded-full hover:bg-surface max-lg:hidden"><IconPhone /></button>
+      <button type="button" popoverTarget="qr" disabled={typeof document === 'undefined'} aria-label={label} title={label} className="flex size-11 items-center justify-center rounded-full hover:bg-surface max-lg:hidden"><IconPhone /></button>
       <div
         id="qr"
         popover="auto"
